@@ -1,12 +1,21 @@
 (() => {
  'use strict';
  let loading,active=false;
+ // Rasterize desktop PDF pages in a readback-friendly scratch canvas. Keeping
+ // PDF image decoding away from the compositor avoids a GPU process restart
+ // seen with concurrent WebGL on Iris Xe at fractional desktop scaling.
+ // The visible page and the 3D model retain their normal pixel densities.
+ const desktop=matchMedia('(pointer:fine)').matches;
+ const pdfOptions=desktop?{isOffscreenCanvasSupported:false,isImageDecoderSupported:false}:{};
+ function pageContext(buffer){
+  return desktop?buffer.getContext('2d',{willReadFrequently:true,alpha:false}):buffer.getContext('2d');
+ }
  const base=new URL('.',document.currentScript.src),queue=new Map();
  const metrics={renders:0,reused:0,cancelled:0,detailRenders:0,detailPixels:0};
  function prepare(){
   if(!loading)loading=import(new URL('vendor/pdfjs/pdf.min.js',base).href).then(pdf=>{
    pdf.GlobalWorkerOptions.workerSrc=new URL('vendor/pdfjs/pdf.worker.min.js',base).href;
-   return pdf.getDocument({url:new URL(window.JCID_CURRENT_SCHEMATIC.pdf,base).href,standardFontDataUrl:new URL('vendor/pdfjs/standard_fonts/',base).href,cMapUrl:new URL('vendor/pdfjs/cmaps/',base).href,cMapPacked:true,iccUrl:new URL('vendor/pdfjs/iccs/',base).href,wasmUrl:new URL('vendor/pdfjs/wasm/',base).href,disableFontFace:true,useSystemFonts:false,isEvalSupported:false,verbosity:0}).promise;
+   return pdf.getDocument({url:new URL(window.JCID_CURRENT_SCHEMATIC.pdf,base).href,standardFontDataUrl:new URL('vendor/pdfjs/standard_fonts/',base).href,cMapUrl:new URL('vendor/pdfjs/cmaps/',base).href,cMapPacked:true,iccUrl:new URL('vendor/pdfjs/iccs/',base).href,wasmUrl:new URL('vendor/pdfjs/wasm/',base).href,...pdfOptions,disableFontFace:true,useSystemFonts:false,isEvalSupported:false,verbosity:0}).promise;
   });
   return loading;
  }
@@ -28,7 +37,7 @@
     page=await doc.getPage(number);if(disposed||ticket!==generation)return;
     const native=page.getViewport({scale:1}),scale=Math.min(pixels/native.width,Math.sqrt(6000000/(native.width*native.height))),viewport=page.getViewport({scale});buffer=document.createElement('canvas');
     buffer.width=Math.ceil(viewport.width);buffer.height=Math.ceil(viewport.height);
-    task=page.render({canvas:buffer,canvasContext:buffer.getContext('2d'),viewport,background:'rgb(255,255,255)'});metrics.renders++;
+    task=page.render({canvas:buffer,canvasContext:pageContext(buffer),viewport,background:'rgb(255,255,255)'});metrics.renders++;
     await task.promise;
     if(disposed||ticket!==generation)return;
     element.width=buffer.width;element.height=buffer.height;element.getContext('2d').drawImage(buffer,0,0);renderedWidth=pixels;element.dataset.ready='true';element.dispatchEvent(new Event('pdfpagepaint'));
@@ -44,7 +53,7 @@
     const source=await doc.getPage(number);if(disposed||ticket!==detailGeneration)return;
     const native=source.getViewport({scale:1}),ratio=Math.min(2,devicePixelRatio||1,Math.sqrt(2500000/(crop.width*crop.height))),viewport=source.getViewport({scale:crop.displayWidth/native.width*ratio});
     buffer=document.createElement('canvas');buffer.width=Math.ceil(crop.width*ratio);buffer.height=Math.ceil(crop.height*ratio);
-    detailTask=source.render({canvas:buffer,canvasContext:buffer.getContext('2d'),viewport,transform:[1,0,0,1,-crop.x*ratio,-crop.y*ratio],background:'rgb(255,255,255)'});metrics.detailRenders++;metrics.detailPixels=Math.max(metrics.detailPixels,buffer.width*buffer.height);
+    detailTask=source.render({canvas:buffer,canvasContext:pageContext(buffer),viewport,transform:[1,0,0,1,-crop.x*ratio,-crop.y*ratio],background:'rgb(255,255,255)'});metrics.detailRenders++;metrics.detailPixels=Math.max(metrics.detailPixels,buffer.width*buffer.height);
     await detailTask.promise;if(disposed||ticket!==detailGeneration)return;
     detail.width=buffer.width;detail.height=buffer.height;detail.getContext('2d').drawImage(buffer,0,0);detailCrop=crop;positionDetail(crop);
     if(element.parentNode)element.after(detail);detail.hidden=false;detail.dataset.ready='true';

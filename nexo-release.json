@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "release": 100,
-  "label": "NEXO 100 — Bancada ultrawide e placa 3D realista",
+  "release": 101,
+  "label": "NEXO 101 — Placa 3D e esquemático no super ultrawide",
   "target": "pages",
-  "revision": "570a979f00149b91a465",
-  "sharedSha256": "630f9dc8bc548e9bdbae95aec8fe10cf88dc8313599269efde0602bd2406001d",
+  "revision": "a142b53eeb402fdd6a58",
+  "sharedSha256": "341dc6410ffc26e99827b50067d4ca43b351f033cb44918d88e8917421a69c0a",
   "shared": {
     "appearance-profiles.js": "02b861e9fadaacc384a4969178b2b16cd4c5796e99a5b8f55e8c9417e84471f1",
     "board-3d-art99.js": "89d79ab8c8b173550854cf83b12e958e68c81b7b01d58fe54d09f6ee4cb7a059",
@@ -15,10 +15,10 @@
     "board-3d-parts99.js": "6e789acc05891318fe1c7515c8efbc56b4a250f8c9793ca3444dd9e45d64fb3c",
     "board-3d-studio99.js": "ec9577301e2fac330a046b566edc53741f3435cc48fcafad0ac56eaaa371a189",
     "board-3d-surface93.js": "a69e97d0e3282858279e65129939c1f39c4c17b6b6e1bd5d831810c930bcdf12",
-    "board-3d-view93.js": "9a7eb2e53887ef8d6546ccf5b55b4d15e6f20df710cd40c6396e78e9287567d7",
+    "board-3d-view93.js": "b55a9d35c025a9813e891175225f5c269c5df636ea87d75a0dc121151883e833",
     "board-3d-xray99.js": "ee7e2569d6c3ab7b5c603f2bf64e35ecb9d5bb7693a41691c7bd88d17f92a1fe",
     "board-3d93.css": "8846b28682ccb17813aaf8e250ee530cb16cb98576ea7177d906960f49b7c2dc",
-    "board-3d93.js": "79db157d3170168b0a6c48d028fe02012e2178d6083ac97b8fda80532fa27377",
+    "board-3d93.js": "0d0170ed757660884efe9d31babbfb4450f448e0c966ffde7bea62e2cf507156",
     "board-composite-images62.js": "1b3444a13e0234fd1598fd2f72246efd5255833c999b1b6f952105e58c6a2377",
     "board-composition62.js": "de5106d83e6419ed14d7f404999b216fc0e6db22f1c8f2a5ce9d2b967e9e44ea",
     "board-document-scope61.js": "7d0bca04b0368914ef910df0c309c1bbb4bf242259f9e2a4733f47c215cd69a6",
@@ -113,7 +113,7 @@
     "nexus.css": "d6d8f6209539de6671e2ae4c634fc530b9242bd654723d96458db672f1ae9f16",
     "panels.css": "432585dfa1f28a1fe2d13063f6dc1650d54f84829bd4cb64df0f227ec0894b53",
     "panels.js": "8daa1f34dfaf1aa1df41dff9ec83fd2b8a80b60201a36806940541fd08585a4d",
-    "pdf-pages.js": "98a55b9af5e3eea07dbdfe98165afe083171c9a6eaa63b1ce8eb0876f6e2d6e9",
+    "pdf-pages.js": "b5bbb77586f21459c91c66ca284ea588546c9d49ecab16e43dffc52c99c1276c",
     "recuperar.html": "9ebf5639add7c193d48fc6420b7de2bf005d7bfc4ed1581e906948e2cc08546a",
     "responsive.css": "6bf783adcf79e81da8428b3c6ea3393fd0cb774a9d8d6ad969c1f43e1c579517",
     "rffe-comparison.js": "0f441743cff393281c53ef17fc322000e8b05fdfbf6a0b43a98723f2f10b132f",
@@ -485,8 +485,8 @@
     "vendor/zipjs/LICENSE": "1b7ebc8d7889ed25491484ab2b102370742ca6c0b26650a0c62cc2269b579b84"
   },
   "generated": {
-    "index.html": "8bf06a4ec72a6a9b031818d2cd03e266797f865f85fe143bf1c3b5af15b28bdf",
-    "esquema.html": "3b0c7f6aead8ae159f0e697196f9ae8c80dda3453700864a3141847fd6813421",
+    "index.html": "3108e2f6986b461818cbc3ad5374fa4d3c40c0e577973a4386ef89f74de49945",
+    "esquema.html": "f2074f9dce32c22d214e070debb21ccde7b369541a3553be60bf1b9ca1a5749c",
     "aparelhos-dados.js": "3fd880c9ccca33e65d7cf868b0b42fc63754a08b76ff3feabc6b84e1d10dc3a4",
     "schematics.js": "b8d82e2d52c00f0a5486e82803b1626cde3691242db1d699731ac4de805c91d8"
   }

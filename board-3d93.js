@@ -23,7 +23,7 @@
   const ticket=generation;button.disabled=true;button.setAttribute('aria-busy','true');
   pending=(async()=>{try{
    await Promise.all([import(new URL('board-3d-model93.js',base)),import(new URL('board-3d-surface93.js?v=99',base)),import(new URL('board-3d-mounted94.js?v=99',base))]);
-   if(!engine){const module=await import(new URL('board-3d-view93.js?v=100',base));engine=module.create({configurationFor,save,fingerprint,onClose:()=>button.setAttribute('aria-pressed','false')});}
+   if(!engine){const module=await import(new URL('board-3d-view93.js?v=101',base));engine=module.create({configurationFor,save,fingerprint,onClose:()=>button.setAttribute('aria-pressed','false')});}
    if(ticket!==generation||document.body.classList.contains('source-mode')||document.body.classList.contains('board-loading'))return;
    await engine.open();button.setAttribute('aria-pressed',String(engine.isOpen()));
   }catch(error){engine?.close();const message=document.getElementById('boardImageNotice');if(message){message.textContent='Não foi possível abrir o 3D. '+(error.message||'Recarregue e tente novamente.');message.hidden=false;}console.error('NEXO 3D:',error);}finally{pending=null;button.disabled=false;button.removeAttribute('aria-busy');}})();return pending;

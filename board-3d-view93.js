@@ -35,15 +35,58 @@ export function create(store){
  function state(){return{open:opened,webgl:!!renderer&&!lost,pair:clone(current()||null),configuration:config?clone(config):null,faces:faces.map(f=>({id:f.face.id,side:f.side,z:f.mesh.position.z,pins:f.face.pins.length,contacts:f.finish?.body.visible?f.finish.body.count:0,texture:[f.surface.canvas.width,f.surface.canvas.height],detail:f.detail?{bounds:f.detail.surface.bounds,size:[f.detail.surface.canvas.width,f.detail.surface.canvas.height]}:null})),mounted:{enabled:mountedMode,realistic,art,spin,xray:probe?.status(),details:body?.userData?.details,assembly:{available:!!stack,active:together,spread,contacts:stack?.count,offsetMm:stack?.maxOffsetMm,frame:!!spacer?.mesh.visible},ready:!!metadata94,error:metadataError,scale:physicalScale,pcbThicknessMm,faces:faces.map(f=>({id:f.face.id,plans:f.plan?.plans.map(p=>({componentId:p.componentId,kind:p.kind,heightMm:p.heightMm,bbox:p.bbox})),omitted:f.plan?.omitted,stats:f.mounted?.stats}))},camera:{yaw,pitch,zoom,pan:[...pan]},frameCount,lastDrawMs:drawTime,pending:!!raf};}
  function message(text){notice.querySelector('p').textContent=text;notice.hidden=!text;}
  function enableControls(enabled){for(const control of root.querySelectorAll('.n3-toolbar button:not([data-action=close]),.n3-toolbar select,.n3-section input,.n3-section button,.n3-probe button'))control.disabled=!enabled;}
+ // A GPU process restart may leave the original canvas permanently lost.
+ // Give the browser first chance to restore it. Replace at most one canvas
+ // per opening, keeping the camera, buffers on the CPU and the selected net.
+ let recoveryTimer=0,replaced=false;
+ function stopRecovery(){clearTimeout(recoveryTimer);recoveryTimer=0;}
+ function resumeGraphics(){
+  stopRecovery();lost=false;renderer.domElement.style.visibility='';
+  if(!opened)return;
+  enableControls(true);mountedButton.disabled=!metadata94;message('');
+  if(!faces.length)build();
+  resize();schedule(true);
+ }
+ function queueRecovery(){
+  if(!opened||!lost||document.hidden||recoveryTimer||replaced)return;
+  recoveryTimer=setTimeout(()=>{
+   recoveryTimer=0;
+   if(!lost||!opened||document.hidden)return;
+   replaced=true;
+   const focus=document.activeElement===renderer.domElement;
+   try{
+    initRenderer();
+    resumeGraphics();
+    if(focus)renderer.domElement.focus({preventScroll:true});
+   }catch{
+    lost=true;enableControls(false);
+    message('O 3D ainda está indisponível. Volte ao mapa 2D e reabra o modelo para tentar novamente.');
+   }
+  },1800);
+ }
  function initRenderer(){
-  if(renderer)return;
+  if(renderer&&!lost)return;
+  const previous=renderer;
   const canvas=document.createElement('canvas');canvas.className='n3-canvas';canvas.tabIndex=0;canvas.setAttribute('role','application');canvas.setAttribute('aria-label','Placa 3D. Arraste para girar; dois dedos ou botão direito para mover; roda ou pinça para ampliar.');
-  renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'low-power'});
+  const next=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'low-power'});
+  if(next.getContext().isContextLost()){next.dispose();throw Error('Contexto gráfico indisponível.');}
+  if(previous){previous.domElement.remove();previous.dispose();}
+  renderer=next;lost=false;
   renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.setClearColor(window.JCIDBoardView.getAppearance().background);stage.prepend(canvas);
-  scene=new THREE.Scene();camera=new THREE.OrthographicCamera(-100,100,100,-100,.1,1000);camera.position.set(0,0,300);camera.lookAt(0,0,0);group=new THREE.Group();scene.add(group);scene.add(new THREE.HemisphereLight(0xffffff,0x5b6273,2.1));const keyLight=new THREE.DirectionalLight(0xfff8ed,2.8);keyLight.position.set(-90,100,180);scene.add(keyLight);const backLight=new THREE.DirectionalLight(0xddeaff,1.7);backLight.position.set(70,-50,-150);scene.add(backLight);
-  probe=netProbe(stage,group,focusNetwork);
-  canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();lost=true;setSpin(false);enableControls(false);if(raf)cancelAnimationFrame(raf);raf=0;clearTimeout(detailTimer);message('O navegador interrompeu o 3D. Aguardando a recuperação gráfica; o mapa 2D continua disponível.');});
-  canvas.addEventListener('webglcontextrestored',()=>{lost=false;if(opened){enableControls(true);mountedButton.disabled=!metadata94;message('');build();resize();schedule(true);}});
+  if(!scene){
+   scene=new THREE.Scene();camera=new THREE.OrthographicCamera(-100,100,100,-100,.1,1000);camera.position.set(0,0,300);camera.lookAt(0,0,0);group=new THREE.Group();scene.add(group);scene.add(new THREE.HemisphereLight(0xffffff,0x5b6273,2.1));const keyLight=new THREE.DirectionalLight(0xfff8ed,2.8);keyLight.position.set(-90,100,180);scene.add(keyLight);const backLight=new THREE.DirectionalLight(0xddeaff,1.7);backLight.position.set(70,-50,-150);scene.add(backLight);
+   probe=netProbe(stage,group,focusNetwork);
+  }
+  canvas.addEventListener('webglcontextlost',event=>{
+   if(canvas!==renderer?.domElement)return;
+   event.preventDefault();lost=true;setSpin(false);enableControls(false);
+   pointers.clear();gesture=magnet=null;
+   if(raf)cancelAnimationFrame(raf);raf=0;clearTimeout(detailTimer);
+   canvas.style.visibility='hidden';
+   message(replaced?'O 3D foi interrompido de novo. Volte ao mapa 2D e reabra o modelo para tentar novamente.':'Restaurando a placa 3D. Você pode continuar usando o mapa 2D.');
+   queueRecovery();
+  });
+  canvas.addEventListener('webglcontextrestored',()=>{if(canvas===renderer?.domElement)resumeGraphics();});
   canvas.addEventListener('contextmenu',e=>e.preventDefault());
   canvas.addEventListener('pointerdown',e=>{if(e.button>2)return;e.preventDefault();setSpin(false);magnet=null;canvas.focus({preventScroll:true});canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});startGesture(e);});
   canvas.addEventListener('pointermove',e=>{
@@ -238,7 +281,17 @@ export function create(store){
  function toggleMounted(){if(!metadata94)return;mountedMode=!mountedMode;mountedButton.setAttribute('aria-pressed',String(mountedMode));for(const f of faces)if(f.studio)f.studio.mounted=mountedMode;
   if(mountedMode)mountComponents();updateMounted();updateHint();schedule(true);}
  function resize(){if(!opened||!renderer||lost)return;const r=stage.getBoundingClientRect();if(r.width<1||r.height<1)return;if(autoFrame&&zoom===1&&pan[0]===0&&pan[1]===0&&Math.abs(autoFrame.aspect-r.width/r.height)>.002)measureFrame();
-  const gl=renderer.getContext(),limit=gl.getParameter(gl.MAX_RENDERBUFFER_SIZE),density=window.NexusMobileLandscape91?.pixelRatio()||devicePixelRatio||1;renderer.setPixelRatio(Math.min(mobile()?1.5:2,density,limit/Math.max(stage.clientWidth,stage.clientHeight),Math.sqrt(12000000/(stage.clientWidth*stage.clientHeight))));renderer.setSize(stage.clientWidth,stage.clientHeight,false);updateCamera();schedule();}
+  const w=stage.clientWidth,h=stage.clientHeight,gl=renderer.getContext();
+  if(!w||!h||gl.isContextLost())return;
+  const limit=gl.getParameter(gl.MAX_RENDERBUFFER_SIZE);
+  const density=window.NexusMobileLandscape91?.pixelRatio()||devicePixelRatio||1;
+  const dpr=Math.min(mobile()?1.5:2,density,limit/Math.max(w,h),Math.sqrt(12000000/(w*h)));
+  // Updating the ratio and then the size allocates the old surface at the
+  // new density first. A single buffer change avoids transient 5K allocations.
+  const before=renderer.getSize(new THREE.Vector2());
+  if(before.x!==w||before.y!==h||renderer.getPixelRatio()!==dpr)
+   renderer.setDrawingBufferSize(w,h,dpr);
+  updateCamera();schedule();}
  function updateCamera(){if(!camera)return;const r=stage.getBoundingClientRect(),aspect=r.width/Math.max(1,r.height);camera.left=-height*aspect/2;camera.right=height*aspect/2;camera.top=height/2;camera.bottom=-height/2;camera.zoom=zoom;camera.position.x=-pan[0];camera.position.y=-pan[1];camera.updateProjectionMatrix();camera.updateMatrixWorld();group.rotation.set(pitch,yaw,0,'YXZ');group.updateMatrixWorld(true);}
  let autoFrame=null;
  function measureFrame(){
@@ -304,7 +357,8 @@ export function create(store){
   const serial=++openSerial,requestedData=window.JCID_BOARD,recoveredMetadata=!!metadataError;await loadMetadata94();if(serial!==openSerial||requestedData!==window.JCID_BOARD||document.body.classList.contains('board-loading')||document.body.classList.contains('source-mode'))return;data=requestedData;if(!data?.boards?.length)throw Error('Este arquivo não possui contornos de placa.');
   readingsStore=window.JCIDICValues?.forBoard(window.JCID_ACTIVE_BOARD?.id||'iphone-11-motherboard',data,data.readings||window.JCID_READINGS);readingsRevision++;
   opened=true;together=false;stack=null;root.hidden=false;document.body.classList.add('nexo-3d-open');window.dispatchEvent(new Event('nexo:3d-visibility'));message('');enableControls(false);
-  try{initRenderer();}catch(error){renderer?.dispose();renderer=null;message('Este navegador não conseguiu iniciar o WebGL. Continue no mapa 2D ou ative a aceleração gráfica do navegador.');return;}
+  stopRecovery();replaced=false;
+  try{initRenderer();}catch(error){renderer?.domElement.remove();renderer?.dispose();renderer=null;message('Este navegador não conseguiu iniciar o WebGL. Continue no mapa 2D ou ative a aceleração gráfica do navegador.');return;}
   if(serial!==openSerial)return;
   if(!metadata94)mountedMode=false;
   else if(recoveredMetadata)mountedMode=true;
@@ -329,7 +383,7 @@ export function create(store){
   if(!config.pairs.length||(!validation?.valid&&!autoFit))showAlignment(false);
   else if(dual()&&window.JCIDBoardView.getState().component!=null)revealSelection();
  }
- function close(){setSpin(false);++openSerial;magnet=null;if(!opened)return;if(dialog.open)dialog.close();const wasDual=dual();opened=false;root.hidden=true;document.body.classList.remove('nexo-3d-open');window.dispatchEvent(new Event('nexo:3d-visibility'));if(raf)cancelAnimationFrame(raf);raf=0;pointers.clear();alignmentFaces.clear();gesture=null;disposeMeshes();stack=null;together=false;data=null;config=null;readingsStore=null;store.onClose();window.JCIDBoardView?.resizeViewport?.({preserveCamera:!wasDual});}
+ function close(){stopRecovery();setSpin(false);++openSerial;magnet=null;if(!opened)return;if(dialog.open)dialog.close();const wasDual=dual();opened=false;root.hidden=true;document.body.classList.remove('nexo-3d-open');window.dispatchEvent(new Event('nexo:3d-visibility'));if(raf)cancelAnimationFrame(raf);raf=0;pointers.clear();alignmentFaces.clear();gesture=null;disposeMeshes();stack=null;together=false;data=null;config=null;readingsStore=null;store.onClose();window.JCIDBoardView?.resizeViewport?.({preserveCamera:!wasDual});}
  selector.addEventListener('change',()=>{setSpin(false);if(selector.value==='__assembly'){switchAssembly(true);return;}if(selector.value==='__new'){showAlignment(true);refreshSelector();return;}const wasAssembly=together;together=false;config.activePairId=selector.value;
   if(realistic){yaw=.42;pitch=.42;}else if(wasAssembly){yaw=-.32;pitch=.36;}
   store.save(data,config);build();fit();});
@@ -340,7 +394,7 @@ export function create(store){
   else if(realistic&&config.pairs.length>=2){const was=together;build();if(was&&!together)fit();}refreshSelector();});
  for(const event of ['jcid:selection','jcid:netcolors','nexo:appearance','jcid:icvalues-changed'])window.addEventListener(event,()=>{if(event==='jcid:icvalues-changed')readingsRevision++;if(event==='jcid:selection'&&!ownSelection)revealSelection();schedule(true);});
  document.addEventListener('click',event=>{if(opened&&!root.contains(event.target)&&!dialog.contains(event.target))requestAnimationFrame(()=>schedule(true));});
- document.addEventListener('visibilitychange',()=>{if(document.hidden){spinTime=0;if(raf)cancelAnimationFrame(raf);raf=0;}else schedule(true);});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){spinTime=0;if(raf)cancelAnimationFrame(raf);raf=0;stopRecovery();}else if(lost)queueRecovery();else schedule(true);});
 
  // Alignment is independent of data geometry. Only this presentation metadata is saved.
  const frontSelect=dialog.querySelector('[name=front]'),backSelect=dialog.querySelector('[name=back]'),dxInput=dialog.querySelector('[name=dx]'),dyInput=dialog.querySelector('[name=dy]'),preview=dialog.querySelector('canvas'),errorLabel=dialog.querySelector('.n3-error');
