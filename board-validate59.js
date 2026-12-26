@@ -1,8 +1,25 @@
+import './board-3d-model93.js';
 const plain=value=>!!value&&typeof value==='object'&&!Array.isArray(value);
 const box=value=>Array.isArray(value)&&value.length===4&&value.every(Number.isFinite)&&value[2]>=value[0]&&value[3]>=value[1];
 const id=value=>Number.isSafeInteger(value)&&value>=0;
 // Increment whenever geometry validation rules (including the helpers) change.
-export const BOARD_VALIDATOR_VERSION66=1;
+export const BOARD_VALIDATOR_VERSION66=2;
+function validateView3D93(data,fail){
+ if(data.nexo3D93===undefined)return;
+ const view=data.nexo3D93,allowed=new Set(['version','pairs','activePairId','geometry']),pairKeys=new Set(['id','frontId','backId','frontTransform','backTransform']);
+ const text=value=>typeof value==='string'&&value.length>0&&value.length<=512;
+ if(!plain(view)||view.version!==1||Object.keys(view).some(k=>!allowed.has(k))||!Array.isArray(view.pairs)||!view.pairs.length||view.pairs.length>128||view.pairs.length>Math.floor(data.boards.length/2)||!text(view.activePairId)||typeof view.geometry!=='string'||!/^[a-f0-9]{1,8}$/.test(view.geometry))fail();
+ // Bound optional alignment work before contour matching. Legacy boards with
+ // no 3D metadata keep their existing validation rules unchanged.
+ const span=Math.max(1,data.bounds[2]-data.bounds[0],data.bounds[3]-data.bounds[1]),coordinateLimit=Math.max(1,...data.bounds.map(Math.abs))+span*1000;
+ let points=0;
+ for(const board of data.boards){if(!Array.isArray(board.points)||board.points.length>100000)fail();points+=board.points.length;if(points>200000)fail();for(const p of board.points)if(!Array.isArray(p)||p.length!==2||p.some(v=>!Number.isFinite(v)||Math.abs(v)>coordinateLimit))fail();}
+ const boardId=value=>text(value)||Number.isSafeInteger(value)&&value>=0;
+ for(const p of view.pairs){if(!plain(p)||Object.keys(p).some(k=>!pairKeys.has(k))||!text(p.id)||!boardId(p.frontId)||!boardId(p.backId))fail();for(const k of ['frontTransform','backTransform']){const m=p[k];if(!Array.isArray(m)||m.length!==6||m.some(v=>!Number.isFinite(v)||Math.abs(v)>coordinateLimit)||!globalThis.Nexo3DModel93.rigidMatrix(m))fail();}}
+ let fingerprint=2166136261;for(const char of JSON.stringify(data.boards.map(b=>[String(b.id),b.points])))fingerprint=Math.imul(fingerprint^char.charCodeAt(0),16777619);
+ if((fingerprint>>>0).toString(16)!==view.geometry)fail();
+ let valid=false;try{valid=globalThis.Nexo3DModel93.validateConfiguration(data,view).valid;}catch{}if(!valid)fail();
+}
 export function validateBoard(data,files){
  const fail=()=>{throw Error('O pacote contém uma placa inválida. A versão anterior foi mantida.');};
  if(data?.version!==2||!box(data.bounds)||data.bounds[2]===data.bounds[0]||data.bounds[3]===data.bounds[1]||!['components','pins','boards','nets','layers'].every(k=>Array.isArray(data[k]))||!data.pins.length||!data.components.length)fail();
@@ -73,5 +90,6 @@ export function validateBoard(data,files){
 
  }
  if(data.nexusRevision!==undefined&&(typeof data.nexusRevision!=='string'||data.nexusRevision.length>100))fail();
+ validateView3D93(data,fail);
  return data;
 }

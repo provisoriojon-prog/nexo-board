@@ -40,8 +40,11 @@ export async function ensureOffline({update=false,signal}={}){
    try{
     const work=(async()=>{
      const registration=await navigator.serviceWorker.register(new URL('nexus-sw.js',import.meta.url),{scope:'./',updateViaCache:'none'});
-     const worker=registration.installing||registration.waiting;
-     await new Promise((resolve,reject)=>{const check=()=>{if(worker?.state==='redundant')reject(Error('Não foi possível preparar o app offline. Confira a conexão e toque em “Tentar novamente”.'));else if((!worker||worker.state==='activated')&&navigator.serviceWorker.controller)resolve();};poll=setInterval(check,150);check();});
+     // Re-registering an unchanged URL can return the active worker without a
+     // network check. An explicit update must finish before the UI reloads.
+     if(update&&registration.active)await registration.update();
+     const worker=registration.installing||registration.waiting||registration.active;
+     await new Promise((resolve,reject)=>{const check=()=>{if(worker?.state==='redundant')reject(Error('Não foi possível preparar o app offline. Confira a conexão e toque em “Tentar novamente”.'));else if(worker?.state==='activated'&&navigator.serviceWorker.controller===worker)resolve();};poll=setInterval(check,150);check();});
      prepared=true;problem='';announce();return true;
     })();
     return await Promise.race([work,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('A preparação offline demorou mais que o esperado. Confira a conexão e toque em “Tentar novamente”.')),90000);})]);
@@ -65,7 +68,15 @@ export async function refresh({metadataOnly=false}={}){
 }
 export async function start(){
  ensureOffline({update:true}).catch(()=>{if(prepared){problem='';announce();}});
- try{await initializeLibraryManager();await durableDocuments.ready();await durableDocuments.migrateLegacy();await cleanupStaging();await refresh();}catch(e){problem=e.message;announce();}
+ try{
+  await initializeLibraryManager();
+  // The optional desktop service is unreachable in an offline PWA. Keep its
+  // probe and migration together, but always restore the imported library.
+  let desktopProblem='';
+  try{await durableDocuments.ready();await durableDocuments.migrateLegacy();}catch(e){if(navigator.onLine!==false)desktopProblem=e.message;}
+  await cleanupStaging();await refresh();
+  if(desktopProblem){problem=desktopProblem;announce();}
+ }catch(e){problem=e.message;announce();}
 }
 
 function publishLibrary(metadataOnly=true){const result=applyLibraryLayout(currentCatalog,currentRegistry);window.JCID_DEVICES=result.catalog;window.JCID_SCHEMATICS=result.registry;window.dispatchEvent(new CustomEvent('nexus:library',{detail:{metadataOnly}}));}

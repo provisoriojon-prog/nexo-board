@@ -3,8 +3,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {execFileSync} from 'node:child_process';
 
-const root=fileURLToPath(new URL('./',import.meta.url));
-const output=path.resolve(root,'_site');
+const root=fileURLToPath(new URL('./',import.meta.url)),output=path.join(root,'_site');
 if(path.dirname(output)!==path.resolve(root)||path.basename(output)!=='_site')throw Error('Invalid output folder');
 const files=JSON.parse(fs.readFileSync(path.join(root,'app-files.json'),'utf8'));
 const resources=JSON.parse(fs.readFileSync(path.join(root,'resources.json'),'utf8'));
@@ -12,23 +11,17 @@ if(resources.version!==1||!Array.isArray(resources.archives)||!resources.archive
 const packed=new Set(resources.archives.flatMap(archive=>archive.files.map(file=>file.path)));
 if(!Array.isArray(files)||!files.includes('index.html')||new Set(files).size!==files.length)throw Error('Invalid app-files.json');
 for(const name of files){
- if(typeof name!=='string'||path.basename(name)!==name||name.startsWith('.')||/[\\/]/.test(name))throw Error('Invalid app file '+name);
- if(!packed.has(name)){
-  const item=fs.lstatSync(path.join(root,name));
-  if(!item.isFile()||item.isSymbolicLink())throw Error('Missing regular app file '+name);
- }
+  if(typeof name!=='string'||path.basename(name)!==name||name.startsWith('.')||/[\\/]/.test(name))throw Error('Invalid app file '+name);
+  if(!packed.has(name)){const item=fs.lstatSync(path.join(root,name));if(!item.isFile()||item.isSymbolicLink())throw Error('Missing regular app file '+name);}
 }
-fs.rmSync(output,{recursive:true,force:true});
-fs.mkdirSync(output,{recursive:true});
+fs.rmSync(output,{recursive:true,force:true});fs.mkdirSync(output,{recursive:true});
 for(const name of files)if(!packed.has(name))fs.copyFileSync(path.join(root,name),path.join(output,name));
-// Small archives hold libraries, previews, schematic indexes and large data files.
-// Editable application logic stays as ordinary root files in this repository.
 const extract=String.raw`
 from pathlib import Path
 import sys,zipfile,json,hashlib
 repository,destination=map(Path,sys.argv[1:])
-allowed={'fontes-previas','jci-decodificado','schematics','schematics-pins','vendor'}
-root_data={'component-catalog.json','capacitor-catalog.json','board-dados.js'}
+allowed={'fontes-previas','jci-decodificado','schematics','schematics-pins','schematics-nets','vendor'}
+root_data={'component-catalog.json','capacitor-catalog.json','board-dados.js','board-3d-catalog94.json','board-3d-evidence94.json','leituras-dados.js','pinos-nc.js','rffe-catalog.js','dados.js'}
 resources=json.loads((repository/'resources.json').read_text('utf-8'))
 seen=set()
 for descriptor in resources['archives']:
@@ -51,8 +44,7 @@ for descriptor in resources['archives']:
    target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(data)
 print('Assets extracted and verified:',len(seen))
 `;
-const python=process.env.PYTHON||(process.platform==='win32'?'python':'python3');
-execFileSync(python,['-c',extract,root,output],{stdio:'inherit'});
+execFileSync(process.env.PYTHON||(process.platform==='win32'?'python':'python3'),['-c',extract,root,output],{stdio:'inherit'});
 execFileSync(process.execPath,[path.join(root,'build-offline.mjs'),output],{stdio:'inherit'});
 fs.writeFileSync(path.join(output,'.nojekyll'),'');
 console.log('GitHub Pages ready: '+output);

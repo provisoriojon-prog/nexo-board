@@ -1,11 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
-<title id="title">NEXO MOBILE</title><desc id="desc">N em ciano desenhado como uma conexão de circuito, sobre azul profundo.</desc>
-<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#173f56"/><stop offset="1" stop-color="#071827"/></linearGradient><linearGradient id="ink" x2="1" y2="1"><stop stop-color="#c2ffff"/><stop offset=".48" stop-color="#64eaf2"/><stop offset="1" stop-color="#27c3e2"/></linearGradient></defs>
-<path fill="url(#bg)" d="M0 0h512v512H0z"/>
-<g fill="none" stroke="#74cadb" stroke-width="3" opacity=".10"><path d="M0 105h65l34 34v57h43M512 407h-75l-30-30v-48h-35M100 512v-55l34-34h59M412 0v55l-30 30h-64"/><circle cx="142" cy="196" r="7"/><circle cx="372" cy="329" r="7"/></g>
-<rect x="34" y="34" width="444" height="444" rx="106" fill="none" stroke="#c2ffff" stroke-width="2" opacity=".07"/>
-<path d="M162 352V160l188 192V160" fill="none" stroke="url(#ink)" stroke-width="48" stroke-linecap="round" stroke-linejoin="round"/>
-<g fill="url(#ink)"><circle cx="162" cy="160" r="34"/><circle cx="350" cy="352" r="34"/></g>
-<circle cx="162" cy="160" r="11" fill="#15394f"/><circle cx="350" cy="352" r="11" fill="#0c2638"/>
-<circle cx="383" cy="128" r="16" fill="#ffc76b"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+  <title id="title">Nexo Board</title>
+  <desc id="desc">Monograma N em ciano, com duas conexões circulares e um ponto âmbar, sobre fundo azul-noite arredondado.</desc>
+  <defs>
+    <linearGradient id="background" x1="28" y1="12" x2="224" y2="244" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#15394F"/>
+      <stop offset="1" stop-color="#071822"/>
+    </linearGradient>
+    <linearGradient id="connection" x1="62" y1="70" x2="195" y2="186" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#A7F9FC"/>
+      <stop offset="0.48" stop-color="#57E6ED"/>
+      <stop offset="1" stop-color="#29CADB"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="54" fill="url(#background)"/>
+  <rect x="9" y="9" width="238" height="238" rx="53" fill="none" stroke="#A7F9FC" stroke-opacity="0.12" stroke-width="2"/>
+  <path d="M76 180V76L180 180V76" fill="none" stroke="url(#connection)" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="76" cy="76" r="19" fill="url(#connection)"/>
+  <circle cx="180" cy="180" r="19" fill="url(#connection)"/>
+  <circle cx="76" cy="76" r="6" fill="#123449"/>
+  <circle cx="180" cy="180" r="6" fill="#0A1F2C"/>
+  <circle cx="205" cy="51" r="9" fill="#FFBC5C"/>
 </svg>

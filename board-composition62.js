@@ -23,7 +23,7 @@
  }
  function parts(data,meta){
   if(data.nexusComposition){const composition=data.nexusComposition;if(composition.version!==1||!Array.isArray(composition.parts)||!composition.parts.length)throw Error('A composição de origem é inválida.');const result=clone(composition.parts);for(const part of result)if(own(meta.imageSources,part.id))part.imageSource=meta.imageSources[part.id];return result;}
-  return [{id:'part-0',sourceItemId:meta.itemId,sourceModelId:meta.modelId,label:meta.label,componentIds:data.components.map(c=>c.id),pinIds:data.pins.map(p=>p.id),netIds:data.nets.map(n=>n.id),boardIds:data.boards.map(b=>String(b.id)),layerIds:data.layers.map(l=>l.id),imageSource:meta.imageSource??data.imageSource??null,imageBounds:clone(data.nexusGeometry.imageBounds),unassignedImageTransform:id(),source:clone(data.source||{})}];
+  return [{id:'part-0',sourceItemId:meta.itemId,nexusSourceItemId:data.nexusSourceItemId||meta.nexusSourceItemId||meta.itemId,sourceModelId:meta.modelId,label:meta.label,componentIds:data.components.map(c=>c.id),pinIds:data.pins.map(p=>p.id),netIds:data.nets.map(n=>n.id),boardIds:data.boards.map(b=>String(b.id)),layerIds:data.layers.map(l=>l.id),imageSource:meta.imageSource??data.imageSource??null,imageBounds:clone(data.nexusGeometry.imageBounds),unassignedImageTransform:id(),source:clone(data.source||{})}];
  }
  function ncPins(data){
   const result=new Set(data.ncDisplay?.jcidDisplayNcPinIds||[]),nets=new Map(data.nets.map(n=>[n.id,n])),ambiguous=new Set(),byPart=new Map();
@@ -65,7 +65,7 @@
   let boardSeq=0;for(const b of add.boards){let next;do{next='join-'+baseParts.length+'-'+boardSeq++;}while(usedBoards.has(next));boardMap[b.id]=next;usedBoards.add(next);}
   const ownerComponent=new Map(),ownerPin=new Map(),ownerNet=new Map(),ownerLayer=new Map();
   for(const p of addedParts){for(const v of p.componentIds)ownerComponent.set(v,partMap[p.id]);for(const v of p.pinIds)ownerPin.set(v,partMap[p.id]);for(const v of p.netIds)ownerNet.set(v,partMap[p.id]);for(const v of p.layerIds)ownerLayer.set(v,partMap[p.id]);}
-  for(const c of add.components){const before=c.id;c.sourceComponentId??=before;c.sourceOriginalView??=c.sourceView??c.view;c.sourceItemId??=addMeta.itemId;c.compositionPartId=ownerComponent.get(before);c.sourceView=c.compositionPartId+'|'+String(c.sourceOriginalView??'');c.id=componentMap[before];c.pins=mapIds(c.pins,pinMap);if(c.view!==null&&c.view!==undefined)c.view=boardMap[c.view]??null;}
+  for(const c of add.components){const before=c.id;c.sourceComponentId??=before;c.sourceOriginalView??=c.sourceView??c.view;c.nexusSourceItemId??=c.sourceItemId||add.nexusSourceItemId||addMeta.nexusSourceItemId||addMeta.itemId;c.sourceItemId??=addMeta.itemId;c.compositionPartId=ownerComponent.get(before);c.sourceView=c.compositionPartId+'|'+String(c.sourceOriginalView??'');c.id=componentMap[before];c.pins=mapIds(c.pins,pinMap);if(c.view!==null&&c.view!==undefined)c.view=boardMap[c.view]??null;}
   for(const p of add.pins){const before=p.id;p.id=pinMap[before];p.part=p.part===null||p.part===undefined||p.part<0?p.part:componentMap[p.part]??null;p.net=p.net===null||p.net===undefined?p.net:netMap[p.net]??null;p.compositionPartId=ownerPin.get(before);for(const key of ['startLayer','endLayer'])if(own(layerMap,p[key]))p[key]=layerMap[p[key]];}
   for(const n of add.nets){const before=n.id;n.id=netMap[before];n.pins=mapIds(n.pins,pinMap);n.compositionPartId=ownerNet.get(before);}
   for(const b of add.boards){b.sourceBoardId??=b.id;b.id=boardMap[b.id];}

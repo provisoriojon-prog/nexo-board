@@ -13,6 +13,7 @@
     values: '<path d="M4 5h16v14H4zM4 10h16M9 5v14m6-14v14M4 15h16"/>'
   };
   const tools = [
+    ['utilitiesTool', 'Utilitários', 'Consulte a capacidade da NAND pelo código gravado.', 'rffe'],
     ['functionStudiesTool', 'Estudos', 'Entenda a carga do iPhone 11 com o fluxo sobre a placa.', 'netcolor'],
     ['studiesTool', 'Notas', 'Anote por linha e guarde suas cores em perfis.', 'values'],
     ['boardEditorTool', 'Editor de placas', 'Renomeie linhas e exporte a placa completa.', 'values'],
@@ -40,7 +41,7 @@
   }
   menu.after(home);
   // Match keyboard traversal to the two visual rows; keep existing button nodes.
-  if(document.getElementById('i2cTool'))for(const id of ['detailsButton','schematicTool','netcolorTool','rffeTool','i2cTool','icValuesTool','componentSearchTool','boardEditorTool','studiesTool','functionStudiesTool']){const element=document.getElementById(id);if(element)menu.append(element);}
+  if(document.getElementById('i2cTool'))for(const id of ['detailsButton','schematicTool','netcolorTool','rffeTool','i2cTool','icValuesTool','componentSearchTool','boardEditorTool','studiesTool','functionStudiesTool','utilitiesTool']){const element=document.getElementById(id);if(element)menu.append(element);}
 
   // Group existing elements; their event handlers and connection state remain intact.
   const connection = document.querySelector('#rffePane .rffe-connection');

@@ -1,49 +1,41 @@
-# NEXO BOARD / NEXO MOBILE
+# NEXO MOBILE — PWA
 
-Aplicativo de mapas de placas e esquemáticos. A mesma interface usa o nome **NEXO BOARD** no computador e **NEXO MOBILE** no iPhone. Esta cópia corresponde à versão GM `tools92` do projeto.
+A revisão desta distribuição é `570a979f00149b91a465`. Consulte [nexo-release.json](nexo-release.json) para confirmar o número da versão, o destino e os hashes.
 
-## Publicação no GitHub Pages
+## Instalar e atualizar
 
-Em **Settings → Pages → Source**, selecione **GitHub Actions**. O workflow `.github/workflows/pages.yml` publica automaticamente a branch `main`; também pode ser iniciado manualmente pela aba Actions. O endereço final aparece em Settings → Pages.
+Abra o endereço do GitHub Pages no Safari. Para instalar, use **Compartilhar → Adicionar à Tela de Início**. Abra o app pelo ícone e aguarde o preparo offline.
 
-O aplicativo funciona na subpasta do repositório. O manifesto, o service worker e os recursos usam caminhos relativos. Não é necessário domínio próprio nem instalação de pacotes npm.
+Para atualizar uma instalação existente, abra **Arquivos → Atualizar app** com internet. Aguarde o app recarregar. Se a instalação for antiga e a interface permanecer igual, feche e reabra pelo ícone ainda com internet. Mantenha os dados do site e a instalação.
 
-## Instalar no iPhone
+A biblioteca e o cache ficam separados por endereço. Ao migrar de outro endereço, importe ou sincronize os dados uma vez. Guarde uma cópia dos pacotes. Para importar, escolha **Arquivos → Pacote ZIP** ou **Arquivos → Placa .sbnx**.
 
-1. Abra o endereço do GitHub Pages no Safari com internet.
-2. Use **Compartilhar → Adicionar à Tela de Início** e abra pelo novo ícone.
-3. Em **Arquivos**, importe seu pacote ZIP completo ou receba a biblioteca pelo sincronizador com o NEXO local do PC.
-4. Aguarde a preparação offline e a importação terminarem. Depois, placas, imagens e esquemáticos importados ficam no próprio aparelho.
+## Monitor super ultrawide
 
-O novo endereço possui armazenamento separado do site provisório: será necessário importar ou sincronizar a biblioteca **uma vez**. Não apague a instalação antiga antes de conferir seus dados no novo aplicativo. Guarde os ZIPs como cópia da biblioteca.
+A partir da versão 100, ao maximizar a janela em uma tela 32∶9 com mouse, a barra central oferece **Mapa 2D**, **2D + 3D** e **Só 3D**. Em **2D + 3D**, selecionar uma peça em uma vista localiza a peça na outra. Use **Esquemático** para consultar também o PDF quando houver um disponível para o aparelho.
 
-## Organização do código
+Arraste a divisão para ajustar as larguras. Dois cliques na divisão voltam ao meio. Com a divisão em foco, as setas ajustam a largura e Enter centraliza. A última proporção e as larguras dos painéis ficam salvas neste navegador. Encaixar a janela em metade da tela ou mover para um monitor convencional restaura o layout habitual.
 
-- Os arquivos HTML, JavaScript, CSS, manifestos e ícones da raiz são o código editável do aplicativo.
-- `app-files.json` lista exatamente os arquivos da raiz que devem ser publicados.
-- `assets-01.zip`, `assets-02.zip` e os demais ZIPs de recursos têm até 4 MiB cada, para facilitar o envio pelo navegador. São arquivos ZIP independentes, com as pastas `vendor`, `schematics`, `schematics-pins`, `fontes-previas`, `jci-decodificado` e os três dados grandes da raiz: `board-dados.js`, `component-catalog.json` e `capacitor-catalog.json`. As licenças das dependências estão em `vendor` dentro desses recursos.
-- `resources.json` registra os caminhos, tamanhos e hashes dos ZIPs e de cada arquivo contido neles. A montagem confere a integridade antes de publicar.
-- `build-pages.mjs` monta a pasta `_site`, extrai os recursos e atualiza o cache offline.
-- `build-offline.mjs` e `nexus-worker-runtime.js` geram o service worker clássico e autocontido. Não altere apenas o arquivo gerado `nexus-sw.js`.
+## Placa 3D
 
-Os scripts de montagem, este README e os ZIPs de recursos ficam no repositório, mas não são publicados como parte da aplicação. `NEXUS-ESP32.md` é documentação histórica do firmware já incluída no aplicativo; os nomes internos `Nexus` são preservados para manter compatibilidade com pacotes e dados existentes.
+A partir da versão 99, **Exibição → 3D** abre a montagem realista. O link com `#3d` também abre esse modo ao iniciar um mapa. Desative **Realista** para consultar a vista técnica. **Componentes** mostra ou oculta os corpos das peças.
 
-## Montar localmente
+- Arraste para girar. Use dois dedos para mover e ampliar. No computador, use a roda para ampliar e arraste com o botão direito para mover.
+- **Frente**, **Verso** e **Enquadrar** ajustam a câmera. O giro automático para quando você começa a arrastar.
+- Se o mapa tiver duas placas com contatos compatíveis, escolha **Conjunto** no seletor e use **Juntar** ou **Separar**. A moldura aparece quando o desenho tem um contorno fechado.
+- Em uma placa individual, selecione uma rede com trilhas registradas e toque em **Raio X** para ver os trechos disponíveis. A profundidade é ilustrativa. Lacunas no desenho não comprovam defeitos elétricos.
+- As posições e as gravações disponíveis vêm do mapa. As alturas, os materiais e os detalhes mecânicos são estimativas. Posições sem identificação suficiente permanecem com os pads.
 
-Requisitos: Node.js 22 e Python 3.9 ou superior. Execute:
+O esquemático permite buscar linhas e componentes e sincronizar a seleção com o mapa. No iPhone em modo paisagem, a escala é de 60%. O editor continua exclusivo do desktop.
 
-```sh
-node build-pages.mjs
-```
+## Publicação
 
-No Windows, se `python` não estiver no PATH, defina a variável `PYTHON` com o caminho do executável. Sirva `_site` por HTTP em `localhost` para testar; abrir `index.html` diretamente como arquivo não permite instalar o PWA.
+Em **Settings → Pages → Source**, use **GitHub Actions**. O fluxo publica `main` e também pode ser iniciado manualmente. O projeto usa URLs relativas em `/nexo-board/`. Execute `node build-pages.mjs` com Node 22 e Python 3 para validar e gerar `_site`.
 
-Ao adicionar um arquivo novo do aplicativo na raiz, inclua-o em `app-files.json`. Ao alterar recursos compactados, atualize o respectivo ZIP e seus tamanhos e hashes em `resources.json`, mantendo os caminhos internos. Cada montagem recalcula a versão do cache para atualizar instalações existentes.
+Os ZIPs `assets-*.zip` contêm os recursos da prévia, bibliotecas e índices dos PDFs. A geração verifica o tamanho e o SHA-256 de cada arquivo. O cache offline inclui os módulos 3D e os índices `schematics-nets`.
 
-## Biblioteca e comunicação com NEX-32
+## Fonte compartilhada
 
-Este repositório inclui a prévia do iPhone 11. O pacote completo de placas de aproximadamente 1,3 GB permanece separado e **não é enviado ao GitHub**. A importação e a consulta offline usam o armazenamento do próprio navegador.
+No projeto principal, edite `site-iphone11/app` e use `tools/ecosystem/release.mjs` para gerar desktop, site e PWA juntos. Este repositório contém a distribuição publicável com JavaScript e CSS legíveis. Leve eventuais correções também à fonte canônica antes de gerar outra versão.
 
-O GitHub Pages publica arquivos estáticos; não executa o servidor local do desktop nem o serviço de pareamento. A comunicação pela internet com o **NEX-32** e o pareamento do sincronizador continuam usando o serviço já existente em `https://iphone11-mapa-jonathan.macore-jonathan.chatgpt.site`, configurado em `rffe-relay-config.js`. O site provisório precisa permanecer ativo para essas funções. Os arquivos de biblioteca são transferidos diretamente entre os aparelhos pelo sincronizador; o serviço intermedeia o pareamento.
-
-Nenhuma senha, chave privada, configuração privada de hospedagem ou banco do servidor integra esta exportação. O pareamento salvo pertence ao navegador e pode precisar ser feito novamente no novo endereço. A instalação no GitHub não apaga nem substitui a versão local do PC ou o site provisório.
+O desktop conserva a biblioteca local. Sites fornece o serviço de conexão. Pages hospeda a PWA estática. A conexão NEX-32 e a sincronização pela internet continuam usando o serviço público configurado.

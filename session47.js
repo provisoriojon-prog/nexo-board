@@ -6,8 +6,8 @@
   const key = 'nexus-workspace-v1:' + scope;
   const resetKey = 'nexus-workspace-reset-v1:' + scope;
   const maxBytes = 2 * 1024 * 1024;
-  const tools = {'function-studies':'functionStudiesTool',studies:'studiesTool',schematic:'schematicTool', netcolor:'netcolorTool', rffe:'rffeTool', i2c:'i2cTool', values:'icValuesTool', components:'componentSearchTool',boardEditor:'boardEditorTool'};
-  const panes = {'function-studies':'functionStudiesPane',studies:'studiesPane',schematic:'schematicPane', netcolor:'netcolorPane', rffe:'rffePane', i2c:'i2cPane', values:'icValuesPane', components:'componentSearchPane',boardEditor:'boardEditorPane'};
+  const tools = {'function-studies':'functionStudiesTool',studies:'studiesTool',schematic:'schematicTool', netcolor:'netcolorTool', rffe:'rffeTool', i2c:'i2cTool', values:'icValuesTool', components:'componentSearchTool',boardEditor:'boardEditorTool',utilities:'utilitiesTool'};
+  const panes = {'function-studies':'functionStudiesPane',studies:'studiesPane',schematic:'schematicPane', netcolor:'netcolorPane', rffe:'rffePane', i2c:'i2cPane', values:'icValuesPane', components:'componentSearchPane',boardEditor:'boardEditorPane',utilities:'utilitiesPane'};
   const objectKeys = ['components','boards','outlines','pads','vias','names','netNames','readings','smb','markers','image'];
   let ready = false, restoring = true, timer = 0, firstChange = 0, lastWritten = '', failure = null;
   let busChoices = {}, i2cChoices = {}, saved = null, recovery = null;
@@ -27,6 +27,7 @@
       pin:numericId(value.pin)?value.pin:null,
       net:numericId(value.net)?value.net:null,
       view:listId(value.view)?value.view:'all',
+      visibleFaces:Array.isArray(value.visibleFaces)&&value.visibleFaces.length?[...new Set(value.visibleFaces.filter(listId).map(String))].slice(0,128):null,
       rotation:[0,90,180,270].includes(value.rotation)?value.rotation:0,
       mirrored:!!value.mirrored, mirroredVertical:!!value.mirroredVertical,
       fit:!!value.fit, selectionTracks:value.selectionTracks !== false, objects,
@@ -108,7 +109,7 @@
     return normalize({version:1,desktop,boards,ui:{
       devices:!workspace.classList.contains('devices-hidden'),tools:!workspace.classList.contains('tools-hidden'),
       tool:currentTool(),toolbar:window.NexusToolbar45?.current(),layers:!$('layersPanel')?.hidden,
-      rffe,i2c,schematic:$('schematicDocument')?.value||null,functionStudies:window.NexusFunctionStudies77?.snapshot(),editor:window.JCIDICEditor?.getSession?.(),deviceScroll:$('deviceList')?.scrollTop||0,netcolorScroll:$('netcolorList')?.scrollTop||0
+      rffe,i2c,schematic:window.JCIDSchematic?.getDocumentId?.()||null,functionStudies:window.NexusFunctionStudies77?.snapshot(),editor:window.JCIDICEditor?.getSession?.(),deviceScroll:$('deviceList')?.scrollTop||0,netcolorScroll:$('netcolorList')?.scrollTop||0
     }});
   }
   function flush() {
@@ -222,7 +223,7 @@
     // An older open window must not put the cleared session back on disk.
     restoring=true;clearTimeout(timer);timer=0;saved=recovery=null;restartClean();
   });
-  for(const event of ['jcid:camera','jcid:selection','jcid:netcolors','jcid:document','jcid:boardchange','jcid:boardloadstate','jcid:tool','jcid:panels','jcid:rffe-bus','jcid:i2c-bus','jcid:editorstate','nexus:toolbar','nexus:library','nexus:function-study'])window.addEventListener(event,schedule);
+  for(const event of ['jcid:camera','jcid:selection','jcid:faceschange','jcid:netcolors','jcid:document','jcid:boardchange','jcid:boardloadstate','jcid:tool','jcid:panels','jcid:rffe-bus','jcid:i2c-bus','jcid:editorstate','nexus:toolbar','nexus:library','nexus:function-study'])window.addEventListener(event,schedule);
   for(const event of ['click','change','input','pointerup','pointercancel','keyup','wheel'])document.addEventListener(event,schedule,{passive:true});
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush();});
   window.addEventListener('pagehide',flush);

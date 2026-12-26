@@ -8,15 +8,17 @@ button:disabled{opacity:.42;cursor:default}button[aria-pressed=true]{color:#1267
 button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .viewer-heading{display:flex;align-items:center;gap:7px;min-height:33px;padding:4px 8px;border-bottom:1px solid var(--line);background:#e4edf2;flex-shrink:0}
 .viewer-heading strong{font-size:12px;font-weight:600;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-.viewer-source{display:flex;padding:5px 6px 0;background:#f5f8fa;flex-shrink:0}
-.viewer-source select{min-width:0;width:100%;height:25px;border:1px solid var(--line);border-radius:3px;background:#fff;padding:2px 5px}
-.embedded .viewer-heading,.embedded .viewer-source{display:none}
+.embedded .viewer-heading{display:none}
 .search-bar{display:flex;align-items:center;gap:5px;padding:6px 6px 5px;flex:0 0 auto;min-width:0;background:#f5f8fa}
-#componentQuery{min-width:0;width:80px;flex:1;height:25px;border:1px solid #adbfcc;background:#fff;border-radius:3px;padding:3px 6px}
+.query-field{position:relative;min-width:0;width:80px;flex:1;height:25px;border:1px solid #adbfcc;background:#fff;border-radius:3px}
+.query-field:focus-within{outline:2px solid var(--accent);outline-offset:1px}
+#componentQuery{display:block;min-width:0;width:100%;height:100%;border:0;background:transparent;border-radius:2px;padding:3px 6px;font-size:11px;outline:none}
 #componentQuery::placeholder{color:#778e9b}
-.exact-search{display:flex;align-items:center;gap:3px;white-space:nowrap;font-size:10px;cursor:pointer;user-select:none}
+#searchKind{flex:0 0 auto;min-height:25px;padding:2px 5px;font-size:11px;max-width:82px}
+#componentQuery{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+.exact-search{display:flex;align-items:center;gap:3px;white-space:nowrap;font-size:11px;cursor:pointer;user-select:none}
 .exact-search input{margin:0;width:12px;height:12px;accent-color:var(--accent)}
-#occurrences{flex:0 1 88px;min-width:54px;width:88px;max-width:31%;height:25px;background:#fff;border:1px solid var(--line);border-radius:3px;padding:2px}
+#occurrences{flex:0 1 88px;min-width:54px;width:88px;max-width:31%;height:25px;background:#fff;border:1px solid var(--line);border-radius:3px;padding:2px 16px 2px 4px;overflow:hidden;text-overflow:ellipsis;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='m1 1 4 4 4-4' fill='none' stroke='%23486170' stroke-width='1.4'/%3E%3C/svg%3E");background-size:8px 5px;background-repeat:no-repeat;background-position:right 4px center}
 .viewer-toolbar{display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:0 6px 6px;border-bottom:1px solid #b5c6d1;flex:0 0 auto;background:#f5f8fa;box-shadow:0 1px 2px #273d4810;z-index:1}
 .control-group{display:flex;align-items:center;gap:1px;margin-right:2px}
 .control-group button{width:20px;padding:0;font-size:17px;border-color:transparent;background:transparent}
@@ -44,7 +46,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 #viewerStatus{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 .viewer-hint{color:#6a7f8d;white-space:nowrap}
 @media(max-width:500px){.viewer-hint{display:none}}
-@media(pointer:coarse){#componentQuery{font-size:16px;height:30px}.viewer-toolbar button,.viewer-toolbar>a{min-height:28px}#occurrences{height:30px}.exact-search{font-size:11px}.exact-search input{width:15px;height:15px}}
+/* Keep Safari's editable font at 16 CSS px to avoid focus zoom, but render it
+   at the same 11 px as its neighbours. The wrapper retains the full touch area. */
+@media(pointer:coarse),(hover:none){.query-field{height:30px;overflow:hidden}#componentQuery{position:absolute;inset:0 auto auto 0;font-size:16px;width:145.454546%;height:145.454546%;padding:4px 8px;transform:scale(.6875);transform-origin:0 0}.viewer-toolbar button,.viewer-toolbar>a{min-height:28px}#occurrences{height:30px;font-size:11px!important}.exact-search input{width:15px;height:15px}}
 @media(max-width:240px){.search-bar{gap:3px;padding-inline:3px}.viewer-toolbar{padding-inline:3px;gap:3px}.exact-search{font-size:9px}#occurrences{min-width:45px;flex-basis:55px}}
 
 .pin-target{fill:#ff38382b;stroke:#e22735;stroke-width:2;vector-effect:non-scaling-stroke;pointer-events:none}
@@ -52,3 +56,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .pin-hit:hover,.pin-hit:focus-visible{fill:#ff383816;stroke:#e22735;outline:none}
 
 .schema-page>canvas.pdf-detail{inset:auto;width:auto;height:auto;max-width:none;max-height:none;pointer-events:none}
+.net-text-layer{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
+.net-label{position:absolute;display:block;margin:0;padding:0;white-space:pre;line-height:1;font-family:monospace;color:transparent;-webkit-text-fill-color:transparent;transform-origin:0 0;cursor:text;pointer-events:auto;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;touch-action:manipulation;outline-offset:1px}
+.net-label::selection{background:#14a6c754;color:transparent}
+.net-label.selected{background:#1ca8c329;outline:1px solid #0084a7}
+.net-label:hover{outline:1px solid #dd6547}
+@media(pointer:coarse),(hover:none){#searchKind{min-height:30px;font-size:11px}}

@@ -71,7 +71,7 @@ export function placeIndividual(manifest,catalog,options={}){
   delete document.nexus_package;
   if(documents.has(id)&&connected)documents.get(id).board_ids=[placement.itemId];else if(!documents.has(id))documents.set(id,document);
  }
- const item=clone(source.item);item.id=placement.itemId;item.label=placement.label;item.icon=placement.icon;item.nexus_root=true;
+ const item=clone(source.item);item.nexusSourceItemId??=source.item.id;item.id=placement.itemId;item.label=placement.label;item.icon=placement.icon;item.nexus_root=true;
  delete item.nexus_package;delete item.group;delete item.groupLabel;
  if(placement.group){item.group=placement.group;item.groupLabel=placement.groupLabel;}
  for(const key of ['schematic_id','reference_id'])if(item[key]){const next=docIds.get(item[key]);if(!next)throw Error('Falta um documento associado à placa.');item[key]=next;}

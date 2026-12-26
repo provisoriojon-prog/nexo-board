@@ -1,26 +1,35 @@
-/* Installed mobile owns its safe-area shell. Canvas backgrounds reach the
-   screen edges; only interactive content is inset, including landscape .6. */
-html.nexo-pwa94 {
+/* Browser and installed mobile share compact controls and safe side margins.
+   Only the installed app owns the extra status-area shell. Native landscape
+   scaling applies once to the whole page, including its schematic iframe. */
+html.nexo-mobile94 {
   --nexo-safe-top: env(safe-area-inset-top, 0px);
   --nexo-safe-right: env(safe-area-inset-right, 0px);
   --nexo-safe-bottom: env(safe-area-inset-bottom, 0px);
   --nexo-safe-left: env(safe-area-inset-left, 0px);
-  --nexo-status-clearance: 8px;
+  --nexo-status-clearance: 0px;
   background: #edf2f6;
   overflow: hidden;
   overscroll-behavior: none;
 }
-html.nexo-pwa94 body {
-  position: fixed;
-  inset: 0;
-  width: auto;
-  height: auto;
+html.nexo-mobile94 body {
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
   min-height: 0;
   margin: 0;
   padding: calc(var(--nexo-safe-top) + var(--nexo-status-clearance)) 0 0;
   background: #edf2f6;
   overflow: hidden;
   overscroll-behavior: none;
+}
+/* Installed apps have no Safari chrome, so they reserve the system status
+   area themselves. Browser tabs keep their dynamic viewport height instead. */
+html.nexo-pwa94 { --nexo-status-clearance: 8px; }
+html.nexo-pwa94 body {
+  position: fixed;
+  inset: 0;
+  width: auto;
+  height: auto;
 }
 /* Keep the reserved top opaque even while the map/panels scroll or focus mode
    hides the ribbon. No interactive control is placed under the iOS status UI. */
@@ -35,55 +44,55 @@ html.nexo-pwa94 body::before {
   pointer-events: none;
   z-index: 90;
 }
-html.nexo-pwa94 .workspace { min-height: 0; }
-html.nexo-pwa94 .workbench-ribbon {
+html.nexo-mobile94 .workspace { min-height: 0; }
+html.nexo-mobile94 .workbench-ribbon {
   padding-left: calc(8px + var(--nexo-safe-left));
   padding-right: calc(8px + var(--nexo-safe-right));
 }
-html.nexo-pwa94 .layer-shelf {
+html.nexo-mobile94 .layer-shelf {
   padding-left: calc(8px + var(--nexo-safe-left));
   padding-right: calc(8px + var(--nexo-safe-right));
 }
-html.nexo-pwa94 .workspace .document-toolbar {
+html.nexo-mobile94 .workspace .document-toolbar {
   padding-left: var(--nexo-safe-left);
   padding-right: var(--nexo-safe-right);
 }
-html.nexo-pwa94 .workspace:not(.devices-hidden) .device-sidebar {
+html.nexo-mobile94 .workspace:not(.devices-hidden) .device-sidebar {
   padding-left: var(--nexo-safe-left);
 }
-html.nexo-pwa94 .workspace:not(.tools-hidden) .inspector {
+html.nexo-mobile94 .workspace:not(.tools-hidden) .inspector {
   padding-right: var(--nexo-safe-right);
 }
 @media (min-width:901px) {
   /* Safe margins belong outside the panel's usable width. A notch must not
      squeeze a 320px tool panel into a narrow column or shift its resize grip. */
-  html.nexo-pwa94 .workspace {
+  html.nexo-mobile94 .workspace {
     --nexo-left-extent: calc(var(--left-panel) + var(--nexo-safe-left));
     --nexo-right-extent: calc(var(--right-panel) + var(--nexo-safe-right));
     grid-template-columns: var(--nexo-left-extent) minmax(0,1fr) var(--nexo-right-extent);
   }
-  html.nexo-pwa94 .workspace.devices-hidden { --nexo-left-extent: var(--rail); }
-  html.nexo-pwa94 .workspace.tools-hidden { --nexo-right-extent: var(--rail); }
-  html.nexo-pwa94 .workspace:not(.devices-hidden) .document-toolbar { padding-left: 0; }
-  html.nexo-pwa94 .workspace:not(.tools-hidden) .document-toolbar { padding-right: 0; }
-  html.nexo-pwa94 .workspace:not(.devices-hidden) .selection-footer { padding-left: 8px; }
-  html.nexo-pwa94 .workspace:not(.tools-hidden) .selection-footer { padding-right: 8px; }
+  html.nexo-mobile94 .workspace.devices-hidden { --nexo-left-extent: var(--rail); }
+  html.nexo-mobile94 .workspace.tools-hidden { --nexo-right-extent: var(--rail); }
+  html.nexo-mobile94 .workspace:not(.devices-hidden) .document-toolbar { padding-left: 0; }
+  html.nexo-mobile94 .workspace:not(.tools-hidden) .document-toolbar { padding-right: 0; }
+  html.nexo-mobile94 .workspace:not(.devices-hidden) .selection-footer { padding-left: 8px; }
+  html.nexo-mobile94 .workspace:not(.tools-hidden) .selection-footer { padding-right: 8px; }
 }
-html.nexo-pwa94 .selection-footer {
+html.nexo-mobile94 .selection-footer {
   min-height: 37px;
   padding-block: 3px;
   padding-left: calc(8px + var(--nexo-safe-left));
   padding-right: calc(8px + var(--nexo-safe-right));
   flex-shrink: 0;
 }
-html.nexo-pwa94 .selection-footer input {
+html.nexo-mobile94 .selection-footer input {
   height: 30px;
   padding-block: 3px;
 }
-html.nexo-pwa94 .selection-footer .net-clear { height: 26px; }
+html.nexo-mobile94 .selection-footer .net-clear { height: 26px; }
 /* The bar background reaches the screen edge; only its contents are inset.
    This replaces the former empty body padding below the whole application. */
-html.nexo-pwa94 .nexus-app-status {
+html.nexo-mobile94 .nexus-app-status {
   flex: 0 0 auto;
   min-height: 0;
   /* The low indication row replaces the former full-height empty safe-area
@@ -95,11 +104,11 @@ html.nexo-pwa94 .nexus-app-status {
   align-items: center;
   background: #edf2f6;
 }
-html.nexo-pwa94 .nexus-app-status #nexusAppState {
+html.nexo-mobile94 .nexus-app-status #nexusAppState {
   min-width: 0;
   line-height: 18px;
 }
-html.nexo-pwa94 .nexus-app-status .nexus-focus-button {
+html.nexo-mobile94 .nexus-app-status .nexus-focus-button {
   margin: 0;
   flex: 0 0 30px;
   width: 30px;
@@ -110,6 +119,6 @@ html.nexo-pwa94 .nexus-app-status .nexus-focus-button {
 }
 /* Landscape uses the native .6 scale: retain a proportional clearance rather
    than shrinking portrait's 10px gap to 6 physical CSS pixels. */
-html.nexo-pwa94.nexus-landscape91 .nexus-app-status {
+html.nexo-mobile94.nexus-landscape91 .nexus-app-status {
   padding-bottom: max(10px, calc(var(--nexo-safe-bottom) * .6));
 }

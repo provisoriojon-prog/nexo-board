@@ -236,16 +236,16 @@
   // The board resize observer may update its projection one frame after the
   // wrapper changes size. Include the actual projection origin to avoid stale
   // routes shifted sideways after opening/closing a sidebar.
-  const s=board.getState(),origin=board.project(0,0),isolationIds=s.netColorIsolation?(board.getNetColorIsolation?.().ids||(s.netColorIsolationScope==='checked'?s.netColorChecked:board.getNetColors().map(n=>n.id))):[],w=wrap.clientWidth,h=wrap.clientHeight,dpr=window.NexusMobileLandscape91?.pixelRatio()||Math.min(2,devicePixelRatio||1),key=[w,h,dpr,origin.x,origin.y,selectedComponentId,studySelectionNet,s.camera.x,s.camera.y,s.camera.scale,s.rotation,s.mirrored,s.mirroredVertical,s.view,s.net,s.netColorIsolation,s.netColorIsolationScope,isolationIds.join(',')].join('|');
+  const s=board.getState(),origin=board.project(0,0),isolationIds=s.netColorIsolation?(board.getNetColorIsolation?.().ids||(s.netColorIsolationScope==='checked'?s.netColorChecked:board.getNetColors().map(n=>n.id))):[],w=wrap.clientWidth,h=wrap.clientHeight,dpr=window.NexusMobileLandscape91?.pixelRatio()||Math.min(2,devicePixelRatio||1),key=[w,h,dpr,origin.x,origin.y,selectedComponentId,studySelectionNet,s.camera.x,s.camera.y,s.camera.scale,s.rotation,s.mirrored,s.mirroredVertical,s.view,s.visibleFaces?.join(',')||'all',s.net,s.netColorIsolation,s.netColorIsolationScope,isolationIds.join(',')].join('|');
   if(key===lastKey)return false;lastKey=key;canvas.width=Math.max(1,Math.round(w*dpr));canvas.height=Math.max(1,Math.round(h*dpr));canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);
   // Studies have their own temporary scope; saved Netcolor isolation resumes on exit.
   const allowed=null,net=focusedNet();
   applyPadStyles();
-  endpointMarkers=padHelper.project(selectedPads,(x,y)=>board.project(x,y),[w,h]);
+  endpointMarkers=padHelper.project(selectedPads.filter(p=>!s.visibleFaces||board.isPinVisible?.(p.id)),(x,y)=>board.project(x,y),[w,h]);
   const boardBounds=(data().boards||[]).map(b=>{const points=(b.points||[]).map(p=>board.project(...p));return points.length?[Math.min(...points.map(p=>p.x)),Math.min(...points.map(p=>p.y)),Math.max(...points.map(p=>p.x)),Math.max(...points.map(p=>p.y))]:null;}).filter(Boolean);
   // state.view is a fitting/selection hint in this viewer, not a visibility
   // mask. Filtering by it used to hide half of a route after clicking a pad.
-  routeViews=visibleRoutes().filter(r=>(!allowed||allowed.has(r.net))).map((route,index)=>{
+  routeViews=visibleRoutes().filter(r=>(!allowed||allowed.has(r.net))&&(!s.visibleFaces||board.isPinVisible?.(r.fromPinId)&&board.isPinVisible?.(r.toPinId))).map((route,index)=>{
    const visual=window.NexusStudyVisual80.compile(route,(x,y)=>board.project(x,y),{bounds:[0,0,w,h],boardBounds,lane:index});
    const legs=visual.legs.map(l=>({...l,visible:true})),total=visual.total;
    // The selected circuit is the reference for the whole connection. A remote

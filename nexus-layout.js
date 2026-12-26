@@ -16,7 +16,7 @@
   if (mobile.addEventListener) mobile.addEventListener('change', renderStatus);
   else mobile.addListener(renderStatus);
   let activity = null;
-  const mobileStatus = () => mobile.matches || document.documentElement.classList.contains('nexo-pwa94');
+  const mobileStatus = () => mobile.matches || document.documentElement.classList.contains('nexo-mobile94');
   window.addEventListener('nexo:pwa-mode', renderStatus);
   function selectedNetName(){
     if(document.body.classList.contains('board-loading')||document.body.classList.contains('source-mode'))return '';

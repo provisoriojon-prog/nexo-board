@@ -18,7 +18,10 @@
     return;
   }
   const original = viewport.content;
-  const mobile = matchMedia('(hover:none) and (pointer:coarse)');
+  // Device identity is stable across rotation, keyboard opening and attaching
+  // a mouse. A Windows touch monitor still uses the normal desktop scale.
+  const mobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '') ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const root = document.documentElement;
   const compactScale = .6;
   let active = null, frame = 0;
@@ -31,12 +34,14 @@
   }
   function update() {
     frame = 0;
-    const next = mobile.matches && landscape();
+    const next = mobile && landscape();
     if (active === next) return;
     active = next;
     root.classList.toggle('nexus-landscape91', active);
     viewport.content = active
-      ? original.replace(/initial-scale\s*=\s*[^,]+/i, 'initial-scale=' + compactScale)
+      ? /(?:^|,)\s*initial-scale\s*=/i.test(original)
+        ? original.replace(/initial-scale\s*=\s*[^,]+/i, 'initial-scale=' + compactScale)
+        : original + ',initial-scale=' + compactScale
       : original;
     window.dispatchEvent(new CustomEvent('nexus:mobile-scale', {detail:{active, scale:active ? compactScale : 1}}));
   }
@@ -46,6 +51,5 @@
   window.addEventListener('resize', schedule);
   window.addEventListener('pageshow', schedule);
   screen.orientation?.addEventListener('change', schedule);
-  mobile.addEventListener('change', schedule);
   update();
 })();

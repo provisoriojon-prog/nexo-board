@@ -1,0 +1,139 @@
+/* A desktop window can span a 32:9 screen or be snapped to either half.
+   Only the first case changes density. Canvas coordinates remain CSS pixels. */
+#nexoWideModes[hidden], .wide-mapbar[hidden], #nexoWideDivider[hidden]{display:none!important}
+html.nexo-wide100{
+  --wide-type:clamp(13px,.37vw,16px);
+  --desktop-font:var(--wide-type);
+  --desktop-small:clamp(12px,.35vw,14px);
+  --desktop-field:clamp(29px,.84vw,37px);
+  --desktop-button:clamp(27px,.82vw,36px);
+  --desktop-row:clamp(27px,.76vw,34px);
+  --desktop-gap:6px;
+  --wide-row:clamp(39px,1.04vw,50px);
+  --wide-ink:#23516b;
+  --wide-accent:#11697a;
+}
+.nexo-wide100 .workbench-ribbon.nexus-toolbar45{
+  grid-template-columns:max-content max-content clamp(320px,13vw,570px);
+  justify-content:center;
+  align-items:center;
+  column-gap:clamp(16px,1.1vw,54px);
+  min-height:calc(var(--wide-row) + 10px);
+  padding:4px 10px;
+}
+.nexo-wide100 .nexus-toolbar45>.ribbon-scroll{grid-template-columns:repeat(6,clamp(72px,1.9vw,95px));gap:4px}
+.nexo-wide100 .nexus-toolbar45 .ribbon-button{
+  height:var(--wide-row);font-size:var(--desktop-small);line-height:1.16;gap:2px;
+}
+.nexo-wide100 .nexus-toolbar45 .ribbon-button>span{line-height:1.16}
+.nexo-wide100 .nexus-toolbar45 .ribbon-button svg{height:1.45em;width:1.45em;flex-basis:1.45em}
+.nexo-wide100 .nexus-toolbar45>.search-form{grid-column:3;max-width:none;width:100%}
+.nexo-wide100 .nexus-toolbar45 .search-form input{height:var(--desktop-field);font-size:var(--wide-type);padding-inline:10px}
+.nexo-wide100 .nexus-toolbar-options{grid-column:1/-1;justify-self:center;width:100%;border-top-color:#d3e0e7}
+.nexo-wide100 .nexus-toolbar-group-panel{margin-inline:auto;gap:5px}
+.nexo-wide100 .nexus-toolbar-group-panel .ribbon-button{flex:0 0 7em;width:7em}
+.nexo-wide100 #nexoWideModes,.nexo-wide100 .wide-views{display:flex;align-items:center;gap:6px}
+.nexo-wide100 #nexoWideModes{grid-column:2;grid-row:1;font:600 var(--wide-type)/1.25 'Segoe UI',Arial,sans-serif}
+.nexo-wide100 .wide-views{
+  border:1px solid #bacdd8;padding:3px;border-radius:7px;background:#dee9ef;gap:2px;margin-right:10px
+}
+.nexo-wide100 :is(#nexoWideModes,.wide-mapbar) button{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;
+  min-height:var(--desktop-field);padding:4px clamp(10px,.35vw,16px);
+  border:1px solid #c3d4dd;border-radius:5px;font:inherit;
+  color:var(--wide-ink);background:#f8fbfd;cursor:pointer;
+}
+.nexo-wide100 #nexoWideModes .wide-views button{background:transparent;border-color:transparent}
+.nexo-wide100 :is(#nexoWideModes,.wide-mapbar) button:not(:disabled):hover{background:#d1e4eb;border-color:#8eb5c8}
+.nexo-wide100 #nexoWideModes button:is([aria-pressed=true],[aria-expanded=true]):not(:disabled){
+  background:var(--wide-accent);color:white;border-color:#125b69;
+}
+.nexo-wide100 :is(#nexoWideModes,.wide-mapbar) button:disabled{opacity:.52;cursor:default}
+.nexo-wide100 :is(#nexoWideModes,.wide-mapbar) button:focus-visible{outline:2px solid #078395;outline-offset:2px}
+.nexo-wide100 :is(#nexoWideModes,.wide-mapbar) svg{height:1.2em;width:1.2em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+
+.nexo-wide100 .workspace .document-toolbar,.nexo-wide100 .workspace .document-tabs,
+.nexo-wide100 .workspace .document-tab,.nexo-wide100 .workspace .document-toolbar>.panel-tab-toggle{
+  height:calc(var(--desktop-row) + 4px);min-height:calc(var(--desktop-row) + 4px)
+}
+.nexo-wide100 .workspace .document-tabs{justify-content:safe center}
+.nexo-wide100 .workspace .document-tab{max-width:clamp(285px,9vw,390px)}
+.nexo-wide100 .workspace .document-toolbar :is(.tab-select,.tab-close){height:var(--desktop-row);font-size:var(--wide-type);padding-inline:10px}
+.nexo-wide100 .workspace .document-toolbar .tab-close{width:30px;font-size:18px;padding-inline:4px}
+.nexo-wide100 .workspace .document-toolbar>.panel-tab-toggle{flex-basis:38px;width:38px}
+.nexo-wide100 .workspace .device-search-row{gap:6px;padding:6px}
+.nexo-wide100 .workspace .device-sidebar :is(.folder-button,.device-child){height:var(--desktop-row);min-height:var(--desktop-row);font-size:var(--wide-type)}
+.nexo-wide100 .workspace .device-sidebar :is(.folder-label,.child-text){font-size:var(--wide-type);line-height:1.25}
+.nexo-wide100 .workspace .device-sidebar :is(.folder-button,.device-child)::before{top:50%}
+.nexo-wide100 .workspace .tools-refined .tool-menu .tool-tab{font-size:var(--desktop-small);line-height:1.2}
+.nexo-wide100 .workspace .panel-icon svg{height:19px;width:19px}
+.nexo-wide100 #inspector .tools-welcome-action{min-height:calc(var(--wide-row) + 17px);padding:7px 10px}
+.nexo-wide100 #inspector .tools-welcome-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:7px}
+.nexo-wide100 #inspector .tools-welcome h2{font-size:1.45em}
+.nexo-wide100 #inspector .schematic-window-bar{font-size:var(--desktop-small);min-height:var(--desktop-row)}
+.nexo-wide100 .workspace .selection-footer{
+  justify-content:center;min-height:calc(var(--desktop-field) + 10px);gap:14px;padding-inline:10px
+}
+.nexo-wide100 .workspace .selection-footer input{font-size:var(--wide-type);padding-inline:9px}
+.nexo-wide100 .workspace .selection-footer .footer-part input{width:18ch}
+.nexo-wide100 .workspace .selection-footer .footer-pad input{width:9ch}
+.nexo-wide100 .workspace .selection-footer .footer-net{max-width:clamp(560px,22vw,1024px)}
+.nexo-wide100 .workspace .selection-footer #statusNet{padding-right:35px}
+.nexo-wide100 .workspace .selection-footer .net-clear{width:26px;height:26px;font-size:20px}
+
+.nexo-wide100 .nexo-3d93{font-size:var(--wide-type);container-type:inline-size;container-name:wide-model}
+.nexo-wide100 .nexo-3d93 .n3-toolbar,.nexo-wide100 .wide-mapbar{
+  display:flex;align-items:center;justify-content:center;gap:6px;min-height:calc(var(--desktop-field) + 12px);
+  padding:5px 8px;box-sizing:border-box;border-bottom:1px solid #b8cbd6;background:#edf4f8;color:#284353;
+}
+.nexo-wide100 .nexo-3d93 :is(button,select){min-height:var(--desktop-field);padding:4px 10px;gap:5px}
+.nexo-wide100 .nexo-3d93 svg{height:1.15em;width:1.15em}
+.nexo-wide100 .nexo-3d93 .n3-hint{font-size:var(--desktop-small);bottom:10px;left:50%;transform:translateX(-50%);text-align:center;width:max-content}
+.nexo-wide100 .nexo-3d93 :is(.n3-terminal,.n3-probe button){font-size:var(--wide-type)}
+.nexo-wide100 .nexo-3d93 .n3-section input[type=range]{max-width:350px}
+.nexo-wide100 .nexo-3d93 .n3-pairs{max-width:155px}
+.nexo-dual100 body.nexo-3d-open #boardCanvas{visibility:visible}
+.nexo-dual100 body.nexo-3d-open :is(#rotateLeftButton,#rotateButton,#mirrorButton,#mirrorVerticalButton){display:flex!important}
+.nexo-dual100 #documentPanel{
+  display:grid;
+  grid-template-columns:minmax(0,var(--wide-map-width,calc(50% - 5px))) 10px minmax(0,1fr);
+  grid-template-rows:auto minmax(0,1fr);
+  overflow:hidden;
+}
+.nexo-dual100 #canvasWrap{grid-column:1;grid-row:2;min-width:0}
+.nexo-dual100 #documentPanel>.nexo-3d93{grid-column:3;grid-row:1/-1;position:relative;min-width:0;min-height:0}
+.nexo-dual100 .wide-mapbar{grid-column:1;grid-row:1;gap:16px;min-width:0;font-size:var(--wide-type)}
+.nexo-dual100 .wide-mapbar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#436479}
+.nexo-dual100 .wide-mapbar strong{white-space:nowrap;color:var(--wide-accent)}
+.nexo-dual100 #nexoWideDivider{
+  grid-column:2;grid-row:1/-1;position:relative;cursor:col-resize;touch-action:none;user-select:none;
+  background:#ccdae2;border-inline:1px solid #a6b9c5;outline-offset:-2px;
+}
+.nexo-dual100 #nexoWideDivider::after{
+  content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:3px;height:50px;border-radius:4px;background:#617e8f;
+}
+.nexo-dual100 #nexoWideDivider:is(:hover,:focus-visible),.nexo-dual100 .wide-resizing #nexoWideDivider{background:#8acbd3;outline:2px solid var(--wide-accent)}
+.nexo-dual100 .wide-resizing{cursor:col-resize;user-select:none}
+@container wide-model (max-width:1150px){
+  .nexo-wide100 .nexo-3d93 .n3-toolbar{gap:4px;font-size:12px}
+  .nexo-wide100 .nexo-3d93 .n3-toolbar :is(select,button){padding-inline:6px}
+  .nexo-wide100 .nexo-3d93 .n3-pairs{max-width:110px}
+}
+@container wide-model (max-width:870px){
+  .nexo-wide100 .nexo-3d93 :is([data-action=align],[data-action=spin],[data-action=mounted]) span{display:none}
+  .nexo-wide100 .nexo-3d93 .n3-pairs{max-width:100px}
+}
+@container wide-model (max-width:690px){
+  .nexo-wide100 .nexo-3d93 [data-action=assembly] span{display:none}
+  .nexo-wide100 .nexo-3d93 .n3-toolbar :is(select,button){padding-inline:4px}
+}
+@media(max-height:760px){
+  .nexo-wide100 .nexo-3d93 .n3-hint{left:6px;bottom:4px;transform:none;max-width:26%;text-align:left;font-size:11px;line-height:1.25}
+  .nexo-wide100 .workbench-ribbon.nexus-toolbar45{min-height:42px;padding-block:2px}
+  .nexo-wide100 .nexus-toolbar45 .ribbon-button{height:36px;gap:1px}
+  .nexo-wide100 .nexus-toolbar45 .ribbon-button svg{height:16px;width:16px;flex-basis:16px}
+}
+@media(max-height:610px){
+  .nexo-wide100 .nexo-3d93 .n3-hint{display:none}
+}

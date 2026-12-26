@@ -30,9 +30,12 @@ export function captureBoard(){
  if(!item)throw Error('A placa não foi encontrada na biblioteca.');
  const data=window.JCID_BOARD,readings=window.JCID_READINGS||{label:'Diodo',pins:{}},nc=window.JCID_NC_DISPLAY||{},view=window.JCIDBoardView.snapshot(),rffe=data.rffeCatalog||window.JCID_RFFE_CATALOG?.boards?.[active.id]||{};
  const documents=data.nexusComposition?[]:window.NexusDocumentScope.forBoard(window.JCID_SCHEMATICS?.documents||[],model.id,active.id);
- return {doc:structuredClone(doc),active:structuredClone(active),model:structuredClone(model),item:structuredClone(item),data,readings,nc,view,rffe,documents:structuredClone(documents)};
+ // Capture the optional 3D view now. Export may finish after another tab has
+ // become active, so it must never look up that later tab's alignment.
+ const view3D=structuredClone(window.Nexo3D93?.configurationFor?window.Nexo3D93.configurationFor(data,active.id):data.nexo3D93||null);
+ return {doc:structuredClone(doc),active:structuredClone(active),model:structuredClone(model),item:structuredClone(item),data,readings,nc,view,rffe,view3D,documents:structuredClone(documents)};
 }
-export function boardDataFromSnapshot(source){const data=structuredClone(source.data);data.readings=structuredClone(source.readings);data.ncDisplay=structuredClone(source.nc);data.nexusPersonal=personal(source.active.id,source.data,source.readings,source.view);if(data.nexusComposition){delete data.rffeCatalog;data.nexusPersonal.rffe={notes:{},marks:[]};}else data.rffeCatalog=structuredClone(source.rffe||{});return data;}
+export function boardDataFromSnapshot(source){const data=structuredClone(source.data);data.nexusSourceItemId??=source.item?.nexusSourceItemId||source.active.id;data.readings=structuredClone(source.readings);data.ncDisplay=structuredClone(source.nc);data.nexusPersonal=personal(source.active.id,source.data,source.readings,source.view);const view3D=source.view3D===undefined?source.data.nexo3D93:source.view3D;if(view3D)data.nexo3D93=structuredClone(view3D);else delete data.nexo3D93;if(data.nexusComposition){delete data.rffeCatalog;data.nexusPersonal.rffe={notes:{},marks:[]};}else data.rffeCatalog=structuredClone(source.rffe||{});return data;}
 export async function exportBoard({signal,onProgress=()=>{},snapshot,identity}={}){
  const source=snapshot||captureBoard(),model=source.model,item={...source.item,...identity},boardId=source.active.id,data=boardDataFromSnapshot(source);
  data.nexusRevision=crypto.randomUUID();

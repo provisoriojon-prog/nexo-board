@@ -1,0 +1,5676 @@
+{
+  "version": 1,
+  "source": "JCID Repair",
+  "scope": [
+    "BGA110",
+    "BGA315"
+  ],
+  "scopeLabel": "iPhone 8 em diante · BGA110 e BGA315",
+  "records": [
+    {
+      "code": "2NB",
+      "package": "BGA315",
+      "manufacturer": "Samsung",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 308
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "2NB522",
+      "package": "BGA315",
+      "manufacturer": "Samsung",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 309
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "3T1H",
+      "package": "BGA315",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 312
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "3T2H",
+      "package": "BGA315",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 313
+        }
+      ],
+      "capacity": "512 GB",
+      "capacities": [
+        "512 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "3T3H",
+      "package": "BGA315",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 314
+        }
+      ],
+      "capacity": "1 TB",
+      "capacities": [
+        "1 TB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "4NB",
+      "package": "BGA315",
+      "manufacturer": "Samsung",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 310
+        }
+      ],
+      "capacity": "512 GB",
+      "capacities": [
+        "512 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "ANB",
+      "package": "BGA315",
+      "manufacturer": "Samsung",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 311
+        }
+      ],
+      "capacity": "2 TB",
+      "capacities": [
+        "2 TB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "H23B1T82D6ADQ-BC",
+      "package": "BGA110",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 143
+        }
+      ],
+      "capacity": "128 GB",
+      "capacities": [
+        "128 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "H23B1T82D7AEQ-BC",
+      "package": "BGA110",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 144
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 86
+        }
+      ],
+      "capacity": "128 GB",
+      "capacities": [
+        "128 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "H23B2588H7AEJ",
+      "package": "BGA110",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 147
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "H23B2588H7AEQ-BC",
+      "package": "BGA110",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 66
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "H23B258BH7AEQ-BC",
+      "package": "BGA110",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 65
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "H23B2T83G6ADQ-BC",
+      "package": "BGA110",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 146
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "H23B2T83G7AEQ-BC",
+      "package": "BGA110",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 145
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 87
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "H23B4689K7AFJ-BC",
+      "package": "BGA110",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 150
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 83
+        }
+      ],
+      "capacity": "512 GB",
+      "capacities": [
+        "512 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "H23B4T84K6AEQ-BC",
+      "package": "BGA110",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 148
+        }
+      ],
+      "capacity": "512 GB",
+      "capacities": [
+        "512 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "H23B4T84K7AEQ-BC",
+      "package": "BGA110",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 149
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 88
+        }
+      ],
+      "capacity": "512 GB",
+      "capacities": [
+        "512 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "H23B8T85K7AFJ",
+      "package": "BGA110",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "P13_Disk.xls",
+          "row": 94
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "AD7E293300A2_4"
+        }
+      ],
+      "capacity": "1 TB",
+      "capacities": [
+        "1 TB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "H23BFG8127AED-BC",
+      "package": "BGA110",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 153
+        }
+      ],
+      "capacity": "64 GB",
+      "capacities": [
+        "64 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "H23BFG8127AEQ-BC",
+      "package": "BGA110",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "P13_Disk.xls",
+          "row": 85
+        }
+      ],
+      "capacity": "64 GB",
+      "capacities": [
+        "64 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "H23Q1586J6AEQ-BC",
+      "package": "BGA110",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 69
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 81
+        }
+      ],
+      "capacity": "128 GB",
+      "capacities": [
+        "128 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "H23Q1T83G6ADQ-BC",
+      "package": "BGA110",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 57
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 75
+        }
+      ],
+      "capacity": "128 GB",
+      "capacities": [
+        "128 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "H23Q1T83G6ADS-BC",
+      "package": "BGA110",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 58
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 76
+        }
+      ],
+      "capacity": "128 GB",
+      "capacities": [
+        "128 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "H23Q1T83G6ADY-BC",
+      "package": "BGA110",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 59
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 77
+        }
+      ],
+      "capacity": "128 GB",
+      "capacities": [
+        "128 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "H23Q2587K6AFJ-BC",
+      "package": "BGA110",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 70
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 82
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "H23Q2T84K6AEQ-BC",
+      "package": "BGA110",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 62
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 78
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "H23Q2T84K6AES-BC",
+      "package": "BGA110",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 63
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 79
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "H23Q2T84K6AEY-BC",
+      "package": "BGA110",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 64
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 80
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "H23Q2T8PG6MDS-BC",
+      "package": "BGA110",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 61
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 69
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "H23Q2T8QK6MES-BC",
+      "package": "BGA110",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 60
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 68
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "H23Q4689K7AFJ-BC",
+      "package": "BGA110",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 71
+        }
+      ],
+      "capacity": "512 GB",
+      "capacities": [
+        "512 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "H23Q4T85K6AFJ-BC",
+      "package": "BGA110",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 73
+        }
+      ],
+      "capacity": "512 GB",
+      "capacities": [
+        "512 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "H23Q4T85K6AFS-BC",
+      "package": "BGA110",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 72
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 84
+        }
+      ],
+      "capacity": "512 GB",
+      "capacities": [
+        "512 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "H23Q4T8QK6BB0-BC",
+      "package": "BGA110",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 68
+        }
+      ],
+      "capacity": "512 GB",
+      "capacities": [
+        "512 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "H23Q4T8QK6MES-BC",
+      "package": "BGA110",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 67
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 70
+        }
+      ],
+      "capacity": "512 GB",
+      "capacities": [
+        "512 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "H23QEG8I26ADQ-BC",
+      "package": "BGA110",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 154
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 71
+        }
+      ],
+      "capacity": "32 GB",
+      "capacities": [
+        "32 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "H23QFG82D6ADJ-BC",
+      "package": "BGA110",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 56
+        }
+      ],
+      "capacity": "64 GB",
+      "capacities": [
+        "64 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "H23QFG82D6ADQ-BC",
+      "package": "BGA110",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 53
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 72
+        }
+      ],
+      "capacity": "64 GB",
+      "capacities": [
+        "64 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "H23QFG82D6ADS-BC",
+      "package": "BGA110",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 54
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 73
+        }
+      ],
+      "capacity": "64 GB",
+      "capacities": [
+        "64 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "H23QFG82D6ADY-BC",
+      "package": "BGA110",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 55
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 74
+        }
+      ],
+      "capacity": "64 GB",
+      "capacities": [
+        "64 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "H23QFG8ND6MDS-BC",
+      "package": "BGA110",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 52
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 67
+        }
+      ],
+      "capacity": "64 GB",
+      "capacities": [
+        "64 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "HN23B1T82D7AEQ",
+      "package": "BGA110",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 155
+        }
+      ],
+      "capacity": "128 GB",
+      "capacities": [
+        "128 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "HN3G0BA5CAX268",
+      "package": "BGA110",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 171
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "HN3G9",
+      "package": "BGA315",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 169
+        },
+        {
+          "file": "BGA315_Disk.xls",
+          "row": 40
+        }
+      ],
+      "capacity": "64 GB",
+      "capacities": [
+        "64 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "HN3G9BT1CAX165",
+      "package": "BGA110",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "P13_Disk.xls",
+          "row": 89
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "AD7E285302B2_0"
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "AD7E285302B0_0"
+        }
+      ],
+      "capacity": "64 GB",
+      "capacities": [
+        "64 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "HN3G9BT1CAX372",
+      "package": "BGA315",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 297
+        },
+        {
+          "file": "BGA315_Disk.xls",
+          "row": 43
+        },
+        {
+          "file": "bga315_nand_info.txt",
+          "key": "AD7E280B00C2_0"
+        },
+        {
+          "file": "bga315_nand_info.txt",
+          "key": "AD7E280B00C0_0"
+        }
+      ],
+      "capacity": "64 GB",
+      "capacities": [
+        "64 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "HN3G9BT1CAX392",
+      "package": "BGA315",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 288
+        },
+        {
+          "file": "Disk.xls",
+          "row": 296
+        },
+        {
+          "file": "BGA315_Disk.xls",
+          "row": 41
+        },
+        {
+          "file": "BGA315_Disk.xls",
+          "row": 42
+        }
+      ],
+      "capacity": "64 GB",
+      "capacities": [
+        "64 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "HN3GQBA5CAX268",
+      "package": "BGA110",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 170
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 90
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "AD7E285302B2_3"
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "AD7E285302B0_3"
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "HN3GQBT5CAX376",
+      "package": "BGA110",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 172
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "HN3GQBT5CAX382",
+      "package": "BGA110",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 174
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "HN3GQBT5CAX396",
+      "package": "BGA110",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 173
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "HN3GQDT5CAX376",
+      "package": "BGA110",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 175
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "HN3T0",
+      "package": "BGA315",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 176
+        },
+        {
+          "file": "BGA315_Disk.xls",
+          "row": 44
+        }
+      ],
+      "capacity": "128 GB",
+      "capacities": [
+        "128 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "HN3T0AA2AX129",
+      "package": "BGA315",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 177
+        },
+        {
+          "file": "BGA315_Disk.xls",
+          "row": 45
+        }
+      ],
+      "capacity": "128 GB",
+      "capacities": [
+        "128 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "HN3T0AA2CAX12",
+      "package": "BGA315",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 178
+        },
+        {
+          "file": "BGA315_Disk.xls",
+          "row": 46
+        }
+      ],
+      "capacity": "128 GB",
+      "capacities": [
+        "128 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "HN3T0BA2CA178",
+      "package": "BGA110",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 156
+        }
+      ],
+      "capacity": "128 GB",
+      "capacities": [
+        "128 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "HN3T0BA2CAX166",
+      "package": "BGA110",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 158
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 91
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "AD7E285302B2_1"
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "AD7E285302B0_1"
+        }
+      ],
+      "capacity": "128 GB",
+      "capacities": [
+        "128 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "HN3T0BA2CAX178",
+      "package": "BGA110",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 157
+        }
+      ],
+      "capacity": "128 GB",
+      "capacities": [
+        "128 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "HN3T1",
+      "package": "BGA315",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 179
+        },
+        {
+          "file": "BGA315_Disk.xls",
+          "row": 47
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "HN3T1BA4CAX167",
+      "package": "BGA110",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 159
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 92
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "AD7E285302B2_2"
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "AD7E285302B0_2"
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "HN3T1BA4CAX170",
+      "package": "BGA110",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 160
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "HN3T1BT4CAX359",
+      "package": "BGA110",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 163
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "HN3T1BT4CAX381",
+      "package": "BGA110",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 164
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "HN3T1BT4CAX388",
+      "package": "BGA110",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 162
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "HN3T1BT4CAX395",
+      "package": "BGA110",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 161
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "HN3T1DT4375",
+      "package": "BGA315",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 291
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "HN3T1DT4CAX375",
+      "package": "BGA315",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 290
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "HN3T1DT4CAX381",
+      "package": "BGA315",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 289
+        },
+        {
+          "file": "Disk.xls",
+          "row": 294
+        },
+        {
+          "file": "BGA315_Disk.xls",
+          "row": 48
+        },
+        {
+          "file": "BGA315_Disk.xls",
+          "row": 49
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "HN3T1DT4CAX395",
+      "package": "BGA315",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 295
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "HN3T1HT2DAX435",
+      "package": "BGA315",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 324
+        }
+      ],
+      "capacity": "1 TB",
+      "capacities": [
+        "1 TB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "HN3T2",
+      "package": "BGA315",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 180
+        },
+        {
+          "file": "BGA315_Disk.xls",
+          "row": 50
+        }
+      ],
+      "capacity": "512 GB",
+      "capacities": [
+        "512 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "HN3T2BA8CAX168",
+      "package": "BGA110",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 165
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 93
+        }
+      ],
+      "capacity": "512 GB",
+      "capacities": [
+        "512 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "HN3T2BA8CAX169",
+      "package": "BGA110",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 166
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "AD7E285302B2_4"
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "AD7E285302B0_4"
+        }
+      ],
+      "capacity": "512 GB",
+      "capacities": [
+        "512 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "HN3T2BT8CAX397",
+      "package": "BGA315",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "BGA315_Disk.xls",
+          "row": 52
+        }
+      ],
+      "capacity": "512 GB",
+      "capacities": [
+        "512 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "HN3T2DT8CAX383",
+      "package": "BGA315",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 292
+        },
+        {
+          "file": "BGA315_Disk.xls",
+          "row": 51
+        },
+        {
+          "file": "bga315_nand_info.txt",
+          "key": "AD7E280B00C2_4"
+        },
+        {
+          "file": "bga315_nand_info.txt",
+          "key": "AD7E280B00C0_4"
+        }
+      ],
+      "capacity": "512 GB",
+      "capacities": [
+        "512 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "HN3T2FT8CAX383",
+      "package": "BGA315",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 293
+        }
+      ],
+      "capacity": "512 GB",
+      "capacities": [
+        "512 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "HN3T2HT4DAX436",
+      "package": "BGA315",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 318
+        }
+      ],
+      "capacity": "512 GB",
+      "capacities": [
+        "512 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "HN3T3",
+      "package": "BGA315",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 181
+        },
+        {
+          "file": "BGA315_Disk.xls",
+          "row": 53
+        }
+      ],
+      "capacity": "1 TB",
+      "capacities": [
+        "1 TB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "HN3T3BAGCAX172",
+      "package": "BGA110",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 167
+        }
+      ],
+      "capacity": "1 TB",
+      "capacities": [
+        "1 TB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "HN3T3BTGCAX377",
+      "package": "BGA315",
+      "manufacturer": "Hynix",
+      "aliases": [
+        "HN3T3BTGCAX377(厚）"
+      ],
+      "notes": [
+        "Versão espessa no cadastro JCID."
+      ],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 185
+        }
+      ],
+      "capacity": "1 TB",
+      "capacities": [
+        "1 TB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "HN3T3BTGCAX391",
+      "package": "BGA315",
+      "manufacturer": "Hynix",
+      "aliases": [
+        "HN3T3BTGCAX391(厚）"
+      ],
+      "notes": [
+        "Versão espessa no cadastro JCID."
+      ],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 186
+        }
+      ],
+      "capacity": "1 TB",
+      "capacities": [
+        "1 TB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "HN3T3BTGCAX405",
+      "package": "BGA110",
+      "manufacturer": "Hynix",
+      "aliases": [
+        "HN3T3BTGCAX405(厚）"
+      ],
+      "notes": [
+        "Versão espessa no cadastro JCID."
+      ],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 184
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "AD7E295302B2_4"
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "AD7E295302B0_4"
+        }
+      ],
+      "capacity": "1 TB",
+      "capacities": [
+        "1 TB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "HN3T3CA8CAX284",
+      "package": "BGA110",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 168
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 95
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "AD89285300B2_4"
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "AD89285300B0_4"
+        }
+      ],
+      "capacity": "1 TB",
+      "capacities": [
+        "1 TB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "HN3T3CT8CAX371",
+      "package": "BGA315",
+      "manufacturer": "Hynix",
+      "aliases": [
+        "HN3T3CT8CAX371(薄）"
+      ],
+      "notes": [
+        "Versão fina no cadastro JCID."
+      ],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 182
+        }
+      ],
+      "capacity": "1 TB",
+      "capacities": [
+        "1 TB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "HN3T3CTBCAX371",
+      "package": "BGA315",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 183
+        }
+      ],
+      "capacity": "1 TB",
+      "capacities": [
+        "1 TB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "HN3T3DTGCAX377",
+      "package": "BGA315",
+      "manufacturer": "Hynix",
+      "aliases": [
+        "HN3T3DTGCAX377(厚）"
+      ],
+      "notes": [
+        "Versão espessa no cadastro JCID."
+      ],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 188
+        }
+      ],
+      "capacity": "1 TB",
+      "capacities": [
+        "1 TB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "HN3T3DTGCAX4",
+      "package": "BGA315",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 298
+        },
+        {
+          "file": "BGA315_Disk.xls",
+          "row": 54
+        }
+      ],
+      "capacity": "1 TB",
+      "capacities": [
+        "1 TB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "HN3T3DTGCAX41",
+      "package": "BGA315",
+      "manufacturer": "Hynix",
+      "aliases": [
+        "HN3T3DTGCAX41（薄）"
+      ],
+      "notes": [
+        "Versão fina no cadastro JCID."
+      ],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 187
+        }
+      ],
+      "capacity": "1 TB",
+      "capacities": [
+        "1 TB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "HN3T3FTGCAX410",
+      "package": "BGA315",
+      "manufacturer": "Hynix",
+      "aliases": [
+        "HN3T3FTGCAX410(薄）"
+      ],
+      "notes": [
+        "Versão fina no cadastro JCID."
+      ],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 189
+        },
+        {
+          "file": "bga315_nand_info.txt",
+          "key": "AD7E293B00D2_4"
+        },
+        {
+          "file": "bga315_nand_info.txt",
+          "key": "AD7E293B00D0_4"
+        }
+      ],
+      "capacity": "1 TB",
+      "capacities": [
+        "1 TB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "HN3T3JQ2DAX436",
+      "package": "BGA315",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 329
+        },
+        {
+          "file": "bga315_nand_info.txt",
+          "key": "AD780C5B30E2_1"
+        }
+      ],
+      "capacity": "512 GB",
+      "capacities": [
+        "512 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "HN3T3JQ4DAX438",
+      "package": "BGA315",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 323
+        },
+        {
+          "file": "bga315_nand_info.txt",
+          "key": "AD780C5B30E2_2"
+        }
+      ],
+      "capacity": "1 TB",
+      "capacities": [
+        "1 TB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "HN3T3JQ8DAX436",
+      "package": "BGA315",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 330
+        },
+        {
+          "file": "bga315_nand_info.txt",
+          "key": "AD780C5B30E2_4"
+        }
+      ],
+      "capacity": "2 TB",
+      "capacities": [
+        "2 TB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "JH3T3DTGCAX410",
+      "package": "BGA315",
+      "manufacturer": "Hynix",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 190
+        }
+      ],
+      "capacity": "1 TB",
+      "capacities": [
+        "1 TB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "K5A2",
+      "package": "BGA315",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 97
+        },
+        {
+          "file": "BGA315_Disk.xls",
+          "row": 18
+        },
+        {
+          "file": "bga315_nand_info.txt",
+          "key": "983E980376E4_0"
+        }
+      ],
+      "capacity": "64 GB",
+      "capacities": [
+        "64 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "K5A2J14423TA",
+      "package": "BGA315",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 269
+        },
+        {
+          "file": "BGA315_Disk.xls",
+          "row": 21
+        }
+      ],
+      "capacity": "64 GB",
+      "capacities": [
+        "64 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "K5A2J55122TA",
+      "package": "BGA315",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 267
+        },
+        {
+          "file": "BGA315_Disk.xls",
+          "row": 19
+        }
+      ],
+      "capacity": "64 GB",
+      "capacities": [
+        "64 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "K5A2JE7601TA",
+      "package": "BGA315",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 268
+        },
+        {
+          "file": "BGA315_Disk.xls",
+          "row": 20
+        }
+      ],
+      "capacity": "64 GB",
+      "capacities": [
+        "64 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "K5A3",
+      "package": "BGA315",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 98
+        },
+        {
+          "file": "BGA315_Disk.xls",
+          "row": 22
+        },
+        {
+          "file": "bga315_nand_info.txt",
+          "key": "983E980376E4_1"
+        }
+      ],
+      "capacity": "128 GB",
+      "capacities": [
+        "128 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "K5A3QZ9180TA12303",
+      "package": "BGA315",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 319
+        }
+      ],
+      "capacity": "128 GB",
+      "capacities": [
+        "128 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "K5A3RC0418CA12312",
+      "package": "BGA315",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 99
+        },
+        {
+          "file": "BGA315_Disk.xls",
+          "row": 23
+        }
+      ],
+      "capacity": "128 GB",
+      "capacities": [
+        "128 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "K5A3X16431TA",
+      "package": "BGA315",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 101
+        }
+      ],
+      "capacity": "128 GB",
+      "capacities": [
+        "128 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "K5A3XI6431TA",
+      "package": "BGA315",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 100
+        }
+      ],
+      "capacity": "128 GB",
+      "capacities": [
+        "128 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "K5A4",
+      "package": "BGA315",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 102
+        },
+        {
+          "file": "BGA315_Disk.xls",
+          "row": 24
+        },
+        {
+          "file": "bga315_nand_info.txt",
+          "key": "983E980376E4_2"
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "K5A4CF0985TA",
+      "package": "BGA315",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 266
+        },
+        {
+          "file": "BGA315_Disk.xls",
+          "row": 25
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "K5A4V95947TA",
+      "package": "BGA315",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 103
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "K5A5",
+      "package": "BGA315",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 104
+        },
+        {
+          "file": "BGA315_Disk.xls",
+          "row": 29
+        },
+        {
+          "file": "bga315_nand_info.txt",
+          "key": "983E980376E4_4"
+        }
+      ],
+      "capacity": "512 GB",
+      "capacities": [
+        "512 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "K5A5DZ7061TA",
+      "package": "BGA315",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 260
+        },
+        {
+          "file": "BGA315_Disk.xls",
+          "row": 31
+        }
+      ],
+      "capacity": "512 GB",
+      "capacities": [
+        "512 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "K5A5JF9851TA",
+      "package": "BGA315",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 261
+        },
+        {
+          "file": "BGA315_Disk.xls",
+          "row": 32
+        }
+      ],
+      "capacity": "512 GB",
+      "capacities": [
+        "512 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "K5A5VM1726CA",
+      "package": "BGA315",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 105
+        },
+        {
+          "file": "BGA315_Disk.xls",
+          "row": 30
+        }
+      ],
+      "capacity": "512 GB",
+      "capacities": [
+        "512 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "K5A7U03152JA",
+      "package": "BGA315",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 286
+        },
+        {
+          "file": "BGA315_Disk.xls",
+          "row": 27
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "K5A7U03155JA",
+      "package": "BGA315",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 287
+        },
+        {
+          "file": "BGA315_Disk.xls",
+          "row": 28
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "K5A7VC4167CA",
+      "package": "BGA315",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 285
+        },
+        {
+          "file": "BGA315_Disk.xls",
+          "row": 26
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "K5A8K89349JA",
+      "package": "BGA315",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 263
+        },
+        {
+          "file": "BGA315_Disk.xls",
+          "row": 36
+        }
+      ],
+      "capacity": "1 TB",
+      "capacities": [
+        "1 TB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "K5A8R15286JA",
+      "package": "BGA315",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 264
+        }
+      ],
+      "capacity": "1 TB",
+      "capacities": [
+        "1 TB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "K5A8U21602JA",
+      "package": "BGA315",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 262
+        },
+        {
+          "file": "BGA315_Disk.xls",
+          "row": 35
+        }
+      ],
+      "capacity": "1 TB",
+      "capacities": [
+        "1 TB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "K5B3",
+      "package": "BGA315",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 272
+        },
+        {
+          "file": "bga315_nand_info.txt",
+          "key": "983EA8037AE4_2"
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "K5B3RC5600CA",
+      "package": "BGA315",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 270
+        }
+      ],
+      "capacity": "1 TB",
+      "capacities": [
+        "1 TB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "K5B3UV9101TA",
+      "package": "BGA315",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 271
+        }
+      ],
+      "capacity": "1 TB",
+      "capacities": [
+        "1 TB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "K5B4",
+      "package": "BGA315",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 273
+        },
+        {
+          "file": "bga315_nand_info.txt",
+          "key": "983EA8037AE4_4"
+        }
+      ],
+      "capacity": "512 GB",
+      "capacities": [
+        "512 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "K5B5",
+      "package": "BGA315",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 274
+        }
+      ],
+      "capacity": "320 GB",
+      "capacities": [
+        "320 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "K6A5",
+      "package": "BGA315",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 277
+        }
+      ],
+      "capacity": "1 TB",
+      "capacities": [
+        "1 TB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "K6B2",
+      "package": "BGA315",
+      "manufacturer": "Toshiba",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "BGA315_Disk.xls",
+          "row": 34
+        },
+        {
+          "file": "bga315_nand_info.txt",
+          "key": "9848A8037AE5_4"
+        }
+      ],
+      "capacity": "1 TB",
+      "capacities": [
+        "1 TB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "K6B2SP2159TA",
+      "package": "BGA315",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 275
+        }
+      ],
+      "capacity": "1 TB",
+      "capacities": [
+        "1 TB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "K6B2UT6423TA",
+      "package": "BGA315",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 276
+        }
+      ],
+      "capacity": "1 TB",
+      "capacities": [
+        "1 TB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "K6B3",
+      "package": "BGA315",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 279
+        }
+      ],
+      "capacity": "2 TB",
+      "capacities": [
+        "2 TB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "K8A3",
+      "package": "BGA315",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 127
+        },
+        {
+          "file": "BGA315_Disk.xls",
+          "row": 37
+        },
+        {
+          "file": "bga315_nand_info.txt",
+          "key": "9848A8037AE6_1"
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "K8A4",
+      "package": "BGA315",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 128
+        },
+        {
+          "file": "bga315_nand_info.txt",
+          "key": "9848A8037AE6_2"
+        }
+      ],
+      "capacity": "512 GB",
+      "capacities": [
+        "512 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "K8A5",
+      "package": "BGA315",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 129
+        },
+        {
+          "file": "BGA315_Disk.xls",
+          "row": 38
+        },
+        {
+          "file": "bga315_nand_info.txt",
+          "key": "9848A8037AE6_4"
+        }
+      ],
+      "capacity": "1 TB",
+      "capacities": [
+        "1 TB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "K8A5XW5138TA",
+      "package": "BGA315",
+      "manufacturer": "Toshiba",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "BGA315_Disk.xls",
+          "row": 39
+        }
+      ],
+      "capacity": "1 TB",
+      "capacities": [
+        "1 TB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "K8A7",
+      "package": "BGA315",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 130
+        },
+        {
+          "file": "bga315_nand_info.txt",
+          "key": "9848A8037AE6_1"
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "K8A8",
+      "package": "BGA315",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 131
+        },
+        {
+          "file": "bga315_nand_info.txt",
+          "key": "9848A8037AE6_2"
+        }
+      ],
+      "capacity": "512 GB",
+      "capacities": [
+        "512 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "K8A9FY6177TAI2520",
+      "package": "BGA315",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 321
+        }
+      ],
+      "capacity": "1 TB",
+      "capacities": [
+        "1 TB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "K8A9U24919JA02413",
+      "package": "BGA315",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 132
+        }
+      ],
+      "capacity": "1 TB",
+      "capacities": [
+        "1 TB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "K8B2",
+      "package": "BGA315",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 107
+        }
+      ],
+      "capacity": "2 TB",
+      "capacities": [
+        "2 TB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "K8B5",
+      "package": "BGA315",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 327
+        },
+        {
+          "file": "bga315_nand_info.txt",
+          "key": "9840AD037EE6_1"
+        }
+      ],
+      "capacity": "1 TB",
+      "capacities": [
+        "1 TB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "K8B5L05366TA12618",
+      "package": "BGA315",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 328
+        }
+      ],
+      "capacity": "1 TB",
+      "capacities": [
+        "1 TB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "K8B6",
+      "package": "BGA315",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 325
+        },
+        {
+          "file": "bga315_nand_info.txt",
+          "key": "9840AD037EE6_2"
+        }
+      ],
+      "capacity": "2 TB",
+      "capacities": [
+        "2 TB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "KIC5222",
+      "package": "BGA110",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 94
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 60
+        }
+      ],
+      "capacity": "64 GB",
+      "capacities": [
+        "64 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "KIC5223",
+      "package": "BGA110",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 95
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 61
+        }
+      ],
+      "capacity": "128 GB",
+      "capacities": [
+        "128 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "KIC5224",
+      "package": "BGA110",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 93
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 62
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "KIC5225",
+      "package": "BGA110",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 326
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 63
+        }
+      ],
+      "capacity": "320 GB",
+      "capacities": [
+        "320 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "KIC5226",
+      "package": "BGA110",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 92
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 64
+        }
+      ],
+      "capacity": "512 GB",
+      "capacities": [
+        "512 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "KIC5228",
+      "package": "BGA110",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 91
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 65
+        }
+      ],
+      "capacity": "1 TB",
+      "capacities": [
+        "1 TB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "KIC5233",
+      "package": "BGA110",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 96
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 66
+        }
+      ],
+      "capacity": "1 TB",
+      "capacities": [
+        "1 TB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "KICM222",
+      "package": "BGA110",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 84
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 56
+        }
+      ],
+      "capacity": "512 GB",
+      "capacities": [
+        "512 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "KICM223",
+      "package": "BGA110",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 79
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 54
+        }
+      ],
+      "capacity": "1 TB",
+      "capacities": [
+        "1 TB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "KICM223K",
+      "package": "BGA110",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 89
+        }
+      ],
+      "capacity": "1 TB",
+      "capacities": [
+        "1 TB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "KICM223R",
+      "package": "BGA110",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 90
+        }
+      ],
+      "capacity": "1 TB",
+      "capacities": [
+        "1 TB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "KICM224",
+      "package": "BGA110",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 80
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 51
+        }
+      ],
+      "capacity": "64 GB",
+      "capacities": [
+        "64 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "KICM225",
+      "package": "BGA110",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 81
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 52
+        }
+      ],
+      "capacity": "128 GB",
+      "capacities": [
+        "128 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "KICM226",
+      "package": "BGA110",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 82
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 55
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "KICM227",
+      "package": "BGA110",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 83
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 53
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "KICM229",
+      "package": "BGA110",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 87
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 59
+        }
+      ],
+      "capacity": "512 GB",
+      "capacities": [
+        "512 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "KICM232",
+      "package": "BGA110",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [
+        "O cadastro JCID contém capacidades divergentes para este código."
+      ],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 85
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 57
+        }
+      ],
+      "capacity": "128 GB / 160 GB",
+      "capacities": [
+        "128 GB",
+        "160 GB"
+      ],
+      "conflict": true
+    },
+    {
+      "code": "KICM233",
+      "package": "BGA110",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 86
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 58
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "KICM233R",
+      "package": "BGA110",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 88
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "KLACG2UWCAE0T3",
+      "package": "BGA110",
+      "manufacturer": "Samsung",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 74
+        },
+        {
+          "file": "Disk.xls",
+          "row": 304
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 96
+        }
+      ],
+      "capacity": "64 GB",
+      "capacities": [
+        "64 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "KLAEG8KWCAE0T2",
+      "package": "BGA110",
+      "manufacturer": "Samsung",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 76
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "KLAEG8UWCAE0T3",
+      "package": "BGA110",
+      "manufacturer": "Samsung",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 75
+        },
+        {
+          "file": "Disk.xls",
+          "row": 305
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 97
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "KLAFG8RWCME0T3",
+      "package": "BGA110",
+      "manufacturer": "Samsung",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 78
+        },
+        {
+          "file": "Disk.xls",
+          "row": 306
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 98
+        }
+      ],
+      "capacity": "512 GB",
+      "capacities": [
+        "512 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "KLB1GAN5EBF1V3A1",
+      "package": "BGA315",
+      "manufacturer": "Samsung",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 278
+        }
+      ],
+      "capacity": "2 TB",
+      "capacities": [
+        "2 TB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "KLBDG1N5DBE0U3A1TPES",
+      "package": "BGA315",
+      "manufacturer": "Samsung",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 320
+        }
+      ],
+      "capacity": "128 GB",
+      "capacities": [
+        "128 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "KLBDG4UWCBE0T3",
+      "package": "BGA110",
+      "manufacturer": "Samsung",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 299
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 99
+        }
+      ],
+      "capacity": "128 GB",
+      "capacities": [
+        "128 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "KLBEG2N5DBE0U3A1TP",
+      "package": "BGA315",
+      "manufacturer": "Samsung",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 301
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "KLBEG4R5DBE0U3A1TP",
+      "package": "BGA315",
+      "manufacturer": "Samsung",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 300
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "KLBFG8R5DBE0U3A1TP",
+      "package": "BGA315",
+      "manufacturer": "Samsung",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 303
+        }
+      ],
+      "capacity": "512 GB",
+      "capacities": [
+        "512 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "KLBFG8R5DBEOU3A1TP",
+      "package": "BGA315",
+      "manufacturer": "Samsung",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 302
+        }
+      ],
+      "capacity": "512 GB",
+      "capacities": [
+        "512 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "KLBFGAUWCBE0T3",
+      "package": "BGA110",
+      "manufacturer": "Samsung",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 307
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 100
+        }
+      ],
+      "capacity": "512 GB",
+      "capacities": [
+        "512 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "KLBGG8N5DBE0U3A1",
+      "package": "BGA315",
+      "manufacturer": "Samsung",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 77
+        }
+      ],
+      "capacity": "1 TB",
+      "capacities": [
+        "1 TB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "KLBIGAN5DBE0U3A1",
+      "package": "BGA315",
+      "manufacturer": "Samsung",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 217
+        }
+      ],
+      "capacity": "2 TB",
+      "capacities": [
+        "2 TB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "KLBIGAN5EBF0V3A0",
+      "package": "BGA315",
+      "manufacturer": "Samsung",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 216
+        }
+      ],
+      "capacity": "2 TB",
+      "capacities": [
+        "2 TB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "KLBIGAN5EBF1V3A1",
+      "package": "BGA315",
+      "manufacturer": "Samsung",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 215
+        }
+      ],
+      "capacity": "2 TB",
+      "capacities": [
+        "2 TB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "KS38",
+      "package": "BGA315",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 133
+        }
+      ],
+      "capacity": "1 TB",
+      "capacities": [
+        "1 TB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "KS52G10404JA02445",
+      "package": "BGA315",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 322
+        }
+      ],
+      "capacity": "1 TB",
+      "capacities": [
+        "1 TB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "SDMPEGFI2-064G",
+      "package": "BGA110",
+      "manufacturer": "SanDisk",
+      "aliases": [
+        "SDMPEGFI2"
+      ],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 17
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 4
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "453C98B37672_1"
+        }
+      ],
+      "capacity": "64 GB",
+      "capacities": [
+        "64 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "SDMPEGFI4-128G",
+      "package": "BGA110",
+      "manufacturer": "SanDisk",
+      "aliases": [
+        "SDMPEGFI4"
+      ],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 20
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 5
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "453C98B37672_2"
+        }
+      ],
+      "capacity": "128 GB",
+      "capacities": [
+        "128 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "SDMPEGFI8-256G",
+      "package": "BGA110",
+      "manufacturer": "SanDisk",
+      "aliases": [
+        "SDMPEGFI8"
+      ],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 25
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 6
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "453C98B37672_4"
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "SDMPEGGI2-064G",
+      "package": "BGA110",
+      "manufacturer": "SanDisk",
+      "aliases": [
+        "SDMPEGGI2"
+      ],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 18
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 9
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "453C98B3766B_1"
+        }
+      ],
+      "capacity": "64 GB",
+      "capacities": [
+        "64 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "SDMPEGGI4-128G",
+      "package": "BGA110",
+      "manufacturer": "SanDisk",
+      "aliases": [
+        "SDMPEGGI4"
+      ],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 21
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 11
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "453C98B3766B_2"
+        }
+      ],
+      "capacity": "128 GB",
+      "capacities": [
+        "128 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "SDMPEGGI8-256G",
+      "package": "BGA110",
+      "manufacturer": "SanDisk",
+      "aliases": [
+        "SDMPEGGI8"
+      ],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 26
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 13
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "453C98B3766B_4"
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "SDMPEGGK2-128G",
+      "package": "BGA110",
+      "manufacturer": "SanDisk",
+      "aliases": [
+        "SDMPEGGK2"
+      ],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 28
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "453E98B3766B_1"
+        }
+      ],
+      "capacity": "128 GB",
+      "capacities": [
+        "128 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "SDMPEGGK4-256G",
+      "package": "BGA110",
+      "manufacturer": "SanDisk",
+      "aliases": [
+        "SDMPEGGK4"
+      ],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 29
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "453E98B3766B_2"
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "SDMPEGGK8-512G",
+      "package": "BGA110",
+      "manufacturer": "SanDisk",
+      "aliases": [
+        "SDMPEGGK8"
+      ],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 30
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 15
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "453E98B3766B_4"
+        }
+      ],
+      "capacity": "512 GB",
+      "capacities": [
+        "512 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "SDMRSEFI8-256G",
+      "package": "BGA110",
+      "manufacturer": "SanDisk",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 27
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "SDMV1K102-256G",
+      "package": "BGA315",
+      "manufacturer": "SanDisk",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 42
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "SDMV1K104-512G",
+      "package": "BGA315",
+      "manufacturer": "SanDisk",
+      "aliases": [],
+      "notes": [
+        "A capacidade cadastrada no JCID difere do sufixo impresso no código; conferir a identificação completa."
+      ],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 44
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "SDMV1K108-1T",
+      "package": "BGA315",
+      "manufacturer": "SanDisk",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 46
+        }
+      ],
+      "capacity": "1 TB",
+      "capacities": [
+        "1 TB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "SDMV6KLK8",
+      "package": "BGA315",
+      "manufacturer": "SanDisk",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 138
+        },
+        {
+          "file": "Disk.xls",
+          "row": 282
+        },
+        {
+          "file": "BGA315_Disk.xls",
+          "row": 10
+        },
+        {
+          "file": "BGA315_Disk.xls",
+          "row": 13
+        }
+      ],
+      "capacity": "512 GB",
+      "capacities": [
+        "512 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "SDMVGJLK2-128G",
+      "package": "BGA110",
+      "manufacturer": "SanDisk",
+      "aliases": [
+        "SDMVGJLK2"
+      ],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 39
+        },
+        {
+          "file": "Disk.xls",
+          "row": 110
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "453E980376EC_1"
+        }
+      ],
+      "capacity": "128 GB",
+      "capacities": [
+        "128 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "SDMVGJLK4-256G",
+      "package": "BGA110",
+      "manufacturer": "SanDisk",
+      "aliases": [
+        "SDMVGJLK4"
+      ],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 40
+        },
+        {
+          "file": "Disk.xls",
+          "row": 111
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 33
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "453E980376EC_2"
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "SDMVGJLK5-320G",
+      "package": "BGA110",
+      "manufacturer": "SanDisk",
+      "aliases": [
+        "SDMVGJLK5"
+      ],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 47
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "453E980376EC_3"
+        }
+      ],
+      "capacity": "320 GB",
+      "capacities": [
+        "320 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "SDMVGJLK8-512G",
+      "package": "BGA110",
+      "manufacturer": "SanDisk",
+      "aliases": [
+        "SDMVGJLK8"
+      ],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 48
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "453E980376EC_4"
+        }
+      ],
+      "capacity": "512 GB",
+      "capacities": [
+        "512 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "SDMVGKLK2",
+      "package": "BGA315",
+      "manufacturer": "SanDisk",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 135
+        },
+        {
+          "file": "BGA315_Disk.xls",
+          "row": 5
+        }
+      ],
+      "capacity": "128 GB",
+      "capacities": [
+        "128 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "SDMVGKLK8",
+      "package": "BGA315",
+      "manufacturer": "SanDisk",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 137
+        },
+        {
+          "file": "BGA315_Disk.xls",
+          "row": 9
+        },
+        {
+          "file": "BGA315_Disk.xls",
+          "row": 12
+        }
+      ],
+      "capacity": "512 GB",
+      "capacities": [
+        "512 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "SDMVGKLKH",
+      "package": "BGA315",
+      "manufacturer": "SanDisk",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "BGA315_Disk.xls",
+          "row": 16
+        }
+      ],
+      "capacity": "1 TB",
+      "capacities": [
+        "1 TB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "SDMVIKI02-256G",
+      "package": "BGA315",
+      "manufacturer": "SanDisk",
+      "aliases": [
+        "SDMVIKI02"
+      ],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 41
+        },
+        {
+          "file": "bga315_nand_info.txt",
+          "key": "4548A8037AEE_1"
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "SDMVIKI04-512G",
+      "package": "BGA315",
+      "manufacturer": "SanDisk",
+      "aliases": [
+        "SDMVIKI04"
+      ],
+      "notes": [
+        "A capacidade cadastrada no JCID difere do sufixo impresso no código; conferir a identificação completa.",
+        "O cadastro JCID contém capacidades divergentes para este código."
+      ],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 43
+        },
+        {
+          "file": "bga315_nand_info.txt",
+          "key": "4548A8037AEE_2"
+        }
+      ],
+      "capacity": "256 GB / 512 GB",
+      "capacities": [
+        "256 GB",
+        "512 GB"
+      ],
+      "conflict": true
+    },
+    {
+      "code": "SDMVIKI08-1T",
+      "package": "BGA315",
+      "manufacturer": "SanDisk",
+      "aliases": [
+        "SDMVIKI08"
+      ],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 45
+        },
+        {
+          "file": "bga315_nand_info.txt",
+          "key": "4548A8037AEE_4"
+        }
+      ],
+      "capacity": "1 TB",
+      "capacities": [
+        "1 TB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "SDREGJHI2-064G",
+      "package": "BGA110",
+      "manufacturer": "SanDisk",
+      "aliases": [
+        "SDREGJHI2"
+      ],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 115
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 21
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "453C98B3F6EB_1"
+        }
+      ],
+      "capacity": "64 GB",
+      "capacities": [
+        "64 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "SDREGJHI4-128G",
+      "package": "BGA110",
+      "manufacturer": "SanDisk",
+      "aliases": [
+        "SDREGJHI4"
+      ],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 116
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 22
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "453C98B3F6EB_2"
+        }
+      ],
+      "capacity": "128 GB",
+      "capacities": [
+        "128 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "SDREGJHI5-160G",
+      "package": "BGA110",
+      "manufacturer": "SanDisk",
+      "aliases": [
+        "SDREGJHI5"
+      ],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 117
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 23
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "453C98B3F6EB_3"
+        }
+      ],
+      "capacity": "160 GB",
+      "capacities": [
+        "160 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "SDREGJHI8-256G",
+      "package": "BGA110",
+      "manufacturer": "SanDisk",
+      "aliases": [
+        "SDREGJHI8"
+      ],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 118
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 24
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "453C98B3F6EB_4"
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "SDREGJHIH-512G",
+      "package": "BGA110",
+      "manufacturer": "SanDisk",
+      "aliases": [
+        "SDREGJHIH"
+      ],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 119
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 27
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "453E99B3FAEB_4"
+        }
+      ],
+      "capacity": "512 GB",
+      "capacities": [
+        "512 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "SDSBEGGKH-1T",
+      "package": "BGA110",
+      "manufacturer": "SanDisk",
+      "aliases": [
+        "SDSBEGGKH"
+      ],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 49
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 19
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "454899B37A6B_4"
+        }
+      ],
+      "capacity": "1 TB",
+      "capacities": [
+        "1 TB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "SDSBFBG16-192G",
+      "package": "BGA110",
+      "manufacturer": "SanDisk",
+      "aliases": [],
+      "notes": [
+        "A capacidade cadastrada no JCID difere do sufixo impresso no código; conferir a identificação completa."
+      ],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 23
+        }
+      ],
+      "capacity": "128 GB",
+      "capacities": [
+        "128 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "SDSBFBGI1-032G",
+      "package": "BGA110",
+      "manufacturer": "SanDisk",
+      "aliases": [
+        "SDSBFBGI1"
+      ],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 109
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 8
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "453C98B3766B_0"
+        }
+      ],
+      "capacity": "32 GB",
+      "capacities": [
+        "32 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "SDSBFBGI2-064G",
+      "package": "BGA110",
+      "manufacturer": "SanDisk",
+      "aliases": [
+        "SDSBFBGI2"
+      ],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 19
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 10
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "453C98B3766B_1"
+        }
+      ],
+      "capacity": "64 GB",
+      "capacities": [
+        "64 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "SDSBFBGI4-128G",
+      "package": "BGA110",
+      "manufacturer": "SanDisk",
+      "aliases": [
+        "SDSBFBGI4"
+      ],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 22
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 12
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "453C98B3766B_2"
+        }
+      ],
+      "capacity": "128 GB",
+      "capacities": [
+        "128 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "SDSBFBGI6-192G",
+      "package": "BGA110",
+      "manufacturer": "SanDisk",
+      "aliases": [
+        "SDSBFBGI6"
+      ],
+      "notes": [
+        "A capacidade cadastrada no JCID difere do sufixo impresso no código; conferir a identificação completa.",
+        "O cadastro JCID contém capacidades divergentes para este código."
+      ],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 24
+        },
+        {
+          "file": "Disk.xls",
+          "row": 33
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "453C98B3766B_3"
+        }
+      ],
+      "capacity": "128 GB / 192 GB",
+      "capacities": [
+        "128 GB",
+        "192 GB"
+      ],
+      "conflict": true
+    },
+    {
+      "code": "SDSBFBGI8-256G",
+      "package": "BGA110",
+      "manufacturer": "SanDisk",
+      "aliases": [
+        "SDSBFBGI8"
+      ],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 32
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 14
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "453C98B3766B_4"
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "SDSBFBGIJ-320G",
+      "package": "BGA110",
+      "manufacturer": "SanDisk",
+      "aliases": [
+        "SDSBFBGIJ"
+      ],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 114
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 17
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "453E99B37A6B_1"
+        }
+      ],
+      "capacity": "320 GB",
+      "capacities": [
+        "320 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "SDSBFBGK8-512G",
+      "package": "BGA110",
+      "manufacturer": "SanDisk",
+      "aliases": [
+        "SDSBFBGK8"
+      ],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 31
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 16
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "453E98B3766B_4"
+        }
+      ],
+      "capacity": "512 GB",
+      "capacities": [
+        "512 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "SDSEEGGKH-1T",
+      "package": "BGA110",
+      "manufacturer": "SanDisk",
+      "aliases": [
+        "SDSEEGGKH"
+      ],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 51
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 20
+        }
+      ],
+      "capacity": "1 TB",
+      "capacities": [
+        "1 TB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "SDSEGJHI4-128G",
+      "package": "BGA110",
+      "manufacturer": "SanDisk",
+      "aliases": [
+        "SDSEGJHI4"
+      ],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 122
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "453C98B3F6EB_2"
+        }
+      ],
+      "capacity": "128 GB",
+      "capacities": [
+        "128 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "SDSEGJHI5-160G",
+      "package": "BGA110",
+      "manufacturer": "SanDisk",
+      "aliases": [
+        "SDSEGJHI5"
+      ],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 123
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "453C98B3F6EB_3"
+        }
+      ],
+      "capacity": "160 GB",
+      "capacities": [
+        "160 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "SDSEGJHI8-256G",
+      "package": "BGA110",
+      "manufacturer": "SanDisk",
+      "aliases": [
+        "SDSEGJHI8"
+      ],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 121
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 25
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "453C98B3F6EB_4"
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "SDSEGJHI9-288G",
+      "package": "BGA110",
+      "manufacturer": "SanDisk",
+      "aliases": [
+        "SDSEGJHI9"
+      ],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 120
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 26
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "453E99B3FAEB_0"
+        }
+      ],
+      "capacity": "288 GB",
+      "capacities": [
+        "288 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "SDSEGJHK2-128G",
+      "package": "BGA110",
+      "manufacturer": "SanDisk",
+      "aliases": [
+        "SDSEGJHK2"
+      ],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 124
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 28
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "453E98B3F6EB_1"
+        }
+      ],
+      "capacity": "128 GB",
+      "capacities": [
+        "128 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "SDSEGJHK4-256G",
+      "package": "BGA110",
+      "manufacturer": "SanDisk",
+      "aliases": [
+        "SDSEGJHK4"
+      ],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 125
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 29
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "453E98B3F6EB_2"
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "SDSEGJHK8-512G",
+      "package": "BGA110",
+      "manufacturer": "SanDisk",
+      "aliases": [
+        "SDSEGJHK8"
+      ],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 126
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 30
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "453E98B3F6EB_4"
+        }
+      ],
+      "capacity": "512 GB",
+      "capacities": [
+        "512 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "SDSEGJHKH-1T",
+      "package": "BGA110",
+      "manufacturer": "SanDisk",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 50
+        }
+      ],
+      "capacity": "1 TB",
+      "capacities": [
+        "1 TB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "SDSFGJLK2-128G",
+      "package": "BGA110",
+      "manufacturer": "SanDisk",
+      "aliases": [
+        "SDSFGJLK2"
+      ],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 34
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 31
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "453E980376EC_1"
+        }
+      ],
+      "capacity": "128 GB",
+      "capacities": [
+        "128 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "SDSFGJLK4-256G",
+      "package": "BGA110",
+      "manufacturer": "SanDisk",
+      "aliases": [
+        "SDSFGJLK4"
+      ],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 35
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 32
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "453E980376EC_2"
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "SDSFGJLK5-320G",
+      "package": "BGA110",
+      "manufacturer": "SanDisk",
+      "aliases": [
+        "SDSFGJLK5"
+      ],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 37
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 34
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "453E980376EC_3"
+        }
+      ],
+      "capacity": "320 GB",
+      "capacities": [
+        "320 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "SDSFGJLK8-512G",
+      "package": "BGA110",
+      "manufacturer": "SanDisk",
+      "aliases": [
+        "SDSFGJLK8"
+      ],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 38
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 35
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "453E980376EC_4"
+        }
+      ],
+      "capacity": "512 GB",
+      "capacities": [
+        "512 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "SDSFGJLKH",
+      "package": "BGA110",
+      "manufacturer": "SanDisk",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "P13_Disk.xls",
+          "row": 36
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "4548980376EC_4"
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "454899037AEC_4"
+        }
+      ],
+      "capacity": "1 TB",
+      "capacities": [
+        "1 TB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "SDSFGKLK2",
+      "package": "BGA315",
+      "manufacturer": "SanDisk",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 134
+        },
+        {
+          "file": "Disk.xls",
+          "row": 284
+        },
+        {
+          "file": "BGA315_Disk.xls",
+          "row": 4
+        },
+        {
+          "file": "BGA315_Disk.xls",
+          "row": 6
+        },
+        {
+          "file": "bga315_nand_info.txt",
+          "key": "453E980376EC_1"
+        }
+      ],
+      "capacity": "128 GB",
+      "capacities": [
+        "128 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "SDSFGKLK4",
+      "package": "BGA315",
+      "manufacturer": "SanDisk",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 280
+        },
+        {
+          "file": "BGA315_Disk.xls",
+          "row": 7
+        },
+        {
+          "file": "bga315_nand_info.txt",
+          "key": "453E980376EC_2"
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "SDSFGKLK5",
+      "package": "BGA315",
+      "manufacturer": "SanDisk",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 281
+        },
+        {
+          "file": "BGA315_Disk.xls",
+          "row": 8
+        },
+        {
+          "file": "bga315_nand_info.txt",
+          "key": "453E980376EC_3"
+        }
+      ],
+      "capacity": "320 GB",
+      "capacities": [
+        "320 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "SDSFGKLK8",
+      "package": "BGA315",
+      "manufacturer": "SanDisk",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 139
+        },
+        {
+          "file": "Disk.xls",
+          "row": 283
+        },
+        {
+          "file": "BGA315_Disk.xls",
+          "row": 11
+        },
+        {
+          "file": "BGA315_Disk.xls",
+          "row": 14
+        },
+        {
+          "file": "bga315_nand_info.txt",
+          "key": "453E980376EC_4"
+        }
+      ],
+      "capacity": "512 GB",
+      "capacities": [
+        "512 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "SDSFGLJ0H",
+      "package": "BGA315",
+      "manufacturer": "SanDisk",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 141
+        }
+      ],
+      "capacity": "2 TB",
+      "capacities": [
+        "2 TB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "SDSFGLJOH",
+      "package": "BGA315",
+      "manufacturer": "SanDisk",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 142
+        }
+      ],
+      "capacity": "2 TB",
+      "capacities": [
+        "2 TB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "SDSGFBFID-256G",
+      "package": "BGA110",
+      "manufacturer": "SanDisk",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 36
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "SDSMGKLK2-128G",
+      "package": "BGA315",
+      "manufacturer": "SanDisk",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 136
+        }
+      ],
+      "capacity": "128 GB",
+      "capacities": [
+        "128 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "TSB3223",
+      "package": "BGA110",
+      "manufacturer": "Toshiba",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 13
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 43
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "TSB3226",
+      "package": "BGA110",
+      "manufacturer": "Toshiba",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 3
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "983598B37672_1"
+        }
+      ],
+      "capacity": "64 GB",
+      "capacities": [
+        "64 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "TSB3227VE6728",
+      "package": "BGA110",
+      "manufacturer": "Toshiba",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 4
+        }
+      ],
+      "capacity": "128 GB",
+      "capacities": [
+        "128 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "TSB3228",
+      "package": "BGA110",
+      "manufacturer": "Toshiba",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 5
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 44
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "983598B37672_4"
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "TSB3234",
+      "package": "BGA110",
+      "manufacturer": "Toshiba",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 7
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 40
+        }
+      ],
+      "capacity": "64 GB",
+      "capacities": [
+        "64 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "TSB3243",
+      "package": "BGA110",
+      "manufacturer": "Toshiba",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 6
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 39
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "983C98B37672_1"
+        }
+      ],
+      "capacity": "64 GB",
+      "capacities": [
+        "64 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "TSB3244",
+      "package": "BGA110",
+      "manufacturer": "Toshiba",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 9
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 41
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "983C98B37672_2"
+        }
+      ],
+      "capacity": "128 GB",
+      "capacities": [
+        "128 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "TSB3245",
+      "package": "BGA110",
+      "manufacturer": "Toshiba",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 12
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 42
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "983C98B37672_4"
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "TSB3247",
+      "package": "BGA110",
+      "manufacturer": "Toshiba",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 14
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 38
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "983A98B37672_2"
+        }
+      ],
+      "capacity": "64 GB",
+      "capacities": [
+        "64 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "TSB4226",
+      "package": "BGA110",
+      "manufacturer": "Toshiba",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 8
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 45
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "983398B37663_1"
+        }
+      ],
+      "capacity": "64 GB",
+      "capacities": [
+        "64 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "TSB4227",
+      "package": "BGA110",
+      "manufacturer": "Toshiba",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 10
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 46
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "983398B37663_2"
+        }
+      ],
+      "capacity": "128 GB",
+      "capacities": [
+        "128 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "TSB4228",
+      "package": "BGA110",
+      "manufacturer": "Toshiba",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 11
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 47
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "983398B37663_3"
+        }
+      ],
+      "capacity": "128 GB",
+      "capacities": [
+        "128 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "TSB4229",
+      "package": "BGA110",
+      "manufacturer": "Toshiba",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 15
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 48
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "983398B37663_4"
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "TSB4232",
+      "package": "BGA110",
+      "manufacturer": "Toshiba",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 108
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 49
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "983499B37A63_1"
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "TSB4236",
+      "package": "BGA110",
+      "manufacturer": "Toshiba/KIOXIA",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 16
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 50
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "983E98B37663_4"
+        }
+      ],
+      "capacity": "512 GB",
+      "capacities": [
+        "512 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "TSBL227",
+      "package": "BGA110",
+      "manufacturer": "Toshiba",
+      "aliases": [],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 2
+        },
+        {
+          "file": "P13_Disk.xls",
+          "row": 37
+        },
+        {
+          "file": "bga110_nand_info.txt",
+          "key": "983A98A37651_2"
+        }
+      ],
+      "capacity": "64 GB",
+      "capacities": [
+        "64 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "YMCT851A1B",
+      "package": "BGA315",
+      "manufacturer": "YMTC",
+      "aliases": [
+        "YMCT851A1B（128g）"
+      ],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 315
+        },
+        {
+          "file": "bga315_nand_info.txt",
+          "key": "009BC4284920_1"
+        }
+      ],
+      "capacity": "128 GB",
+      "capacities": [
+        "128 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "YMCT951A1B",
+      "package": "BGA315",
+      "manufacturer": "YMTC",
+      "aliases": [
+        "YMCT951A1B（256g）"
+      ],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 316
+        },
+        {
+          "file": "bga315_nand_info.txt",
+          "key": "009BC4284920_2"
+        }
+      ],
+      "capacity": "256 GB",
+      "capacities": [
+        "256 GB"
+      ],
+      "conflict": false
+    },
+    {
+      "code": "YMCTA51A1A",
+      "package": "BGA315",
+      "manufacturer": "YMTC",
+      "aliases": [
+        "YMCTA51A1A（512g）"
+      ],
+      "notes": [],
+      "sources": [
+        {
+          "file": "Disk.xls",
+          "row": 317
+        }
+      ],
+      "capacity": "512 GB",
+      "capacities": [
+        "512 GB"
+      ],
+      "conflict": false
+    }
+  ]
+}
