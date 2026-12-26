@@ -1,4 +1,57 @@
-.nexus-dialog{width:min(540px,calc(100vw - 28px));max-height:calc(100dvh - 32px);padding:0;border:1px solid #394c61;border-radius:12px;background:#172331;color:#edf4fa;font:14px/1.5 "Segoe UI",sans-serif;box-shadow:0 18px 70px #0009;overflow:auto}
-.nexus-dialog::backdrop{background:#050e19b8}.nexus-dialog *{box-sizing:border-box}.nexus-dialog header{display:flex;align-items:center;justify-content:space-between;padding:15px 20px;border-bottom:1px solid #34465a}.nexus-dialog h2{font-size:16px;letter-spacing:1px;margin:0}.nexus-dialog header button{font-size:23px;padding:0 9px;border:0;background:transparent}.nexus-content{padding:18px 20px}.nexus-dialog p{margin:0 0 13px}.nexus-dialog button{font:inherit;color:inherit;border:1px solid #526a80;border-radius:6px;padding:7px 12px;background:#24374a;cursor:pointer}.nexus-dialog button:hover{background:#314b63}.nexus-dialog button:disabled{opacity:.45;cursor:default}.nexus-actions{display:flex;gap:8px;flex-wrap:wrap;margin:17px 0}.nexus-dialog #nexusAdd{background:#126b88;border-color:#4aa4be;font-weight:600}.nexus-dialog small{color:#abc0d1}.nexus-dialog #nexusInstallHint{background:#203345;padding:11px 13px;border-radius:7px;font-size:13px}.nexus-dialog #nexusMessage{min-height:21px;color:#70d3cf;overflow-wrap:anywhere}.nexus-dialog #nexusMessage.error{color:#ffb1aa}.nexus-dialog #nexusProgress{width:100%;accent-color:#3cc4cc}.nexus-dialog #nexusProgressLabel{display:block;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;font-size:12px}.nexus-package{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-top:1px solid #34465a}.nexus-package>div{min-width:0}.nexus-package strong,.nexus-package small{display:block;overflow-wrap:anywhere}.nexus-package button{font-size:12px;flex-shrink:0}.nexus-empty{padding:12px 0;color:#abbfd0}.nexus-dialog footer{padding:12px 20px;background:#111e2b}.nexus-dialog footer small{display:block}.nexus-dialog [hidden]{display:none!important}
+/* Biblioteca da web e da PWA. Mantém a tipografia da bancada. */
+.nexus-dialog{
+  width:min(540px,calc(100vw - 28px));max-height:calc(100dvh - 32px);
+  padding:0;overflow:auto;border:1px solid #aabecb;border-radius:6px;
+  background:#edf3f6;color:#294457;color-scheme:light;
+  font-family:inherit;font-size:var(--desktop-font,13px);line-height:1.45;
+  box-shadow:0 12px 40px #274e692c;
+}
+.nexus-dialog::backdrop{background:#b0c6d369}
+.nexus-dialog *{box-sizing:border-box}
+.nexus-dialog [hidden]{display:none!important}
+.nexus-dialog header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:6px 12px 6px 16px;border-bottom:1px solid #bed0db;background:#e5edf3;
+}
+.nexus-dialog h2{font-size:1.12em;letter-spacing:normal;margin:0;font-weight:600}
+.nexus-dialog button{
+  font:inherit;color:inherit;border:1px solid #b7cad5;border-radius:3px;
+  padding:4px 9px;min-height:var(--desktop-field,32px);background:#f9fbfc;cursor:pointer;
+}
+.nexus-dialog header button{font-size:20px;line-height:1;padding:2px 7px;border-color:transparent;background:transparent}
+.nexus-dialog button:hover:not(:disabled){background:#deedf4;border-color:#45899e}
+.nexus-dialog button:focus-visible{outline:2px solid #14758a;outline-offset:2px}
+.nexus-dialog button:disabled{opacity:.63;cursor:default}
+.nexus-content{padding:13px 16px}
+.nexus-dialog p{margin:0 0 10px}
+.nexus-actions{display:flex;align-items:stretch;gap:5px;flex-wrap:wrap;margin:12px 0}
+.nexus-actions button{flex:auto}
+.nexus-dialog .nexus-actions #nexusSyncFromPc65{margin-top:0}
+.nexus-dialog #nexusMessage:empty{margin:0;min-height:0}
+.nexus-dialog #nexusAdd{background:#d3ebf1;border-color:#79afbf;color:#14576a}
+.nexus-dialog #nexusAdd:hover{background:#c5e6ed}
+.nexus-dialog small,.nexus-empty{color:#476476;font-size:inherit}
+.nexus-dialog #nexusInstallHint{
+  padding:8px 10px;border:1px solid #c8d9e3;border-radius:3px;
+  background:#f8fbfd;color:#3b5a6d;
+}
+.nexus-dialog #nexusMessage{min-height:1.45em;color:#07645c;overflow-wrap:anywhere}
+.nexus-dialog #nexusMessage.error{color:#a53139}
+.nexus-dialog #nexusProgress{width:100%;accent-color:#207c94}
+.nexus-dialog #nexusProgressLabel{display:block;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.nexus-package{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid #c8d7e0}
+.nexus-package>div{min-width:0}
+.nexus-package strong,.nexus-package small{display:block;overflow-wrap:anywhere}
+.nexus-package button{flex-shrink:0}
+.nexus-empty{padding:9px 0}
+.nexus-dialog footer{padding:9px 16px;border-top:1px solid #bed0db;background:#e5edf3}
+.nexus-dialog footer small{display:block}
+@media(pointer:coarse),(max-width:600px){
+ .nexus-dialog{font-size:13px}
+ .nexus-content{padding:12px}
+ .nexus-dialog header{padding:6px 12px}
+ .nexus-dialog button{min-height:38px}
+ .nexus-dialog header button{min-height:32px}
+ .nexus-actions button{flex:1 0 calc(50% - 5px)}
+}
 @supports(padding:max(0px)){body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}.workbench-ribbon{padding-top:env(safe-area-inset-top)}.selection-footer{padding-bottom:env(safe-area-inset-bottom)}}
-@media(max-width:600px){.nexus-dialog{font-size:14px}.nexus-content{padding:15px}.nexus-dialog header{padding:12px 15px}.nexus-dialog button{min-height:38px}.nexus-dialog header button{min-height:32px}}

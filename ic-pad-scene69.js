@@ -31,17 +31,19 @@
   function padKind(p){return context?.classifier?.kind(p)||window.JCIDPadKinds.create(context.data,window.JCID_NC_DISPLAY).kind(p);}
   function buildSpacing(){spacing=new Map();pinSize=median(pins.map(p=>finiteBox(p.bbox)?Math.min(p.bbox[2]-p.bbox[0],p.bbox[3]-p.bbox[1]):0));for(const p of pins){let nearest=Infinity;for(const other of pins)if(p!==other){const d=Math.hypot(p.x-other.x,p.y-other.y);if(d>1e-7)nearest=Math.min(nearest,d);}spacing.set(p.id,Number.isFinite(nearest)?nearest:pinSize*2);}}
   function draw(){
-   if(!host.isConnected||host.hidden)return;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);ctx.fillStyle='#10181f';ctx.fillRect(0,0,w,h);labels=[];screenPins=[];
+   if(!host.isConnected||host.hidden)return;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);labels=[];screenPins=[];
    hint.hidden=!drawing||!fitted;if(!drawing)return;const m=matrix(),appearance=window.JCIDBoardView.getAppearance(),stroke=drawing.outline;ctx.save();ctx.transform(m.a,m.b,m.c,m.d,w/2-m.a*cx-m.c*cy,h/2-m.b*cx-m.d*cy);ctx.lineJoin='round';ctx.lineCap='round';
-   if(stroke?.hasArea){ctx.fillStyle='#19343e';ctx.fill(stroke.area);}
-   for(const p of pins){const path=drawing.pinPaths.get(p.id);if(!path)continue;const pk=padKind(p);ctx.fillStyle=pk==='ground'?appearance.ground:pk==='nc'?appearance.nc:appearance.signal;ctx.fill(path);if(pk==='signal'&&(related.has(p.id)||p.id===selected)){ctx.save();ctx.clip(path);ctx.fillStyle=appearance.selectedPad;ctx.globalAlpha=.94;ctx.fill(path);ctx.restore();}ctx.strokeStyle=appearance.outline;ctx.lineWidth=.65/scale;ctx.stroke(path);if(p.hole>0){ctx.fillStyle='#10181f';ctx.beginPath();ctx.arc(p.x,p.y,p.hole/2,0,Math.PI*2);ctx.fill();}}
-   if(stroke)for(const o of stroke.strokes){ctx.strokeStyle=o.orientation?appearance.orientation:appearance.outline;ctx.lineWidth=Math.max(o.width||0,(o.orientation?1.6:1)/scale);ctx.stroke(o.path);}
-   const active=byId.get(selected);if(active){ctx.strokeStyle='#fff';ctx.lineWidth=1.5/scale;ctx.setLineDash([3/scale,2/scale]);ctx.stroke(drawing.pinPaths.get(active.id));ctx.setLineDash([]);}ctx.restore();
+   if(stroke?.hasArea){ctx.fillStyle='#d9e4ea';ctx.fill(stroke.area);}
+   for(const p of pins){const path=drawing.pinPaths.get(p.id);if(!path)continue;const pk=padKind(p);ctx.fillStyle=pk==='ground'?appearance.ground:pk==='nc'?appearance.nc:appearance.signal;ctx.fill(path);if(pk==='signal'&&(related.has(p.id)||p.id===selected)){ctx.save();ctx.clip(path);ctx.fillStyle=appearance.selectedPad;ctx.globalAlpha=.94;ctx.fill(path);ctx.restore();}ctx.strokeStyle='#38566a';ctx.lineWidth=1.55/scale;ctx.stroke(path);ctx.strokeStyle=appearance.outline;ctx.lineWidth=.65/scale;ctx.stroke(path);if(p.hole>0){ctx.fillStyle='#f5f9fc';ctx.beginPath();ctx.arc(p.x,p.y,p.hole/2,0,Math.PI*2);ctx.fill();}}
+   if(stroke)for(const o of stroke.strokes){ctx.strokeStyle='#537484';ctx.lineWidth=Math.max(o.width||0,(o.orientation?2.4:1.9)/scale);ctx.stroke(o.path);ctx.strokeStyle=o.orientation?appearance.orientation:appearance.outline;ctx.lineWidth=Math.max(o.width||0,(o.orientation?1.6:1)/scale);ctx.stroke(o.path);}
+   const active=byId.get(selected);if(active){ctx.strokeStyle='#174d67';ctx.lineWidth=1.5/scale;ctx.setLineDash([3/scale,2/scale]);ctx.stroke(drawing.pinPaths.get(active.id));ctx.setLineDash([]);}ctx.restore();
    // Only pad numbers belong on the drawing. Net and readings stay in the editor header.
    for(const p of pins){const at=project(p.x,p.y);if(at.x<-100||at.y<-100||at.x>w+100||at.y>h+100)continue;const b=p.bbox,size=finiteBox(b)?Math.min(b[2]-b[0],b[3]-b[1])*scale:pinSize*scale,room=(spacing.get(p.id)||pinSize)*scale*.88,pk=padKind(p);screenPins.push({id:p.id,x:at.x,y:at.y,kind:pk});
     if(size<11||room<12)continue;
-    const number=String(p.name??p.id),font=clamp(Math.min(size*.25,room*.22),8,13),maxWidth=Math.min(300,Math.max(size,room));ctx.font=`500 ${font}px Segoe UI,Arial`;ctx.textAlign='center';ctx.textBaseline='middle';const width=ctx.measureText(number).width;if(width>maxWidth)continue;
-    ctx.fillStyle='#10181fe6';ctx.fillRect(at.x-width/2-2,at.y-font/2-1,width+4,font+3);ctx.fillStyle='#eff6fc';ctx.fillText(number,at.x,at.y);labels.push({pinId:p.id,text:number,x:at.x,y:at.y,font,net:false});
+    const number=String(p.name??p.id),font=clamp(Math.min(size*.25,room*.22),8,13),maxWidth=Math.min(300,Math.max(size,room));ctx.font=`400 ${font}px "Segoe UI",Arial,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';const width=ctx.measureText(number).width;if(width>maxWidth)continue;
+    // Trace the glyph only. The copper and the selection remain visible behind it.
+    ctx.lineJoin='round';ctx.strokeStyle='#fcfdfff5';ctx.lineWidth=1.9;ctx.strokeText(number,at.x,at.y);
+    ctx.fillStyle='#17394e';ctx.fillText(number,at.x,at.y);labels.push({pinId:p.id,text:number,x:at.x,y:at.y,font,net:false});
    }
    canvas.dataset.zoom=(scale/base).toFixed(3);canvas.dataset.component=String(context.componentId);canvas.dataset.padCount=String(pins.length);
   }
