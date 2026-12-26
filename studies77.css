@@ -48,13 +48,15 @@
 .function-studies-empty p{margin:0}
 .function-studies-status{margin:0;flex:none;border-top:1px solid #c6d7e1;padding:5px 8px;background:#e5eef3;font-size:10px;line-height:1.4;color:#5c7888;overflow-wrap:anywhere}
 @media(min-width:901px) and (pointer:fine){
- #inspector .function-studies-panel{font-size:10.5px}
+ :root{--study-control-size:var(--wide-type,10.5px)}
+ #inspector .function-studies-panel{font-size:var(--study-control-size)}
  #functionStudiesPane button{min-height:var(--desktop-button,23px);font-size:10.5px;padding:3px 5px}
  .function-studies-model{padding:4px 6px}.function-studies-scroll{padding:0 6px 6px}.function-studies-components{max-height:116px}
  #functionStudyFunction{height:var(--desktop-field,24px);font-size:10.5px}
 }
 @media(max-width:900px),(pointer:coarse){
- #inspector .function-studies-panel{font-size:13px}
+ :root{--study-control-size:13px}
+ #inspector .function-studies-panel{font-size:var(--study-control-size)}
  .function-studies-model{min-height:29px}.function-studies-model strong{font-size:12px}
  #functionStudiesPane button{min-height:36px}
  #functionStudyFunction{height:33px;font-size:16px;flex-basis:120px;width:120px}
@@ -77,3 +79,24 @@
 .study85-directions [data-study-direction=neutral] i{background:#2453b8;width:7px;height:7px;border-radius:50%}
 .study85-directions [data-study-direction=neutral] i:after{content:none}
 .function-studies-hint89{margin:3px 0 5px;color:#6e8390;font-size:10.5px;line-height:1.35}
+
+#functionStudiesPane #functionStudy3D{display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;padding:4px 8px;min-height:26px;background:#f9fbfc;border:1px solid #b7cad5;border-radius:3px;color:#14576a;font:inherit;cursor:pointer}
+#functionStudiesPane #functionStudy3D:hover{background:#deedf4;border-color:#3c899c}
+#functionStudiesPane #functionStudy3D[aria-pressed=true]{background:#cbe8ef;color:#14576a;border-color:#76afbf;box-shadow:inset 0 -2px #33849b}
+#functionStudiesPane #functionStudy3D[aria-busy=true]{opacity:.65}
+#functionStudiesPane #functionStudy3D svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
+#functionStudiesPane #functionStudyFunction{max-width:39%}
+@container(max-width:260px){#functionStudiesPane #functionStudy3D{padding-inline:5px}#functionStudiesPane .function-studies-model{gap:4px}#functionStudiesPane #functionStudyFunction{max-width:30%}}
+@media(pointer:coarse){#functionStudiesPane #functionStudy3D{min-height:32px}}
+
+/* On a 32:9 desktop both halves use the same size as the device tree. */
+.nexo-wide100 #inspector #functionStudiesPane{
+ --tool-font83:var(--study-control-size);--tool-small83:var(--study-control-size);
+ --story-font:var(--study-control-size);--story-control:var(--desktop-field);
+}
+.nexo-wide100 #inspector #functionStudiesPane :is(#functionStudyFunction,#researchTopic86,#storyStep83){
+ height:var(--desktop-field);min-height:var(--desktop-field);
+}
+.nexo-wide100 #inspector #functionStudiesPane :is(button,.function-studies-component){
+ min-height:var(--desktop-button);height:auto;
+}

@@ -104,10 +104,16 @@
     if(!a||!b) return {compatible:false,score:Infinity,reason:'Uma das vistas não existe mais neste arquivo.'};
     return fitDescriptors(describe(a),describe(b));
   }
-  function suggestPairs(data) {
+  function suggestPairs(data,{compatibleOnly=false}={}) {
     const boards=(data.boards||[]).map(describe).sort((a,b)=>a.id.localeCompare(b.id,undefined,{numeric:true})),candidates=[];
     for(let i=0;i<boards.length;i++) for(let j=i+1;j<boards.length;j++) {
-      const fit=fitDescriptors(boards[i],boards[j]);
+      // In the viewer only valid pairs are consumed. Reject impossible
+      // combinations before the sampled fit, with its exact same limits.
+      const a=boards[i],b=boards[j];
+      if(compatibleOnly&&(!a.valid||!b.valid||
+         Math.abs(a.area-b.area)/Math.max(a.area,b.area)>.08||
+         Math.abs(a.perimeter-b.perimeter)/Math.max(a.perimeter,b.perimeter)>.08))continue;
+      const fit=fitDescriptors(a,b);
       candidates.push({id:`pair:${boards[i].id}:${boards[j].id}`,frontId:boards[i].id,backId:boards[j].id,...fit});
     }
     const valid=candidates.filter(p=>p.compatible).sort((a,b)=>Math.abs(a.score-b.score)>1e-12?a.score-b.score:a.id.localeCompare(b.id,undefined,{numeric:true})),used=new Set(),pairs=[];
@@ -154,11 +160,11 @@
     }
     return {components,pins};
   }
-  function createFace(data,boardId,transform) {
+  function createFace(data,boardId,transform,index) {
     const source=(data.boards||[]).find(b=>key(b.id)===key(boardId));
     if(!source)throw Error('A vista selecionada não existe neste arquivo.');
     const board=describe(source);if(!board.valid)throw Error('Esta vista não possui um contorno válido para o 3D.');
-    const matrix=checked(transform||centerTransform(board.bbox)),mapped=board.points.map(p=>point(matrix,p)),owners=ownership(data);
+    const matrix=checked(transform||centerTransform(board.bbox)),mapped=board.points.map(p=>point(matrix,p)),owners=index||ownership(data);
     return {id:board.id,label:board.label,source,sourceBounds:board.bbox.slice(),transform:matrix,inverse:inverse(matrix),contour:mapped,bbox:bounds(mapped),components:(data.components||[]).filter(c=>owners.components.get(key(c.id))===board.id),pins:(data.pins||[]).filter(p=>owners.pins.get(key(p.id))===board.id)};
   }
   function shapeContains(shape,x,y,tolerance) {
@@ -208,6 +214,14 @@
     if(typeof input.activePairId!=='string'||!pairs.some(p=>p.id===input.activePairId))errors.push('Selecione um par 3D existente.');
     return {valid:!errors.length,errors,warnings,config:errors.length?null:{version:1,pairs,activePairId:input.activePairId}};
   }
-  const api=Object.freeze({suggestPairs,fitPair,createFace,validateConfiguration,point,compose,inverse,rigidMatrix,identity,pickFace,inPolygon,ownership});
+  // A board remains immutable while its viewer is open. Keep one index for
+  // this session only; closing it releases both maps before any 2D edits.
+  function forView(data) {
+    let index;
+    const owners=source=>source===data?(index??=ownership(data)):ownership(source);
+    return Object.freeze({...api,ownership:owners,
+      createFace:(source,id,transform)=>createFace(source,id,transform,owners(source))});
+  }
+  const api=Object.freeze({forView,suggestPairs,fitPair,createFace,validateConfiguration,point,compose,inverse,rigidMatrix,identity,pickFace,inPolygon,ownership});
   global.Nexo3DModel93=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

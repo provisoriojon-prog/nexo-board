@@ -7,23 +7,29 @@
  const remembered=new Map();
  function fingerprint(data){let h=2166136261;for(const char of JSON.stringify((data.boards||[]).map(b=>[String(b.id),b.points])))h=Math.imul(h^char.charCodeAt(0),16777619);return (h>>>0).toString(16);}
  function key(data,id=window.JCID_ACTIVE_BOARD?.id||'iphone-11-motherboard'){return 'nexo-3d-v1:'+id+':'+(data.nexusRevision||'base')+':'+fingerprint(data);}
- function configurationFor(data,id){
+ function configurationFor(data,id,validate=true){
   if(!data)return null;const k=key(data,id);let config=remembered.get(k);
   if(!config){try{config=JSON.parse(localStorage.getItem(k)||'null');}catch{}}
   if(!config&&data.nexo3D93?.geometry===fingerprint(data))config=data.nexo3D93;
   if(!config)return null;
-  if(window.Nexo3DModel93&&!Nexo3DModel93.validateConfiguration(data,config).valid)return null;
+  if(validate&&window.Nexo3DModel93&&!Nexo3DModel93.validateConfiguration(data,config).valid)return null;
   return clone(config);
  }
  function save(data,config){const saved={...clone(config),geometry:fingerprint(data)};remembered.set(key(data),saved);try{localStorage.setItem(key(data),JSON.stringify(saved));return true;}catch{return false;}}
+ async function openStudy(){
+  const ticket=generation;
+  if(!engine?.isOpen())await open();
+  if(ticket!==generation||!engine?.isOpen())return false;
+  return engine.showStudy();
+ }
  async function open(){
   if(document.body.classList.contains('board-loading')||document.body.classList.contains('source-mode'))return;
   if(engine?.isOpen()){engine.close();return;}
   if(pending)return pending;
   const ticket=generation;button.disabled=true;button.setAttribute('aria-busy','true');
   pending=(async()=>{try{
-   await Promise.all([import(new URL('board-3d-model93.js',base)),import(new URL('board-3d-surface93.js?v=99',base)),import(new URL('board-3d-mounted94.js?v=99',base))]);
-   if(!engine){const module=await import(new URL('board-3d-view93.js?v=101',base));engine=module.create({configurationFor,save,fingerprint,onClose:()=>button.setAttribute('aria-pressed','false')});}
+   await Promise.all([import(new URL('board-3d-model93.js?v=104',base)),import(new URL('board-3d-surface93.js?v=104',base)),import(new URL('board-3d-mounted94.js?v=104',base))]);
+   if(!engine){const module=await import(new URL('board-3d-view93.js?v=106',base));engine=module.create({configurationFor:data=>configurationFor(data,undefined,false),save,fingerprint,onClose:()=>button.setAttribute('aria-pressed','false')});}
    if(ticket!==generation||document.body.classList.contains('source-mode')||document.body.classList.contains('board-loading'))return;
    await engine.open();button.setAttribute('aria-pressed',String(engine.isOpen()));
   }catch(error){engine?.close();const message=document.getElementById('boardImageNotice');if(message){message.textContent='Não foi possível abrir o 3D. '+(error.message||'Recarregue e tente novamente.');message.hidden=false;}console.error('NEXO 3D:',error);}finally{pending=null;button.disabled=false;button.removeAttribute('aria-busy');}})();return pending;
@@ -54,5 +60,5 @@
  new MutationObserver(()=>{const blocked=document.body.classList.contains('board-loading')||document.body.classList.contains('source-mode');if(blocked&&!documentBlocked){generation++;engine?.close();}documentBlocked=blocked;}).observe(document.body,{attributes:true,attributeFilter:['class']});
  // Edits remain a 2D operation; opening the editor restores the original map.
  document.addEventListener('click',event=>{if(event.target.closest('#boardEditorTool'))engine?.close();if(engine?.isOpen()&&event.target.closest('#fitView')){event.preventDefault();event.stopImmediatePropagation();engine.fit();if(document.documentElement.classList.contains('nexo-dual100'))window.JCIDBoardView?.fitMap?.();}},true);
- window.Nexo3D93=Object.freeze({open,close:()=>{generation++;engine?.close();},isOpen:()=>!!engine?.isOpen(),configurationFor,fingerprint,save,state:()=>engine?.state()||{open:false},projectPin:(id)=>engine?.projectPin(id),pickAt:(x,y)=>engine?.pickAt(x,y)});
+ window.Nexo3D93=Object.freeze({open,openStudy,studyState:()=>engine?.studyState()||{active:false},close:()=>{generation++;engine?.close();},isOpen:()=>!!engine?.isOpen(),configurationFor,fingerprint,save,state:()=>engine?.state()||{open:false},projectPin:(id)=>engine?.projectPin(id),pickAt:(x,y)=>engine?.pickAt(x,y)});
 })();

@@ -46,6 +46,31 @@
     }
     indexes.set(catalog,index);return index;
   }
+  // Keep the transport format compact. A composite board can cite several
+  // source models; resolve all of them with the same rules as records().
+  const activeCatalogs=new WeakMap();
+  function scopedIndex(compact,ctx) {
+    const active=new Set();
+    for(const c of ctx.data.components||[])active.add(sourceOf(c,ctx));
+    const id=JSON.stringify([...active].sort()),cached=activeCatalogs.get(compact);
+    if(cached?.id===id)return cached.index;
+    const {columns,boardGroups,documents}=compact,groupColumn=columns.indexOf('boardIds');
+    const groups=boardGroups.map(group=>group.some(board=>active.has(key(board))));
+    const index=new Map();
+    for(const row of compact.rows){
+      if(!groups[row[groupColumn]])continue;
+      const record=Object.fromEntries(columns.map((name,i)=>[name,
+        name==='boardIds'?boardGroups[row[i]]:name==='documentId'?documents[row[i]]:row[i]]));
+      for(const board of record.boardIds){
+        if(!active.has(key(board)))continue;
+        const lookup=key(board)+'\n'+norm(record.component);
+        if(!index.has(lookup))index.set(lookup,[]);
+        index.get(lookup).push(record);
+      }
+    }
+    activeCatalogs.set(compact,{id,index});
+    return index;
+  }
   function context(data,catalog,options={}) {
     const pins=new Map(),partPins=new Map(),parts=new Map(),componentSources=new Map(),nets=new Map((data.nets||[]).map(n=>[key(n.id),n]));
     for(const p of data.pins||[]) {
@@ -55,7 +80,9 @@
     for(const p of data.nexusComposition?.parts||[]) {
       parts.set(key(p.id),p);for(const id of p.componentIds||[])componentSources.set(key(id),p.nexusSourceItemId||p.sourceItemId);
     }
-    return {data,catalog,options,index:catalogIndex(catalog),pins,partPins,parts,componentSources,nets};
+    const ctx={data,catalog,options,pins,partPins,parts,componentSources,nets};
+    ctx.index=catalog?.compact?scopedIndex(catalog.compact,ctx):catalogIndex(catalog);
+    return ctx;
   }
   function sourceOf(c,ctx) {
     const part=ctx.parts.get(key(c.compositionPartId));
@@ -174,11 +201,19 @@
   }
   function estimateScale(data,catalog,options={}) {return scaleFromContext(context(data,catalog,options));}
   function classify(data,component,catalog,options={}) {const ctx=context(data,catalog,options),scale=options.scale||scaleFromContext(ctx);return classifyInternal(component,ctx,scale);}
-  function plan(data,face,catalog,options={}) {
-    const ctx=context(data,catalog,options),scale=options.scale&&finite(options.scale.unitsPerMm)&&options.scale.unitsPerMm>0?options.scale:scaleFromContext(ctx),plans=[],omittedParts=[],counts={};
+  // One transient set of pin and component lookups per build, shared by
+  // all faces of a stack. No persistent cache of the source map.
+  function planner(data,catalog,options={}) {
+    const ctx=context(data,catalog,options);
+    const scale=options.scale&&finite(options.scale.unitsPerMm)&&options.scale.unitsPerMm>0?options.scale:scaleFromContext(ctx);
+    return {scale,plan:face=>planFace(ctx,face,scale)};
+  }
+  function plan(data,face,catalog,options={}) {return planner(data,catalog,options).plan(face);}
+  function planFace(ctx,face,scale) {
+    const {data}=ctx,plans=[],omittedParts=[],counts={};
     for(const c of face?.components||data.components||[]) {const result=classifyInternal(c,ctx,scale);if(result.plan){plans.push(result.plan);counts[result.plan.kind]=(counts[result.plan.kind]||0)+1;}else omittedParts.push(result.omitted);}
     return {version:1,plans,omitted:omittedParts,scale,pcbThicknessMm:.65,pcbThicknessEstimated:true,stats:{mounted:plans.length,omitted:omittedParts.length,types:counts,notFitted:omittedParts.filter(r=>r.code==='not-fitted').length,uncertain:omittedParts.filter(r=>!['not-fitted','bare-footprint'].includes(r.code)).length}};
   }
-  const api=Object.freeze({plan,classify,estimateScale,packageDimensions,orientedBounds,version:1});
+  const api=Object.freeze({plan,planner,classify,estimateScale,packageDimensions,orientedBounds,version:1});
   global.Nexo3DMounted94=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

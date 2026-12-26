@@ -1,6 +1,6 @@
 # NEXO MOBILE — PWA
 
-A revisão desta distribuição é `a142b53eeb402fdd6a58`. Consulte [nexo-release.json](nexo-release.json) para confirmar o número da versão, o destino e os hashes.
+A revisão desta distribuição é `68db40899864b742f335`. Consulte [nexo-release.json](nexo-release.json) para confirmar o número da versão, o destino e os hashes.
 
 ## Instalar e atualizar
 

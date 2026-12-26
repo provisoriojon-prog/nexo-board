@@ -10,7 +10,7 @@
   const pane = document.createElement('section');
   pane.id = 'functionStudiesPane'; pane.className = 'function-studies-panel'; pane.hidden = true; pane.setAttribute('aria-label', 'Estudos do funcionamento');
   pane.innerHTML = `
-    <div class="function-studies-model"><strong id="functionStudyModel">Abra uma placa</strong><select id="functionStudyFunction" aria-label="Função do aparelho"></select></div>
+    <div class="function-studies-model"><strong id="functionStudyModel">Abra uma placa</strong><select id="functionStudyFunction" aria-label="Função do aparelho"></select><button id="functionStudy3D" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/></svg><span>Fluxo em 3D</span></button></div>
     <div class="function-studies-scroll" id="functionStudyScroll">
       <div id="functionStudyContent" hidden>
         <div class="function-studies-actions"><button id="functionStudyPlayback" type="button" aria-pressed="true"></button><button id="functionStudyLocate" type="button" title="Enquadrar os circuitos da carga"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/><circle cx="12" cy="12" r="3"/></svg><span>Enquadrar</span></button></div>
@@ -118,10 +118,52 @@
       const profile = profiles.find(value => value.id === component.id), button = document.createElement('button'); button.type = 'button'; button.className = 'function-studies-component'; button.dataset.componentId = component.id; button.textContent = component.name; button.title = 'Selecionar e localizar ' + component.name + (profile?.label ? ' · ' + profile.label : ''); button.setAttribute('aria-pressed', 'false'); button.addEventListener('click', () => locateComponent(component.id)); list.append(button);
     }
   }
+const flow3D=$('functionStudy3D');
+  function syncView() {
+    const active=document.body.classList.contains('nexo-study3d-active');
+    flow3D.hidden=!study;
+    flow3D.setAttribute('aria-pressed',String(active));
+    flow3D.querySelector('span').textContent=active?'Voltar ao 2D':'Fluxo em 3D';
+    flow3D.title=active?'Voltar ao estudo em 2D':'Acompanhar as comunicações na placa em 3D';
+  }
+  async function open3D() {
+    if(!canShow()||flow3D.disabled)return false;
+    flow3D.disabled=true;flow3D.setAttribute('aria-busy','true');
+    const viewer=window.Nexo3D93;
+    const alreadyOpen=viewer?.isOpen();
+    const boardAtStart=window.JCID_BOARD;
+    try{
+      if(await viewer?.openStudy()){
+        if(matchMedia('(max-width:900px), (pointer:coarse)').matches)board.closePanels();
+        return true;
+      }
+    }catch(error){console.error('NEXO Estudos 3D',error);}
+    finally{flow3D.disabled=false;flow3D.removeAttribute('aria-busy');syncView();}
+    if(boardAtStart===window.JCID_BOARD&&canShow()){
+      if(!alreadyOpen&&viewer?.isOpen())viewer.close();
+      message='O fluxo 3D requer as faces da placa do estudo e WebGL disponível. O mapa 2D continua disponível.';
+      status();
+    }
+    return false;
+  }
+  flow3D.addEventListener('click',()=>{
+    if(document.body.classList.contains('nexo-study3d-active'))window.Nexo3D93.close();
+    else void open3D();
+  });
+  window.addEventListener('nexo:study-3d',syncView);
+  function directStudy(){
+    if(location.hash.toLowerCase()!=='#estudos3d'||!window.JCIDSession?.isReady()||!study||document.body.classList.contains('nexo-study3d-active'))return;
+    if(pane.hidden)open();
+    void open3D();
+  }
+  window.addEventListener('hashchange',directStudy);
+  window.addEventListener('nexus:session-ready',()=>queueMicrotask(directStudy),{once:true});
+  queueMicrotask(directStudy);
   function refresh({ force = false } = {}) {
     const next = descriptor(), nextStudy = next?.available && window.NexusCharging77?.getStudy(window.JCID_BOARD, next) || null;
     const different = context?.itemId !== next?.itemId || context?.boardId !== next?.boardId || study?.id !== nextStudy?.id;
-    context = next; study = nextStudy;
+    context = next; study = nextStudy;syncView();
+    if(!study&&document.body.classList.contains('nexo-study3d-active'))window.dispatchEvent(new Event('nexo:study-close'));
     if (different || force) message = '';
     $('functionStudyModel').textContent = context?.modelLabel || 'Abra uma placa'; $('functionStudyModel').title = context?.itemLabel || '';
     $('functionStudyContent').hidden = !study; $('functionStudyEmpty').hidden = !!study;
@@ -141,7 +183,7 @@
     window.dispatchEvent(new CustomEvent('jcid:tool', { detail: 'function-studies' })); refresh(); return true;
   }
   function close() {
-    const active = !pane.hidden; pane.hidden = true; tool.setAttribute('aria-pressed', 'false'); tool.setAttribute('aria-expanded', 'false'); if (active) flow()?.clear();
+    const active = !pane.hidden; pane.hidden = true; tool.setAttribute('aria-pressed', 'false'); tool.setAttribute('aria-expanded', 'false'); if (active) {flow()?.clear();window.dispatchEvent(new Event('nexo:study-close'));}
   }
   function snapshot() { return { functionId: 'charging', stageId: null, playing }; }
   function restore(value) {
@@ -155,7 +197,7 @@
   $('functionStudyFunction').addEventListener('change', () => { $('functionStudyFunction').value = 'charging'; });
   $('functionStudyPlayback').addEventListener('click', () => { playing = !playing; message = ''; reflectPlayback(); const report = canShow() ? flow()?.setPlaying(playing) : null; status(report); changed(); });
   $('functionStudyAll').addEventListener('click', () => { if (!canShow()) return; message = ''; flow()?.focusComponent(null); const report = flow()?.state(); reflectContext(report); reflectPlayback(report); status(report); changed(); });
-  $('functionStudyLocate').addEventListener('click', () => { if (!canShow()) return; message = flow()?.focusStage(null) ? '' : 'Nenhum circuito disponível para enquadrar.'; status(flow()?.state()); });
+  $('functionStudyLocate').addEventListener('click', () => { if (!canShow()) return; if(document.body.classList.contains('nexo-study3d-active'))window.dispatchEvent(new Event('nexo:study-fit')); message = flow()?.focusStage(null) ? '' : 'Nenhum circuito disponível para enquadrar.'; status(flow()?.state()); });
   pane.addEventListener('keydown', event => { if (event.target.matches('select,input,textarea') || ['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) event.stopPropagation(); });
   const reflectSelection = () => { if (canShow()) { message = ''; const report = flow()?.state(); if (typeof report?.playing === 'boolean') playing = report.playing; reflectContext(report); reflectPlayback(report); status(report); } };
   window.addEventListener('jcid:selection', reflectSelection);
@@ -170,6 +212,6 @@
     if (canShow()) flow()?.setPlaying(false);
     changed();
   });
-  window.NexusFunctionStudies77 = Object.freeze({ open, close, refresh, snapshot, restore, selectStage, locateComponent, getStudy: () => study, getContext: () => context ? { ...context } : null });
+  window.NexusFunctionStudies77 = Object.freeze({ open, open3D, close, refresh, snapshot, restore, selectStage, locateComponent, getStudy: () => study, getContext: () => context ? { ...context } : null });
   refresh();
 })();

@@ -197,11 +197,28 @@
   directionFilter=value;studySelectionNet=null;focusedEndpoint=null;lastKey='';
   applyPadStyles();projectPaths();paint();start();announce();return state();
  }
+ // In split-screen mode the map follows the selected 3D path. Keep
+ // the study's original component, direction and terminal lists intact.
+ let previewId=null;
+ function preview3D(id){
+  if(previewId===id)return;
+  previewId=id;lastKey='';
+  if(study&&!covered()){applyPadStyles();start();}
+ }
+ function mapRoutes(routes){
+  if(!previewId||!document.documentElement.classList.contains('nexo-dual100'))return routes;
+  const match=routes.find(r=>r.id===previewId);
+  return match?[match]:routes;
+ }
+ function mapPads(routes=visibleRoutes()){
+  const subset=mapRoutes(routes);
+  return subset===routes?selectedPads:padHelper.select(compiled.endpointCatalog,subset,flowRoleOf);
+ }
  function applyPadStyles(){
   const routes=visibleRoutes();selectedPads=padHelper.select(compiled.endpointCatalog,routes,flowRoleOf);
-  board.setStudyPins?.(selectedPads.map(p=>({id:p.id,color:p.color})));
+  board.setStudyPins?.(mapPads(routes).map(p=>({id:p.id,color:p.color})));
   if(!selectedPads.some(p=>p.id===focusedEndpoint))focusedEndpoint=null;
-  const netColors=new Map();for(const route of routes){const role=flowRoleOf(route);netColors.set(route.net,{id:route.net,color:roleColor(role)});}
+  const netColors=new Map();for(const route of mapRoutes(routes)){const role=flowRoleOf(route);netColors.set(route.net,{id:route.net,color:roleColor(role)});}
   board.setStudyTraceColors?.([...netColors.values()]);
  }
  function announce(){window.dispatchEvent(new CustomEvent('nexus:study-flow'));}
@@ -224,7 +241,7 @@
   routes:compiled.routes.map(r=>({id:r.id,net:r.net,fromPinId:r.fromPinId,toPinId:r.toPinId,directed:r.directed,status:r.status,endpointsVerified:r.endpointsVerified,continuous:r.continuous,bridgeCount:r.bridgeCount,viewTransitionCount:r.viewTransitionCount,from:r.points[0],to:r.points.at(-1),legs:r.legs.map(l=>({kind:l.kind,points:l.points,layer:l.layer,sourceIds:l.sourceIds,reason:l.reason})),animation:routeViews.find(v=>v.id===r.id)?.animation||null})),
   components:compiled.components.slice(),pins:[...pinIds],padStyles:selectedPads.filter(p=>pinIds.has(p.id)).map(p=>({id:p.id,net:p.net,part:p.part,role:p.role,nativeRole:p.nativeRole,color:p.color,primary:p.primary})),endpointMarkers:endpointMarkers.map(p=>({...p})),endpointLabels:endpointLabels.map(p=>({...p})),focusedEndpoint,activeNet:active,visualRoutes:routeViews.map(r=>({id:r.id,net:r.net,from:r.from,to:r.to,length:r.total,flowRole:r.flowRole,color:r.color,directed:r.directed,continuous:r.continuous,issues:r.issues,visibleArrows:r.visibleArrows||0,legs:r.legs.map(l=>({kind:l.kind,displayKind:l.displayKind,points:l.points,start:l.start,length:l.length,color:r.color}))})),missing:compiled.missing.slice(),stats:{segments:paths.filter(p=>p.sourceKind==='segment').length,arcs:paths.filter(p=>p.sourceKind==='arc').length,directed:paths.filter(p=>p.directed).length,out:paths.filter(p=>p.direction==='out').length,in:paths.filter(p=>p.direction==='in').length,neutral:paths.filter(p=>!p.directed).length,nets:compiled.nets.length,...compiled.continuity},frames,visible:!canvas.hidden};}
  function show(value,options={}){if(!value||!Array.isArray(value.flows)){clear();return state();}if(!study){studySelectionNet=null;selectedComponentId=null;directionFilter='both';}study=value;playing=options.playing!==false;compile();canvas.hidden=!compiled.paths.length&&!compiled.routes.length;lastTime=0;start();return state();}
- function clear(){study=null;studySelectionNet=null;selectedComponentId=null;storyStep=null;selectedPads=[];endpointMarkers=[];endpointLabels=[];focusedEndpoint=null;compiled=empty();projected=[];routeViews=[];activeData=null;canvas.hidden=true;cancelAnimationFrame(raf);raf=0;ctx.clearRect(0,0,canvas.width,canvas.height);board.setStudyComponents?.([]);board.setStudyFocusComponent?.(null);board.setStudyPins?.([]);board.setStudyTraceColors?.([]);}
+ function clear(){previewId=null;study=null;studySelectionNet=null;selectedComponentId=null;storyStep=null;selectedPads=[];endpointMarkers=[];endpointLabels=[];focusedEndpoint=null;compiled=empty();projected=[];routeViews=[];activeData=null;canvas.hidden=true;cancelAnimationFrame(raf);raf=0;ctx.clearRect(0,0,canvas.width,canvas.height);board.setStudyComponents?.([]);board.setStudyFocusComponent?.(null);board.setStudyPins?.([]);board.setStudyTraceColors?.([]);}
  function focusAll(){
   if(!study)return false;const ids=new Set(compiled.components),boxes=data().components.filter(c=>ids.has(c.id)).map(c=>c.bbox).filter(b=>Array.isArray(b)&&b.length===4&&b.every(Number.isFinite));if(!boxes.length)return false;
   const box=[Math.min(...boxes.map(b=>b[0])),Math.min(...boxes.map(b=>b[1])),Math.max(...boxes.map(b=>b[2])),Math.max(...boxes.map(b=>b[3]))],pad=Math.max(900,Math.max(box[2]-box[0],box[3]-box[1])*.08);
@@ -241,11 +258,11 @@
   // Studies have their own temporary scope; saved Netcolor isolation resumes on exit.
   const allowed=null,net=focusedNet();
   applyPadStyles();
-  endpointMarkers=padHelper.project(selectedPads.filter(p=>!s.visibleFaces||board.isPinVisible?.(p.id)),(x,y)=>board.project(x,y),[w,h]);
+  endpointMarkers=padHelper.project(mapPads().filter(p=>!s.visibleFaces||board.isPinVisible?.(p.id)),(x,y)=>board.project(x,y),[w,h]);
   const boardBounds=(data().boards||[]).map(b=>{const points=(b.points||[]).map(p=>board.project(...p));return points.length?[Math.min(...points.map(p=>p.x)),Math.min(...points.map(p=>p.y)),Math.max(...points.map(p=>p.x)),Math.max(...points.map(p=>p.y))]:null;}).filter(Boolean);
   // state.view is a fitting/selection hint in this viewer, not a visibility
   // mask. Filtering by it used to hide half of a route after clicking a pad.
-  routeViews=visibleRoutes().filter(r=>(!allowed||allowed.has(r.net))&&(!s.visibleFaces||board.isPinVisible?.(r.fromPinId)&&board.isPinVisible?.(r.toPinId))).map((route,index)=>{
+  routeViews=mapRoutes(visibleRoutes()).filter(r=>(!allowed||allowed.has(r.net))&&(!s.visibleFaces||board.isPinVisible?.(r.fromPinId)&&board.isPinVisible?.(r.toPinId))).map((route,index)=>{
    const visual=window.NexusStudyVisual80.compile(route,(x,y)=>board.project(x,y),{bounds:[0,0,w,h],boardBounds,lane:index});
    const legs=visual.legs.map(l=>({...l,visible:true})),total=visual.total;
    // The selected circuit is the reference for the whole connection. A remote
@@ -256,14 +273,26 @@
  }
  function at(path,amount){if(path.points.length<2||path.length<.001)return{x:path.points[0][0],y:path.points[0][1],angle:0};const d=Math.max(0,Math.min(path.length,amount));let lo=1,hi=path.lengths.length-1;while(lo<hi){const mid=(lo+hi)>>1;if(path.lengths[mid]<d)lo=mid+1;else hi=mid;}const i=lo,a=path.points[i-1],b=path.points[i],part=(d-path.lengths[i-1])/Math.max(.001,path.lengths[i]-path.lengths[i-1]);return{x:a[0]+(b[0]-a[0])*part,y:a[1]+(b[1]-a[1])*part,angle:Math.atan2(b[1]-a[1],b[0]-a[0])};}
  function routeAt(route,amount){if(amount>=route.total){const last=[...route.legs].reverse().find(l=>l.length>.001),point=last?at(last,last.length):{angle:0};return{...point,x:route.to[0],y:route.to[1],kind:'arrival',visible:true};}const leg=route.legs.find(l=>l.animationLength>0&&amount<l.start+l.animationLength)||route.legs.at(-1);if(!leg)return null;return{...at(leg,(amount-leg.start)/Math.max(.001,leg.animationLength)*leg.length),kind:leg.kind,visible:true};}
- function arrow(route,amount,color){
-  const p=routeAt(route,amount);if(!p||!onscreen(p))return false;
-  // The tail follows the actual route even at a corner; it cannot jut into
-  // another track. A short secant softens the tip rotation without moving it.
-  const before=routeAt(route,Math.max(0,amount-2.5)),after=routeAt(route,Math.min(route.total,amount+2.5)),angle=Math.atan2(after.y-before.y,after.x-before.x),tip=3.4,wing=1.65;
-  ctx.beginPath();let started=false;for(let d=Math.max(0,amount-7);d<amount;d+=1.5){const q=routeAt(route,d);if(!started){ctx.moveTo(q.x,q.y);started=true;}else ctx.lineTo(q.x,q.y);}ctx.lineTo(p.x,p.y);
-  const c=Math.cos(angle),s=Math.sin(angle);ctx.moveTo(p.x-tip*c-wing*s,p.y-tip*s+wing*c);ctx.lineTo(p.x,p.y);ctx.lineTo(p.x-tip*c+wing*s,p.y-tip*s-wing*c);
-  ctx.strokeStyle='rgba(3,12,20,.8)';ctx.lineWidth=2;ctx.stroke();ctx.strokeStyle=color;ctx.lineWidth=1.05;ctx.stroke();return true;
+function arrow(route,amount,color){
+  const tip=routeAt(route,amount);if(!tip||!onscreen(tip))return false;
+  const a=routeAt(route,Math.max(0,amount-3.5)),b=routeAt(route,Math.min(route.total,amount+3.5));
+  const angle=Math.atan2(b.y-a.y,b.x-a.x);
+  // A short curved chevron and a fine, two-tone wake, on the actual path.
+  const size=Math.max(.65,Math.min(1,route.total/16)),tail=Math.max(0,amount-12*size);
+  ctx.beginPath();
+  for(let d=tail;d<amount;d+=1.5){
+   const q=routeAt(route,d);if(d===tail)ctx.moveTo(q.x,q.y);else ctx.lineTo(q.x,q.y);
+  }
+  ctx.lineTo(tip.x,tip.y);
+  ctx.strokeStyle='rgba(4,14,24,.64)';ctx.lineWidth=2.6;ctx.stroke();
+  ctx.strokeStyle=color;ctx.lineWidth=1.45;ctx.stroke();
+  ctx.save();ctx.translate(tip.x,tip.y);ctx.rotate(angle);ctx.scale(size,size);
+  ctx.beginPath();ctx.moveTo(-5.4,-3.1);ctx.quadraticCurveTo(-3,-.75,0,0);
+  ctx.quadraticCurveTo(-3,.75,-5.4,3.1);
+  ctx.strokeStyle='rgba(3,12,20,.84)';ctx.lineWidth=3.15;ctx.stroke();
+  ctx.strokeStyle=color;ctx.lineWidth=1.65;ctx.stroke();
+  ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=.6;ctx.stroke();
+  ctx.restore();return true;
  }
  function stroke(path,color,width){if(path.points.length<2)return;ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(...path.points[0]);for(const p of path.points.slice(1))ctx.lineTo(...p);ctx.stroke();}
  const onscreen=p=>p.x>=-12&&p.y>=-12&&p.x<=wrap.clientWidth+12&&p.y<=wrap.clientHeight+12;
@@ -290,6 +319,7 @@
   ctx.restore();
  }
  function paint(){
+  if(covered())return;
   ctx.clearRect(0,0,wrap.clientWidth,wrap.clientHeight);ctx.lineCap='round';ctx.lineJoin='round';ctx.setLineDash([]);
   let budget=500;
   // Green/red remain the input/output colors in overview. Dark blue is the
@@ -322,13 +352,22 @@
   }drawEndpoints();frames++;
  }
 
+ // A study in a single 3D viewport owns the animation. With both panes
+ // visible the 2D map continues to show its original routes as well.
+ const covered=()=>document.body.classList.contains('nexo-study3d-active')&&!document.documentElement.classList.contains('nexo-dual100');
+ function syncView(){
+  if(covered()){cancelAnimationFrame(raf);raf=0;lastTime=0;}
+  else if(study){lastKey='';start();}
+ }
+ window.addEventListener('nexo:study-3d',syncView);
+ new MutationObserver(syncView).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
  function tick(time){
-  raf=0;if(!study||document.hidden||(!compiled.paths.length&&!compiled.routes.length))return;
+  raf=0;if(!study||covered()||document.hidden||(!compiled.paths.length&&!compiled.routes.length))return;
   if(activeData!==data()||document.body.classList.contains('source-mode')||document.body.classList.contains('board-loading')){clear();return;}
   const changed=projectPaths(),animated=playing&&routeViews.some(route=>route.directed);if(animated)phase+=Math.min(50,lastTime?time-lastTime:0)*.034;if(changed||animated)paint();lastTime=time;
   raf=requestAnimationFrame(tick);
  }
- function start(){if(!raf&&!document.hidden&&(compiled.paths.length||compiled.routes.length))raf=requestAnimationFrame(tick);}
+ function start(){if(!raf&&!covered()&&!document.hidden&&(compiled.paths.length||compiled.routes.length))raf=requestAnimationFrame(tick);}
  function setPlaying(value){playing=!!value;lastKey='';start();announce();return state();}
  // First touch anywhere on an in-scope part chooses that circuit, including
  // dense mobile BGAs where pad hit targets cover the body. Further pad taps
@@ -339,6 +378,14 @@
  window.addEventListener('pagehide',clear);reduced.addEventListener('change',()=>{lastKey='';start();});
  window.addEventListener('jcid:boardloadstate',()=>{if(document.body.classList.contains('board-loading'))clear();});
  for(const event of ['jcid:document','jcid:boardchange'])window.addEventListener(event,()=>{if(study&&(activeData!==data()||document.body.classList.contains('source-mode')))clear();});
- window.NexusStudyFlow77=Object.freeze({show,clear,focusAll,focusStage:focusAll,focusComponent,setStoryStep,clearStoryStep,state,setPlaying,getEndpointGroups,focusEndpoint,setDirectionFilter});
+ // Read only the route data needed by the 3D view. Do not rebuild the
+ // complete report and the 2D segment list for every camera frame.
+ function presentation(){
+  return {studyId:study?.id,storyStepId:storyStep?.id,componentId:selectedComponentId,
+   playing,filter:directionFilter,focusedEndpoint,routes:visibleRoutes().map(r=>({
+    ...r,directed:directedOf(r),flowRole:flowRoleOf(r)
+   }))};
+ }
+ window.NexusStudyFlow77=Object.freeze({presentation,preview3D,show,clear,focusAll,focusStage:focusAll,focusComponent,setStoryStep,clearStoryStep,state,setPlaying,getEndpointGroups,focusEndpoint,setDirectionFilter});
 
 })();

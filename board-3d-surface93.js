@@ -34,26 +34,68 @@
  function fallbackClassifier(data){const nets=new Map((data.nets||[]).map(n=>[n.id,n]));return{kind:p=>{const n=String(nets.get(p.net)?.sourceName??nets.get(p.net)?.name??'').toUpperCase();return n==='GND'?'ground':/^(?:NC|N-C|N_C|N\.C\.|N\/C|NO CONNECT|NOT CONNECTED|UNCONNECTED)$/.test(n)?'nc':'signal';}};}
  function entries(value){return value instanceof Map?[...value.entries()]:Array.isArray(value)?value.map(v=>Array.isArray(v)?v:[v.netId??v.id,v]):Object.entries(value||{});}
  function asSet(value){return value instanceof Set?value:new Set(value||[]);}
+ // The main texture and the zoom crop share the 2D map's paths and tracks.
+ // Partition once per open viewer; never attach data to the user's records.
+ function indexMap(data){
+  const compiled=root.NexusRenderCache64?.get(data);
+  const resolve=geometryResolver(data.boards.filter(b=>validBox(b.bbox)));
+  const byFace=new Map(data.boards.map(b=>[String(b.id),{components:[],pins:[],tracks:[]}]));
+  const owners=data.nexusGeometry?.owners||{},componentOwners=new Map();
+  const allComponents=new Map(data.components.map(c=>[c.id,c]));
+  const nets=new Map((data.nets||[]).map(n=>[n.id,n]));
+  for(const c of data.components){
+   const id=own(owners.components,c.id)?owners.components[c.id]:byFace.has(String(c.view))?String(c.view):resolve(c.x,c.y);
+   componentOwners.set(c.id,id);
+   byFace.get(String(id))?.components.push(c);
+  }
+  for(const pin of data.pins){
+   const key=own(owners.pins,pin.id)?owners.pins[pin.id]:componentOwners.has(pin.part)?componentOwners.get(pin.part):resolve(pin.x,pin.y);
+   if(key!==null)byFace.get(String(key))?.pins.push(pin);
+  }
+  const compiledTracks=new Map();
+  for(const t of compiled?.trackList||[])compiledTracks.set(t.raw,t);
+  for(const layer of data.layers||[])for(const kind of ['segments','arcs']){
+   const arc=kind==='arcs',items=layer[kind]||[],known=owners[kind]?.[layer.id];
+   for(let index=0;index<items.length;index++){
+    const raw=items[index];
+    let owner;
+    if(own(known,index))owner=known[index];
+    else if(arc){
+     const a=Math.atan2(raw[3]-raw[1],raw[2]-raw[0]),end=Math.atan2(raw[5]-raw[1],raw[4]-raw[0]);
+     const delta=((end-a+Math.PI*3)%TAU)-Math.PI;
+     owner=resolve(raw[0]+raw[6]*Math.cos(a+delta/2),raw[1]+raw[6]*Math.sin(a+delta/2));
+    }else owner=resolve((raw[0]+raw[2])/2,(raw[1]+raw[3])/2);
+    const face=owner===null?null:byFace.get(String(owner));
+    if(!face)continue;
+    const saved=compiledTracks.get(raw),net=raw[arc?8:5],width=raw[arc?7:4]||0;
+    if(saved?.bbox&&saved.layer===layer.id&&saved.arc===arc&&saved.net===net&&saved.width===width)
+     face.tracks.push(saved);
+    else face.tracks.push({layer:layer.id,raw,arc,net,width,path:saved?.path||null,bbox:saved?.bbox||trackBox(raw,arc)});
+   }
+  }
+  return {data,byFace,allComponents,nets,compiled};
+ }
  function create(data,boardId,options={}){
   if(!data||!Array.isArray(data.boards)||!Array.isArray(data.pins)||!Array.isArray(data.components))throw Error('Mapa geométrico inválido para o modo 3D.');
   const board=data.boards.find(b=>String(b.id)===String(boardId));if(!board||!validBox(board.bbox)||!board.points?.length)throw Error('Esta face não possui contorno válido.');
-  const canvas=root.document.createElement('canvas'),ctx=canvas.getContext('2d',{alpha:true}),hit=root.document.createElement('canvas').getContext('2d');if(!ctx||!hit)throw Error('Canvas indisponível.');
-  const sourceBounds=board.bbox.slice(),bounds=sourceBounds.slice(),id=String(board.id),compiled=root.NexusRenderCache64?.get(data),boardPath=compiled?.boardPaths?.get(id)||polygon(board.points),resolve=geometryResolver(data.boards.filter(b=>validBox(b.bbox)));
-  const boardIds=new Set(data.boards.map(b=>String(b.id))),owners=data.nexusGeometry?.owners||{},componentOwners=new Map(),allComponents=new Map(data.components.map(c=>[c.id,c])),nets=new Map((data.nets||[]).map(n=>[n.id,n]));
-  for(const c of data.components)componentOwners.set(c.id,own(owners.components,c.id)?owners.components[c.id]:boardIds.has(String(c.view))?String(c.view):resolve(c.x,c.y));
-  const components=data.components.filter(c=>String(componentOwners.get(c.id))===id);
-  const pins=data.pins.filter(p=>{const owner=own(owners.pins,p.id)?owners.pins[p.id]:componentOwners.has(p.part)?componentOwners.get(p.part):resolve(p.x,p.y);return owner!==null&&String(owner)===id;});
+  // Each map is read back to a WebGL texture. A CPU-backed staging canvas
+  // avoids a second large GPU surface and a GPU readback on every upload.
+  const canvas=root.document.createElement('canvas'),ctx=canvas.getContext('2d',{alpha:true,willReadFrequently:true}),hit=root.document.createElement('canvas').getContext('2d');if(!ctx||!hit)throw Error('Canvas indisponível.');
+  const sourceBounds=board.bbox.slice(),bounds=sourceBounds.slice(),id=String(board.id);
+  const cache=options.viewCache;
+  const index=cache?.map?.data===data?cache.map:indexMap(data);
+  if(cache)cache.map=index;
+  const {compiled,allComponents,nets}=index,{components,pins,tracks}=index.byFace.get(id);
+  const boardPath=compiled?.boardPaths?.get(id)||polygon(board.points);
   const ringComponents=new Set(components.filter(c=>/^ringslot\d*$/i.test(c.sourceComponentName??c.name)).map(c=>c.id)),isRing=p=>!p.via&&ringComponents.has(p.part),pinPaths=new Map(),partPaths=new Map(),holes=new Map();
   function roundTestPoint(c){
    if(!/^(?:PP|TP)\d/i.test(c.sourceComponentName??c.name)||c.pins?.length!==1||!c.outlines?.length)return null;
-   const p=data.pins.find(p=>p.id===c.pins[0]),s=p?.copper?.[0];if(!p||p.via||p.hole>0||p.copper?.length!==1||s?.kind!=='circle'||!validBox(p.bbox))return null;
+   const first=c.pins[0],p=data.pins[first]?.id===first?data.pins[first]:data.pins.find(p=>p.id===first),s=p?.copper?.[0];if(!p||p.via||p.hole>0||p.copper?.length!==1||s?.kind!=='circle'||!validBox(p.bbox))return null;
    const b=p.bbox,tol=Math.max(.02,Math.max(b[2]-b[0],b[3]-b[1])*1e-5),same=(x,y)=>Math.abs(x-y)<=tol;
    for(const o of c.outlines){if(o.arc||!o.closed||o.width||o.role==='explicit_orientation_mark')return null;const points=(o.points||[]).slice();if(points.length===5&&same(points[0][0],points[4][0])&&same(points[0][1],points[4][1]))points.pop();if(points.length!==4)return null;const corners=new Set();for(const [x,y]of points){const a=same(x,b[0])?0:same(x,b[2])?1:-1,z=same(y,b[1])?0:same(y,b[3])?1:-1;if(a<0||z<0)return null;corners.add(a+','+z);}if(corners.size!==4)return null;}return copperPath(s);
   }
   for(const p of pins){let path=compiled?.pinPaths?.get(p.id);if(!path){path=new root.Path2D();for(const s of p.copper||[])path.addPath(copperPath(s));}pinPaths.set(p.id,path);if(p.hole>0){let h=compiled?.holePaths?.get(p.id);if(!h){h=new root.Path2D();h.arc(p.x,p.y,p.hole/2,0,TAU);h.closePath();}holes.set(p.id,h);}}
   for(const c of components){let shape=compiled?.partPaths?.get(c.id);if(!shape){const circle=roundTestPoint(c),strokes=circle?[{path:circle,width:0,orientation:false}]:(c.outlines||[]).map(o=>({path:o.arc?arcPath(o.arc):polygon(o.points,o.closed),width:o.width||0,orientation:o.role==='explicit_orientation_mark'})),area=circle||new root.Path2D();if(!circle)for(const o of c.outlines||[])if(o.closed&&!o.arc)area.addPath(polygon(o.points));shape={strokes,area,hasArea:!!circle||(c.outlines||[]).some(o=>o.closed&&!o.arc)};}partPaths.set(c.id,shape);}
-  const tracks=[],compiledTracks=new Map((compiled?.trackList||[]).map(t=>[t.raw,t]));
-  for(const layer of data.layers||[])for(const kind of ['segments','arcs']){const arc=kind==='arcs';for(let index=0;index<(layer[kind]||[]).length;index++){const raw=layer[kind][index];let center;if(arc){const a=Math.atan2(raw[3]-raw[1],raw[2]-raw[0]),end=Math.atan2(raw[5]-raw[1],raw[4]-raw[0]),delta=((end-a+Math.PI*3)%TAU)-Math.PI;center=[raw[0]+raw[6]*Math.cos(a+delta/2),raw[1]+raw[6]*Math.sin(a+delta/2)];}else center=[(raw[0]+raw[2])/2,(raw[1]+raw[3])/2];const owner=own(owners[kind]?.[layer.id],index)?owners[kind][layer.id][index]:resolve(...center);if(owner===null||String(owner)!==id)continue;const saved=compiledTracks.get(raw);tracks.push({layer:layer.id,raw,arc,net:raw[arc?8:5],width:raw[arc?7:4]||0,path:saved?.path||null,bbox:saved?.bbox||trackBox(raw,arc)});}}
   const localTrackPaths=new WeakMap();function trackPath(t){if(t.path)return t.path;let p=localTrackPaths.get(t.raw);if(!p){if(t.arc)p=arcPath(t.raw);else{p=new root.Path2D();p.moveTo(t.raw[0],t.raw[1]);p.lineTo(t.raw[2],t.raw[3]);}localTrackPaths.set(t.raw,p);}return p;}
   let opts={...options},disposed=false,lastKey='',scale=1,textScale=1,classifier=options.classifier||root.JCIDPadKinds?.create(data,data.ncDisplay)||fallbackClassifier(data),objects={...OBJECTS},layers=new Set(),visibleComponents=components,visiblePins=pins,visibleTracks=tracks,isolationEnabled=false,isolatedNets=new Set(),isolatedParts=new Set();
   const stats={boardId:id,componentIds:components.map(c=>c.id),pinIds:pins.map(p=>p.id),trackCount:tracks.length,refreshes:0,selectedPinIds:[],selectedComponentIds:[],usedCompiledPaths:!!compiled},compositionPinLayers=new Map();

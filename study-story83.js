@@ -123,7 +123,7 @@
  function play(){if(!active())return false;if(finished){running=true;return showStep(0);}running=true;flow.setPlaying(true);render();startClock();return true;}
  function setLoop(value){loop=!!value;try{localStorage.setItem(loopKey,String(loop));}catch{}storyPanel.querySelector('[data-story-loop]').checked=loop;return loop;}
  function setMode(value){if(value!=='story')return leaveStory(true);if(!updateModel()?.steps?.length)return false;mode='story';running=true;finished=false;void showStep(index);return true;}
- function action(name){if(name==='previous')void showStep(index-1);else if(name==='next')void showStep(index+1);else if(name==='play')running?pause():play();else if(name==='restart'){running=true;void showStep(0);}else if(name==='locate')void locate(step(),generation);}
+ function action(name){if(name==='previous')void showStep(index-1);else if(name==='next')void showStep(index+1);else if(name==='play')running?pause():play();else if(name==='restart'){running=true;void showStep(0);}else if(name==='locate'){if(document.body.classList.contains('nexo-study3d-active'))window.dispatchEvent(new Event('nexo:study-fit'));void locate(step(),generation);}}
  async function locateTerminal(id){
   if(!active())return false;const group=flow.getEndpointGroups?.().find(g=>g.pinId===id);if(!group)return false;
   pause();const token=generation;flow.focusEndpoint(id);const boxes=group.pinIds.map(id=>window.JCID_BOARD.pins.find(p=>p.id===id)?.bbox).filter(validBox);if(!boxes.length)return false;
