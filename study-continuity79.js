@@ -46,9 +46,9 @@
   for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i],n=distance(a,b),next=at+n;if(next>=start-EPS&&at<=end+EPS&&n>EPS){const p=pointOn(a,b,Math.max(0,(start-at)/n)),q=pointOn(a,b,Math.min(1,(end-at)/n));if(!out.length||!same(out.at(-1),p))out.push(p);if(!same(out.at(-1),q))out.push(q);}at=next;}
   return out;
  }
- function prepare(base,anchorPinIds){
+ function prepare(base,anchorPinIds,scoped=false,joints=[]){
   const clusters=groups(base);populatePrimitives(base,clusters);
-  const anchorGroups=new Set(anchorPinIds.flatMap(id=>(base.pinNodes.get(id)||[]).map(node=>clusters.groupOf[node])));
+  const anchorGroups=new Set([...anchorPinIds,...joints.flatMap(j=>j.pinIds)].flatMap(id=>(base.pinNodes.get(id)||[]).map(node=>clusters.groupOf[node])));
   // A disconnected point without copper or a proven view transition cannot
   // reduce missing distance (triangle inequality); it only adds bridges. Keep
   // every requested source/target and all real track/transition islands.
@@ -59,12 +59,29 @@
    if(p.nodeId!==undefined)return p.nodeId;const edge=base.edges[p.edgeId],where=p.offset+p.partLength*t,total=length(edge.points);if(where<EPS)return edge.a;if(total-where<EPS)return edge.b;
    const key=p.edgeId+':'+where.toFixed(7);if(attachments.has(key))return attachments.get(key);const id=g.nodes.length;g.nodes.push({id,point:point.slice(),x:point[0],y:point[1],layer:p.layer,edges:[]});attachments.set(key,id);if(!splits.has(p.edgeId))splits.set(p.edgeId,[]);splits.get(p.edgeId).push({where,id});return id;
   }
+  const viewOf=p=>p.nodeId===undefined?base.edges[p.edgeId].viewId:base.nodes[p.nodeId].viewId;
+  // A joint is a pair of existing contacts on this net, never a piece of
+  // copper. Its position on the flat drawing is irrelevant to route cost.
+  for(const joint of joints){
+   const [left,right]=joint.pinIds;
+   if(joint.netId!==base.netId)continue;
+   for(const a of base.pinNodes.get(left)||[])for(const b of base.pinNodes.get(right)||[]){
+    const start=g.nodes[a],end=g.nodes[b];
+    if(start.viewId==null||end.viewId==null||start.viewId===end.viewId)continue;
+    addEdge({a,b,points:[start.point,end.point],length:0,kind:'bridge',drawable:false,sourceIds:[],
+     pinIds:joint.pinIds,layer:null,reason:'interposer-contact',
+     proof:{basis:'same-net-disconnected-islands',netId:base.netId,parts:joint.parts,pad:joint.pad}});
+   }
+  }
   // One closest bridge per pair of disconnected islands is sufficient for the
   // minimum unsupported-distance island graph. Intermediate islands remain
   // available, so a direct source-to-destination jump cannot replace a shorter
   // sequence that uses actual fragments of this same electrical net.
   for(let i=0;i<active.length;i++)for(let j=i+1;j<active.length;j++){
-   let best=null;for(const a of active[i].primitives)for(const b of active[j].primitives){if(best&&bboxDistance(a,b)>best.distance+EPS)continue;const candidate=closest(a,b);if(!best||candidate.distance<best.distance-EPS)best={...candidate,a,b};}
+   let best=null;for(const a of active[i].primitives)for(const b of active[j].primitives){
+    // Never use proximity in the flattened map to jump between faces.
+    if(scoped&&(viewOf(a)==null||viewOf(a)!==viewOf(b)))continue;
+    if(best&&bboxDistance(a,b)>best.distance+EPS)continue;const candidate=closest(a,b);if(!best||candidate.distance<best.distance-EPS)best={...candidate,a,b};}
    if(!best)continue;const a=attach(best.a,best.t,best.p),b=attach(best.b,best.u,best.q),crossLayer=best.a.layer!==best.b.layer;
    addEdge({a,b,points:[best.p,best.q],length:best.distance,kind:'bridge',drawable:false,sourceIds:[],layer:best.a.layer===best.b.layer?best.a.layer:null,reason:best.distance<EPS&&crossLayer?'unresolved-layer-contact':'missing-geometry',proof:{basis:'same-net-disconnected-islands',netId:base.netId,fromIsland:active[i].id,toIsland:active[j].id,fromLayer:best.a.layer,toLayer:best.b.layer}});
   }
@@ -82,11 +99,25 @@
   if(!record.nets.has(netId)){const graph=topology.build(D,netId,options||{});record.nets.set(netId,{graph,plans:new Map(),prepared:new Map()});}return record.nets.get(netId);
  }
  function plan(D,fromPinId,toPinId,options={}){
-  const pins=new Map((D?.pins||[]).map(p=>[p.id,p])),from=pins.get(fromPinId),to=pins.get(toPinId),missing=reason=>({status:'missing',reason,fromPinId,toPinId,legs:[],points:[],bridgeCount:0,endpointsVerified:false});
+  const pins=options.pins||new Map((D?.pins||[]).map(p=>[p.id,p])),from=pins.get(fromPinId),to=pins.get(toPinId),missing=reason=>({status:'missing',reason,fromPinId,toPinId,legs:[],points:[],bridgeCount:0,endpointsVerified:false});
   if(!from||!to)return missing('Pad de origem ou destino não encontrado.');if(from.net==null||from.net!==to.net)return missing('Origem e destino não pertencem à mesma linha elétrica.');if(!finite([from.x,from.y])||!finite([to.x,to.y]))return missing('Coordenadas inválidas.');
   const state=entry(D,from.net,options),key=fromPinId+':'+toPinId;if(state.plans.has(key))return state.plans.get(key);
   const starts=state.graph.pinNodes.get(fromPinId)||[],ends=state.graph.pinNodes.get(toPinId)||[];if(!starts.length||!ends.length)return missing('Pad sem identidade na topologia.');
-  let result=shortest(state.graph,starts,ends);if(!result){const anchors=[...new Set([...(options.anchorPinIds||[]),fromPinId,toPinId])].filter(id=>pins.get(id)?.net===from.net).sort((a,b)=>a-b),anchorKey=anchors.join(',');if(!state.prepared.has(anchorKey))state.prepared.set(anchorKey,prepare(state.graph,anchors));result=shortest(state.prepared.get(anchorKey).graph,starts,ends);}
+  let result=shortest(state.graph,starts,ends);
+  if(!result){
+   const joints=options.crossing?.(from,to)||[];
+   const anchors=[...new Set([...(options.anchorPinIds||[]),fromPinId,toPinId])].filter(id=>pins.get(id)?.net===from.net).sort((a,b)=>a-b);
+   const anchorKey=anchors.join(',')+'|'+joints.length;
+   if(!state.prepared.has(anchorKey))state.prepared.set(anchorKey,prepare(state.graph,anchors,options.tutorial,joints));
+   result=shortest(state.prepared.get(anchorKey).graph,starts,ends);
+  }
+  if(!result&&options.tutorial){
+   // Only the netlist is available across this gap. Do not assert a via,
+   // a particular interposer pad, a copper segment or a physical layer.
+   const points=[[from.x,from.y],[to.x,to.y]],span=length(points);
+   result={legs:[{kind:'bridge',points,length:span,animationLength:span,pinIds:[fromPinId,toPinId],
+    sourceIds:[],layer:null,reason:'map-endpoints',proof:{basis:'same-net-disconnected-islands',netId:from.net}}]};
+  }
   if(!result)return missing('Não foi possível reconstruir uma ligação contínua.');const legs=result.legs,points=[];for(const leg of legs)for(const p of leg.points)if(!points.length||!same(points.at(-1),p))points.push(p.slice());
   if(!points.length)points.push([from.x,from.y],[to.x,to.y]);const continuous=legs.every((leg,i)=>leg.points.every(finite)&&(!i||same(legs[i-1].points.at(-1),leg.points[0]))),verified=continuous&&same(points[0],[from.x,from.y])&&same(points.at(-1),[to.x,to.y]);
   const bridges=legs.filter(l=>l.kind==='bridge'),transitions=legs.filter(l=>l.kind==='view-transition'),value={status:bridges.length?'bridged':'complete',net:from.net,fromPinId,toPinId,fromPoint:[from.x,from.y],toPoint:[to.x,to.y],legs,points,bridgeCount:bridges.length,bridgeLength:bridges.reduce((sum,l)=>sum+length(l.points),0),viewTransitionCount:transitions.length,copperLength:legs.filter(l=>l.kind==='copper').reduce((sum,l)=>sum+length(l.points),0),length:legs.reduce((sum,l)=>sum+l.animationLength,0),endpointsVerified:verified,continuous,optimization:'minimum missing distance, then gap count; shortest known route',topologyStats:state.graph.stats};

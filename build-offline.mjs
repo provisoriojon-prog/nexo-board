@@ -3,9 +3,15 @@ import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 
-const allowed=new Set(['.js','.css','.html','.svg','.ico','.png','.jpg','.pdf','.json','.webmanifest','.wasm','.bcmap','.pfb','.ttf','.icc']);
+const allowed=new Set(['.js','.css','.html','.svg','.ico','.png','.jpg','.webp','.bin','.pdf','.json','.webmanifest','.wasm','.bcmap','.pfb','.ttf','.icc']);
 export function prepareOffline(root, runtime=fs.readFileSync(new URL('./nexus-worker-runtime.js',import.meta.url),'utf8')) {
   const files=[];
+  // Generated reader assets have immutable, content-addressed names. Older
+  // translations may still be on disk for an open tab. They must not enter a
+  // subsequent offline release or make Sites diverge from the Pages package.
+  const catalog=path.join(root,'nexo-release.json');
+  const entries=fs.existsSync(catalog)?JSON.parse(fs.readFileSync(catalog,'utf8')):null;
+  const reader=entries?.generated&&entries.shared?new Set([...Object.keys(entries.shared),...Object.keys(entries.generated)].filter(f=>f.startsWith('leitor121/'))):null;
   function walk(dir) {
     for(const item of fs.readdirSync(dir,{withFileTypes:true})) {
       if(item.name.startsWith('.')||['tools','node_modules','paginas'].includes(item.name))continue;
@@ -13,6 +19,7 @@ export function prepareOffline(root, runtime=fs.readFileSync(new URL('./nexus-wo
       if(item.isDirectory())walk(full);
       else if(item.isFile()) {
         const rel=path.relative(root,full).split(path.sep).join('/');
+        if(reader&&rel.startsWith('leitor121/')&&!reader.has(rel))continue;
         if(allowed.has(path.extname(item.name))&&!['nexus-shell.js','nexus-sw.js','dados.js','esquema-embedded.css'].includes(rel))files.push(rel);
       }
     }

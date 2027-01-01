@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three/three.module.min.js';
-import {roundedPackage,studioMaterial} from './board-3d-studio99.js';
+import {roundedPackage,studioMaterial} from './board-3d-studio99.js?v=115';
 
 // Réguas de contatos seguem as posições fornecidas. O índice de variação é
 // determinístico, sem atribuir códigos, part numbers ou orientações novos.
@@ -25,17 +25,17 @@ export function passive({plan,part,length:l,width:w,h,base,terminal:t}){
  const core=l-2*t;
  if(plan.kind==='capacitor'){
   const shade=pick(plan,['#9e8966','#aa9168','#9b8562','#b5a082','#938060','#c5ad86','#ac997c']);
-  part('smd','ceramic',shade,0,0,core+t*.28,w*.955,h*.948,base+h*.026,true);
+  part('smd','ceramic',plan.coating||shade,0,0,core+t*.28,w*.955,h*.948,base+h*.026,true);
  }else{
   part('smd','ceramic','#bab9ae',0,0,core+t*.31,w*.957,h*.79,base+h*.045,true);
-  part('smd','body',pick(plan,['#202329','#2c3031','#14171d']),0,0,core+t*.15,w*.92,h*.17,base+h*.80,true);
+  part('smd','body',plan.coating||pick(plan,['#202329','#2c3031','#14171d']),0,0,core+t*.15,w*.92,h*.17,base+h*.80,true);
  }
  for(const k of [-1,1])part('termination','metal',tin,k*(l-t)/2,0,t,w,h,base);
 }
 export function coil({plan,part,length:l,width:w,h,base}){
  const power=plan.packageStyle==='power-inductor',foot=Math.min(.1,h*.23);
  for(const k of [-1,1])part('termination','metal',tin,k*l*.35,0,l*.28,w*.9,foot,base);
- part('coil','body',pick(plan,power?['#52595f','#626769','#535358','#45474b']:['#323b45','#3c4451','#514f51']),0,0,l*.965,w*.965,h-foot*.5,base+foot*.5,true);
+ part('coil','body',plan.coating||pick(plan,power?['#52595f','#626769','#535358','#45474b']:['#323b45','#3c4451','#514f51']),0,0,l*.965,w*.965,h-foot*.5,base+foot*.5,true);
  if(power)part('coil','plastic','#363c40',0,0,l*.978,w*.978,h*.105,base+foot*.55);
 }
 export function integrated({plan,part,length:l,width:w,h,stand,bodyHeight:body,unit}){
@@ -46,6 +46,20 @@ export function integrated({plan,part,length:l,width:w,h,stand,bodyHeight:body,u
  }else{
   part(kind,'lid',pick(plan,['#293242','#383b42','#293449','#192436','#373e46','#202432']),0,0,l,w,body,stand,true);
  }
+}
+// A stamped ribbon bent back over itself. Both variants are symmetric in X,
+// so the instancing transform can reflect either face without flipping normals.
+export function contactSpring(up){
+ const shape=new THREE.Shape();
+ const section=[[.5,-.5],[.5,-.36],[.38,-.36],[.35,.14],[.28,.27],[.13,.42],
+  [-.03,.49],[-.20,.5],[-.34,.47],[-.45,.37],[-.5,.19],[-.5,-.22],
+  [-.36,-.22],[-.36,.16],[-.31,.27],[-.18,.33],[-.05,.33],[.07,.28],
+  [.18,.18],[.22,.08],[.22,-.41],[.29,-.5]];
+ section.forEach(([y,z],i)=>shape[i?'lineTo':'moveTo'](up?y:-y,z));
+ shape.closePath();
+ const g=new THREE.ExtrudeGeometry(shape,{depth:1,bevelEnabled:false,steps:1});
+ g.applyMatrix4(new THREE.Matrix4().set(0,0,1,-.5, 1,0,0,0, 0,1,0,0, 0,0,0,1));
+ return g;
 }
 export function socket({part,pins,length:l,width:w,h,base,cx,cy,cos,sin,unit}){
  const wall=Math.min(w*.14,unit*.145),floor=h*.185,yEdge=w/2-wall/2;

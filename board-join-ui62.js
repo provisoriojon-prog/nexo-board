@@ -1,6 +1,6 @@
 (() => {
  'use strict';
- const $=id=>document.getElementById(id),pane=$('boardEditorPane');if(!pane)return;
+ const $=window.NexoToolWindows.byId,pane=$('boardEditorPane');if(!pane)return;
  const tab=document.createElement('button');tab.type='button';tab.dataset.editorSection='join';tab.setAttribute('aria-pressed','false');tab.textContent='Junção';pane.querySelector('.board-editor-tabs').append(tab);
  const section=document.createElement('section');section.dataset.editorPage='join';section.hidden=true;
  section.innerHTML='<label for="boardJoinSource">Adicionar da mesma pasta</label><select id="boardJoinSource" size="7"></select><button type="button" id="boardJoinAdd">Adicionar à junção</button><p id="boardJoinHint">Junte mapas com pads, como dock, câmera e placa principal. Depois use Placas para posicionar cada parte.</p><div class="board-join-parts" id="boardJoinParts"></div><button type="button" id="boardJoinConnect" disabled>Conectar nomes iguais</button><p>Une linhas de mesmo nome entre os mapas. NC permanece separado.</p><p>Numa junção, esquemático, busca de componentes, RFFE e NEX-32 ficam indisponíveis.</p>';

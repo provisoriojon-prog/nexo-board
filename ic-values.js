@@ -1,6 +1,6 @@
 (() => {
  'use strict';
- const $=id=>document.getElementById(id),board=window.JCIDBoardView,store=window.JCIDICValues;
+ const $=window.NexoToolWindows.byId,board=window.JCIDBoardView,store=window.JCIDICValues;
  const inspector=$('inspector'),menu=inspector?.querySelector('.tool-menu');
  if(!board||!store||!window.JCIDPadMatrix||!window.JCIDICPadScene||!menu)return;
  const tool=document.createElement('button');tool.id='icValuesTool';tool.type='button';tool.className='tool-tab';tool.textContent='Valores IC';tool.setAttribute('aria-controls','icValuesPane');menu.append(tool);
@@ -61,7 +61,7 @@
   const list=document.createElement('div');list.className='ic-lines-scroll';list.hidden=true;host.append(list);
   const physical=document.createElement('div');host.append(physical);
   const view={context:null,active:null,lineCells:new Map(),mode:'circuit'};
-  const scene=window.JCIDICPadScene.create(physical,{kind,onSelect:(id,forceFocus=false)=>moveTo(kind,id,forceFocus||document.activeElement===fields[kind].input||!matchMedia('(pointer:coarse)').matches)});
+  const scene=window.JCIDICPadScene.create(physical,{kind,onSelect:(id,forceFocus=false)=>moveTo(kind,id,forceFocus||fields[kind].input.ownerDocument.activeElement===fields[kind].input||!matchMedia('(pointer:coarse)').matches)});
   function lineValue(group){const summary=window.JCIDEditGroups.summarize(view.context.handle,group.ids,kind);return summary.mixed?'Valores diferentes':display(summary.value);}
   function patch(id){const group=view.context?.layout.electrical.byPin.get(id),row=group&&view.lineCells.get(group.key);if(row)row.value.textContent=lineValue(group);scene.refresh();}
   function setView(lines){view.mode=lines?'lines':'circuit';list.hidden=!lines;physical.hidden=lines;fitButton.hidden=padButton.hidden=lines;matrixButton.setAttribute('aria-pressed',String(!lines));listButton.setAttribute('aria-pressed',String(lines));if(!lines)scene.resize();reveal();}
@@ -74,7 +74,7 @@
    const group=context?.layout.electrical.byPin.get(context.pinId);for(const [key,row] of view.lineCells)row.button.classList.toggle('is-current',key===group?.key);
    const old=view.active;view.active=context?.pinId??null;scene.render(context,context?.layout.electrical.byPin.get(context.pinId)?.ids||[]);fitButton.disabled=!context;padButton.disabled=context?.pinId==null;if(old!==view.active&&!changed)requestAnimationFrame(reveal);
   }
-  list.addEventListener('click',event=>{const button=event.target.closest('button[data-pin-id]');if(button)moveTo(kind,Number(button.dataset.pinId),document.activeElement===fields[kind].input||!matchMedia('(pointer:coarse)').matches);});
+  list.addEventListener('click',event=>{const button=event.target.closest('button[data-pin-id]');if(button)moveTo(kind,Number(button.dataset.pinId),fields[kind].input.ownerDocument.activeElement===fields[kind].input||!matchMedia('(pointer:coarse)').matches);});
   return {render,patch,reveal,getState:()=>({...scene.getState(),mode:view.mode}),refreshValues:()=>{for(const group of view.context?.layout.electrical.groups||[])patch(group.ids[0]);scene.refresh();},get context(){return view.context;}};
  }
  const matrices={diode:makeMatrix($('icDiodeMatrix'),'diode'),smb:makeMatrix($('icSmbMatrix'),'smb')};
@@ -124,7 +124,7 @@
  for(const element of [pane,dialog])element.addEventListener('keydown',event=>event.stopPropagation());
  function open(){board.openTools();pane.hidden=false;tool.setAttribute('aria-pressed','true');tool.setAttribute('aria-expanded','true');window.dispatchEvent(new CustomEvent('jcid:tool',{detail:'icvalues'}));refresh();requestAnimationFrame(()=>matrices.diode.reveal());if(!matchMedia('(pointer:coarse)').matches)focus('diode');}
  function close(){pane.hidden=true;tool.setAttribute('aria-pressed','false');tool.setAttribute('aria-expanded','false');}
- tool.addEventListener('click',()=>pane.hidden?open():close());window.addEventListener('jcid:tool',event=>{if(event.detail!=='icvalues')close();});
+ tool.addEventListener('click',()=>pane.hidden?open():close());window.addEventListener('jcid:tool',event=>{if(event.detail!=='icvalues' && !window.NexoToolWindows.independent('icvalues'))close();});
  for(const name of ['jcid:selection','jcid:document','jcid:boardchange','jcid:boardloadstate','jcid:netnames-changed'])window.addEventListener(name,refresh);
  window.addEventListener('jcid:icvalues-changed',event=>{if(changing)return;for(const matrix of Object.values(matrices))if(matrix.context?.boardId===event.detail?.boardId){if(event.detail.pinIds)for(const id of event.detail.pinIds)matrix.patch(id);else if(event.detail.pinId!=null)matrix.patch(event.detail.pinId);else matrix.refreshValues();}refresh();});
  function flushDrafts(){for(const kind of ['diode','smb'])if(edits[kind].dirty&&!persistDraft(kind))render(kind);}

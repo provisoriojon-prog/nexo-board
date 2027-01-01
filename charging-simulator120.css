@@ -1,0 +1,149 @@
+/* Same font metrics and light surface as the study workbench. */
+#studyJourney83 .charge120[hidden],#studyJourney83 .charge120-refs[hidden],dialog.charge120-practice:not([open]){display:none!important}
+#studyJourney83 .charge120{margin:0 0 6px;font:inherit;line-height:1.4;color:#244a63}
+#studyJourney83 .charge120-track{display:grid;grid-template-columns:minmax(0,1fr) 12% minmax(0,1fr);align-items:center;margin:7px 0 5px}
+#studyJourney83 .charge120-wire{height:0;border-top:1px dashed #5382ab;position:relative}
+#studyJourney83 .charge120-wire::before,#studyJourney83 .charge120-wire::after{position:absolute;top:-3px;content:"";height:4px;width:4px;background:#f5fbff;border:1px solid #4e83ac;border-radius:50%;right:-2px}
+#studyJourney83 .charge120-wire::before{left:-2px}
+#studyJourney83 [data-directed=true] .charge120-wire::after{width:5px;height:5px;right:2px;border:solid #267766;border-width:1.5px 1.5px 0 0;background:transparent;border-radius:0;transform:rotate(45deg);top:-4px}
+#functionStudiesPane #studyJourney83 .charge120-track button,#functionStudiesPane #studyJourney83 .charge120-actions button,
+#functionStudiesPane #studyJourney83 .charge120-actions select{display:flex;align-items:center;justify-content:center;min-width:0;height:auto;padding:4px 6px;border:1px solid #b8ccda;border-radius:3px;background:#f8fbfd;color:inherit;font:inherit;line-height:1.35;cursor:pointer}
+#functionStudiesPane #studyJourney83 .charge120-track button{flex-wrap:wrap;gap:1px 5px;overflow-wrap:anywhere;min-height:calc(var(--story-control) + 3px)}
+#studyJourney83 .charge120-track button span{color:#4b7086;white-space:nowrap}
+#studyJourney83 .charge120-net{display:block;text-align:center;word-break:break-word;overflow-wrap:anywhere;font:inherit;font-weight:600;color:#285771}
+#studyJourney83 .charge120-basis{font:inherit;color:#536f82;margin:3px 0 7px}
+#studyJourney83 .charge120-actions{display:flex;gap:6px;align-items:center;padding:6px 0;border-block:1px solid #d3dfe7}
+#functionStudiesPane #studyJourney83 .charge120-actions button{gap:6px;min-height:var(--story-control);background:#e9f6f9;border-color:#94c6d1;color:#135e75;flex:1;white-space:normal}
+#functionStudiesPane #studyJourney83 .charge120 button:hover{background:#dceff4;border-color:#73adba}
+#studyJourney83 .charge120-actions label{display:flex;align-items:center;gap:4px;margin:0;color:#48687d;font:inherit}
+#functionStudiesPane #studyJourney83 .charge120-actions select{width:5.1em;padding:2px 4px;min-height:var(--story-control)}
+#studyJourney83 .charge120-actions svg,dialog.charge120-practice svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#studyJourney83 .charge120-refs a{color:#1b607f;text-underline-offset:2px}
+dialog.charge120-practice[open]{display:block;box-sizing:border-box;width:min(430px,calc(100vw - 22px));max-width:none;max-height:calc(100dvh - 22px);margin:auto;padding:0;border:1px solid #adc4d2;background:#f7fbfd;color:#214359;border-radius:9px;box-shadow:0 18px 66px #33536e35;font-family:inherit;font-size:var(--desktop-font,13px);text-align:left;line-height:1.5;overflow:auto;overscroll-behavior:contain}
+dialog.charge120-practice::backdrop{background:rgba(216,230,238,.58);backdrop-filter:blur(3px)}
+dialog.charge120-practice :is(header,footer){display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px;background:#edf4f8}
+dialog.charge120-practice header{border-bottom:1px solid #cadce5}
+dialog.charge120-practice .charge120-model{color:#3d6982;font-weight:500}
+dialog.charge120-practice h2{font:inherit;font-size:1.25em;margin:0;font-weight:600;color:#163b56}
+dialog.charge120-practice :is(button,select){display:flex;align-items:center;justify-content:center;gap:4px;margin:0;font:inherit;min-height:33px;height:auto;padding:5px 10px;border:1px solid #bacedb;background:#fff;border-radius:5px;color:inherit;cursor:pointer;white-space:normal;text-align:center}
+dialog.charge120-practice :is(select,button):focus-visible{outline:2px solid #138ca5;outline-offset:2px}
+dialog.charge120-practice button:disabled{cursor:default}
+dialog.charge120-practice .charge120-close{min-width:32px;padding:4px;color:#46667c;background:transparent;border-color:transparent}
+dialog.charge120-practice button:hover:enabled{background:#e2f2f8;border-color:#9dc2d4}
+dialog.charge120-practice .charge120-case{display:flex;align-items:center;gap:12px;color:#446b80;margin:14px 16px 0}
+dialog.charge120-practice select{flex:1;min-width:0;text-align:left;padding-inline:7px;color:#23475d;min-height:35px}
+dialog.charge120-practice section{padding:2px 16px 12px}
+dialog.charge120-practice .charge120-question{margin:9px 0 14px;font-weight:500;line-height:1.5}
+dialog.charge120-practice .charge120-choices{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:7px}
+dialog.charge120-practice .charge120-choices button{display:flex;flex-direction:column;gap:3px;overflow-wrap:anywhere;min-width:0;min-height:62px;padding:6px}
+dialog.charge120-practice .charge120-choices b{font-size:1.1em;font-weight:600}
+dialog.charge120-practice .charge120-result{margin:12px 0 1px;padding:8px 10px;border-left:2px solid #95b7cc;color:#3e6377;overflow-wrap:anywhere;background:#eef5fa}
+dialog.charge120-practice :is([data-kind=retry],[data-answer=wrong]){background:#fff6e9;color:#87500c;border-color:#dfb878;opacity:1}
+dialog.charge120-practice :is([data-kind=right],[data-answer=right]){background:#e4f6ee;color:#126044;border-color:#70bca3;opacity:1}
+dialog.charge120-practice [data-answer=other]{opacity:.65}
+dialog.charge120-practice footer{border-top:1px solid #cddfe8}
+dialog.charge120-practice footer button:disabled{opacity:.56}
+dialog.charge120-practice footer [data-review]:enabled{color:white;background:#116d80;border-color:#116d80}
+@media(pointer:coarse),(max-width:550px){dialog.charge120-practice[open]{font-size:14px}dialog.charge120-practice :is(button,select){min-height:40px}}
+@media(max-height:420px){dialog.charge120-practice :is(header,footer){padding-block:6px}dialog.charge120-practice .charge120-case{margin-top:6px}dialog.charge120-practice .charge120-choices button{min-height:44px;flex-direction:row;flex-wrap:wrap;gap:0 5px}dialog.charge120-practice .charge120-result{margin-top:7px}}
+
+
+/* Source-only 18 series. Keep the stage available without simulating a net. */
+#functionStudiesPane #functionVisualCharge:not([hidden]){
+ min-height:30px;padding:4px 9px;font:inherit;border:1px solid #8cbacc;border-radius:4px;
+ background:#e6f6fa;color:#104f68;cursor:pointer
+}
+#functionStudiesPane #functionVisualCharge[hidden],.study18.s18-guided .s18-group,.study18.s18-guided>footer,.study18 .s18-mark120[hidden]{display:none!important}
+.study18 .s18-bar button.s18-launch120{background:#e7f7fa;color:#085975;border-color:#81bfcd;font-weight:600}
+.study18.s18-guided .s18-bar button.s18-launch120{background:#d8eff4;border-color:#5ea9b6}
+.study18.s18-guided .s18-bar{justify-content:space-between}
+.study18.s18-guided .s18-bar .n3-actions116{margin:0 0 0 auto}
+.study18 .s18-tutorial120{flex:0 0 auto;border-top:1px solid #c8d7e1;background:#f7fafc;padding:0 12px 8px;font:inherit;font-size:12px;line-height:1.4}
+.study18 .s18-clock120{height:3px;border-radius:3px;overflow:hidden;background:#dbe7ee;margin:0 -12px 7px}
+.study18 .s18-clock120 i{display:block;transform-origin:left;height:100%;background:linear-gradient(90deg,#149f98,#0f768b)}
+.study18 .s18-player120{display:flex;gap:5px;max-width:850px;align-items:center;margin:auto}
+.study18 .s18-player120 button,.study18 .s18-player120 select{
+ font:inherit;color:#204560;height:30px;box-sizing:border-box;background:white;border:1px solid #aec5d5;border-radius:4px;cursor:pointer
+}
+.study18 .s18-player120 button{display:grid;flex:none;place-items:center;width:34px;padding:0}
+.study18 .s18-player120 svg{width:16px!important;height:16px!important;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.7}
+.study18 .s18-player120 button[aria-pressed=true]{background:#d6f1f3;border-color:#86c8cb;color:#076267}
+.study18 .s18-player120 button:hover,.study18 .s18-player120 button:focus-visible{background:#dff1f6;border-color:#58a4b7}
+.study18 .s18-player120 select{padding:2px 5px;min-width:0}
+.study18 .s18-player120 [data-s18=step]{flex:1 1 auto}
+.study18 .s18-player120 [data-s18=speed]{flex:none;width:66px}
+.study18 .s18-copy120{display:grid;gap:2px;max-width:850px;margin:6px auto 0;color:#244861}
+.study18 .s18-copy120 strong{font-weight:600;color:#095871}
+.study18 .s18-copy120 p{font:inherit;margin:0}
+.study18 .s18-copy120 small{color:#526d80;font:inherit;font-size:11px}
+.study18 .s18-mark120{position:absolute;pointer-events:none;border-radius:8px;background:rgba(32,206,187,.055);box-shadow:0 0 0 1px rgba(131,237,227,.45),0 0 12px rgba(47,204,188,.15)}
+.study18 .s18-mark120 i{position:absolute;box-sizing:border-box;width:min(22px,32%);height:min(22px,32%);border:2px solid #77f0dd;filter:drop-shadow(0 1px 1px #165264)}
+.study18 .s18-mark120 i:nth-child(1){top:0;left:0;border-width:2px 0 0 2px;border-radius:8px 0 0}
+.study18 .s18-mark120 i:nth-child(2){top:0;right:0;border-width:2px 2px 0 0;border-radius:0 8px 0 0}
+.study18 .s18-mark120 i:nth-child(3){bottom:0;right:0;border-width:0 2px 2px 0;border-radius:0 0 8px}
+.study18 .s18-mark120 i:nth-child(4){bottom:0;left:0;border-width:0 0 2px 2px;border-radius:0 0 0 8px}
+.study18 .s18-mark120 b{position:absolute;left:50%;bottom:calc(100% + 5px);transform:translateX(-50%);border-radius:4px;border:1px solid #7ad9c8;background:#f2fffc;color:#055552;box-shadow:0 1px 5px #154f6430;font-size:12px;font-weight:600;line-height:1.4;padding:2px 8px;white-space:nowrap}
+.study18 .s18-mark120[data-below=true] b{bottom:auto;top:calc(100% + 5px)}
+@media(prefers-reduced-motion:no-preference){
+ .study18 .s18-mark120{animation:nexo-target120 .34s ease-out both}
+ @keyframes nexo-target120{from{opacity:0;transform:scale(1.09)}to{opacity:1;transform:scale(1)}}
+}
+@container (max-width:540px){
+ .study18 .s18-tutorial120{padding:0 5px 5px;font-size:11px;line-height:1.3}
+ .study18 .s18-player120{gap:3px}
+ .study18 .s18-player120 button{width:28px}
+ .study18 .s18-player120 [data-s18=speed]{width:51px}
+ .study18 .s18-player120 select{padding:1px}
+ .study18 .s18-copy120{margin-top:5px}
+ .study18 .s18-copy120 small{font-size:10px}
+ .study18 .s18-clock120{margin:0 -5px 5px}
+}
+@container (max-width:355px){
+ .study18 .s18-player120 button{width:25px}
+ .study18 .s18-player120{gap:2px}
+ .study18 .s18-player120 [data-s18=speed]{width:46px}
+ .study18.s18-guided .s18-bar .n3-actions116 span{display:none}
+}
+@media(max-height:465px){
+ .study18 .s18-copy120{font-size:11px;line-height:1.2;gap:1px;margin-top:3px}
+ .study18 .s18-copy120 small{font-size:10px}
+ .study18 .s18-tutorial120{padding-bottom:2px}
+ .study18 .s18-player120 button,.study18 .s18-player120 select{height:25px}
+ .study18 .s18-clock120{margin-bottom:3px}
+}
+
+/* Real pad outlines and callouts share the same buttons as the text fallback. */
+dialog.charge120-practice[open]{width:min(492px,calc(100vw - 22px))}
+dialog.charge120-practice .charge120-probe small{font:inherit;font-size:.93em;line-height:1.35;margin:5px 0 0;color:#506f80;display:none}
+dialog.charge120-practice .charge120-footprint.has-pads+small{display:block}
+dialog.charge120-practice .charge120-footprint.has-pads{position:relative;height:clamp(145px,26dvh,232px);border-radius:6px;border:1px solid #c4d7e0;isolation:isolate;overflow:hidden}
+dialog.charge120-practice .charge120-footprint.has-pads canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
+dialog.charge120-practice .has-pads .charge120-choices{display:contents}
+dialog.charge120-practice .has-pads .charge120-choices button{position:absolute;min-height:0;gap:2px;flex-direction:column;line-height:1.12;padding:2px 1px;border-color:var(--pin-ink,#79a9bc);color:var(--pin-ink,#125774);box-shadow:0 1px 3px #577e9020}
+dialog.charge120-practice .has-pads .charge120-choices button span{font-size:.9em}
+dialog.charge120-practice .has-pads .charge120-choices button b{font-size:1em}
+dialog.charge120-practice .has-pads .charge120-choices button.short-pad span{display:none}
+dialog.charge120-practice .has-pads .charge120-choices button.short-pad{line-height:1.3}
+dialog.charge120-practice .has-pads .charge120-choices [data-answer=wrong]{color:#934706;border-color:#c9894c}
+dialog.charge120-practice .has-pads .charge120-choices [data-answer=right]{color:#06664d;border-color:#238a72}
+@media(max-width:440px),(max-height:670px){
+ dialog.charge120-practice :is(header,footer){padding:7px 10px}
+ dialog.charge120-practice section{padding:1px 10px 8px}
+ dialog.charge120-practice .charge120-case{margin:8px 10px 0}
+ dialog.charge120-practice .charge120-question{line-height:1.36;margin:7px 0}
+ dialog.charge120-practice .charge120-result{margin-top:7px;line-height:1.32;padding:6px 8px}
+ dialog.charge120-practice .has-pads .charge120-choices button{font-size:12px}
+ dialog.charge120-practice .has-pads .charge120-choices button span{font-size:10px}
+}
+@media(max-height:510px) and (min-width:558px){
+ dialog.charge120-practice[open]{width:min(750px,calc(100vw - 16px));max-height:calc(100dvh - 10px);font-size:12px}
+ dialog.charge120-practice :is(header,footer){padding:4px 10px}
+ dialog.charge120-practice header div{display:flex;align-items:center;flex-wrap:wrap;gap:2px 14px}
+ dialog.charge120-practice .charge120-case{margin-top:5px}
+ dialog.charge120-practice :is(button,select){min-height:30px}
+ dialog.charge120-practice section{display:grid;grid-template-columns:minmax(250px,1.15fr) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:13px;align-items:start;padding:6px 10px}
+ dialog.charge120-practice .charge120-probe{grid-column:1;grid-row:1/3}
+ dialog.charge120-practice .charge120-question{margin:1px 0 2px}
+ dialog.charge120-practice .charge120-footprint.has-pads{height:clamp(120px,calc(100dvh - 190px),235px)}
+ dialog.charge120-practice .charge120-probe small{font-size:11px}
+}

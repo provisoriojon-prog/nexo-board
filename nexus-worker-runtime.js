@@ -8,7 +8,7 @@ function replayable(response){
 }
 async function shellResponse(response,path){
  if(!response.ok||response.type==='opaque'||response.type==='opaqueredirect')throw Error('Offline asset unavailable: '+path);
- if(/\.(js|json|css|pdf|wasm)$/.test(path)&&response.headers.get('Content-Type')?.includes('text/html'))throw Error('Offline asset redirected: '+path);
+ if(/\.(js|json|css|pdf|wasm|bin|webp)$/.test(path)&&response.headers.get('Content-Type')?.includes('text/html'))throw Error('Offline asset redirected: '+path);
  const marker={'index.html':'id="boardCanvas"','esquema.html':'id="viewerTitle"','recuperar.html':'id="recoveryStatus"'}[path];
  if(marker&&!(await response.clone().text()).includes(marker))throw Error('Offline document is not the application: '+path);
  return replayable(response);

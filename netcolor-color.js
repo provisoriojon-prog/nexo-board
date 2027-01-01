@@ -1,6 +1,6 @@
 (() => {
  'use strict';
- const $=id=>document.getElementById(id),dialog=$('netcolorColorDialog'),ns='http://www.w3.org/2000/svg';
+ const $=window.NexoToolWindows.byId,dialog=$('netcolorColorDialog'),ns='http://www.w3.org/2000/svg';
  let draft='#ff0000',current=draft,apply=null,hsv={h:0,s:1,v:1},epoch=0,dropper=null;
  const cells=[],valid=c=>/^#[0-9a-f]{6}$/i.test(c),clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
  function rgbHex(rgb){return '#'+rgb.map(x=>Math.round(clamp(x,0,255)).toString(16).padStart(2,'0')).join('');}
@@ -42,7 +42,7 @@
  for(const ev of ['pointerup','pointercancel','lostpointercapture'])field.addEventListener(ev,()=>{if(pointer!==null&&field.hasPointerCapture(pointer))field.releasePointerCapture(pointer);pointer=null;});
  field.addEventListener('keydown',e=>{const step=e.shiftKey?.1:.01;if(e.key==='ArrowLeft')hsv.s=clamp(hsv.s-step);else if(e.key==='ArrowRight')hsv.s=clamp(hsv.s+step);else if(e.key==='ArrowUp')hsv.v=clamp(hsv.v+step);else if(e.key==='ArrowDown')hsv.v=clamp(hsv.v-step);else return;e.preventDefault();fromHsv();});
  $('netcolorColorEyedropper').disabled=!window.EyeDropper;$('netcolorColorEyedropper').title=window.EyeDropper?'Escolher uma cor na tela':'Captura de cor indisponível neste navegador';
- $('netcolorColorEyedropper').addEventListener('click',async()=>{if(!window.EyeDropper)return;const token=epoch;dropper?.abort();dropper=new AbortController();try{const result=await new window.EyeDropper().open({signal:dropper.signal});if(dialog.open&&epoch===token)setColor(result.sRGBHex);}catch(error){if(error.name!=='AbortError'&&dialog.open&&epoch===token)$('netcolorColorStatus').textContent='Não foi possível capturar a cor. Escolha na paleta.';}});
+ $('netcolorColorEyedropper').addEventListener('click',async()=>{if(!dialog.ownerDocument.defaultView.EyeDropper)return;const token=epoch;dropper?.abort();dropper=new AbortController();try{const result=await new dialog.ownerDocument.defaultView.EyeDropper().open({signal:dropper.signal});if(dialog.open&&epoch===token)setColor(result.sRGBHex);}catch(error){if(error.name!=='AbortError'&&dialog.open&&epoch===token)$('netcolorColorStatus').textContent='Não foi possível capturar a cor. Escolha na paleta.';}});
  function close(){epoch++;dropper?.abort();dropper=null;apply=null;if(dialog.open)dialog.close();}
  dialog.addEventListener('close',()=>{epoch++;dropper?.abort();dropper=null;apply=null;});
  for(const id of ['netcolorColorClose','netcolorColorCancel'])$(id).addEventListener('click',close);

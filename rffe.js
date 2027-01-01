@@ -1,6 +1,6 @@
 (() => {
  'use strict';
- const $=id=>document.getElementById(id),pane=$('rffePane'),button=$('rffeTool'),board=window.JCIDBoardView;
+ const $=window.NexoToolWindows.byId,pane=$('rffePane'),button=$('rffeTool'),board=window.JCIDBoardView;
  if(!pane||!board)return;
  const composed=()=>window.JCID_BOARD?.nexusComposition?.version===1,compositionMessage='Junção: indisponível';
  const choices=new Map(),cache=new WeakMap(),noteCache=new Map(),emptyMapping=Object.freeze({}),roles=['sda','scl','vdd'],roleLabels={sda:'SDA',scl:'SCL',vdd:'1,8 V'},roleColors={sda:'#80ed80',scl:'#a148e5',vdd:'#1746bd'};
@@ -26,13 +26,13 @@
   $('rffeStatus').textContent=composed()?compositionMessage:message||(busy?'Abrindo placa…':!context?'Abra uma placa na lista de aparelhos.':!context.available?'Abra um mapa deste aparelho para consultar as linhas RFFE.':!buses.length?'Nenhuma linha RFFE identificada neste mapa.':!selected?.devices.length?'Nenhum PA/CI com ligação confirmada neste RFFE.':'Selecione um PA/CI ou localize SDA, SCL e 1,8 V.');
  }
  function allSignalIds(){return [...new Set(roles.flatMap(role=>(selected?.signals[role]||[]).map(net=>net.id)))];}
- function clearAllSignals(){clearPassivePads();allSignals=false;board.clearToolNets?.();$('rffeLocateall')?.setAttribute('aria-pressed','false');}
+ function clearAllSignals(){clearPassivePads();allSignals=false;board.clearToolNets?.('rffe');$('rffeLocateall')?.setAttribute('aria-pressed','false');}
  function renderSignals(){const all=$('rffeLocateall');if(all){all.disabled=busy||!context?.available||!allSignalIds().length;all.setAttribute('aria-pressed',String(allSignals));}for(const role of roles){const options=selected?.signals[role]||[],destinations=targets(role),action=$('rffeLocate'+role),target=destinations[0];action.disabled=busy||!context?.available||!options.length;
   action.title=target?(target.isTestPoint?'Localizar test point ':'Localizar conexão ')+target.component+' · '+roleLabels[role]:options.length?'Localizar linha '+roleLabels[role]+'; não há test point confirmado':role==='vdd'?'Alimentação de 1,8 V ainda não confirmada para este RFFE.':'Linha não identificada neste mapa.';
   action.dataset.target=target?.component||'';action.dataset.testPoint=String(!!target?.isTestPoint);
  }}
  function deviceId(device){return Number.isInteger(device.componentId)?device.componentId:window.JCID_BOARD?.components.find(c=>c.name===device.component)?.id;}
- function highlight(clearSelection=false){if(!allSignals&&!pane.hidden&&!busy&&context?.available&&selected)board.setToolComponents(selected.devices.map(deviceId).filter(Number.isInteger),{clearSelection});else board.clearToolComponents();}
+ function highlight(clearSelection=false){if(!allSignals&&!pane.hidden&&!busy&&context?.available&&selected)board.setToolComponents(selected.devices.map(deviceId).filter(Number.isInteger),{clearSelection,owner:'rffe'});else board.clearToolComponents('rffe');}
  function rowSelection(){const id=board.getState().component;for(const row of $('rffeRows').querySelectorAll('[data-component-id]')){const active=Number(row.dataset.componentId)===id;row.classList.toggle('is-current',active);row.querySelector('.rffe-part')?.setAttribute('aria-current',String(active));}}
  function locateDevice(device){if(composed()||busy||!context?.available||current()?.boardId!==context.boardId)return false;const id=deviceId(device),found=Number.isInteger(id)&&board.focusComponentById(id);message=found?'Componente selecionado: '+device.component:'Componente oculto. Reveja “Só componentes” no Netcolor.';rowSelection();status();return !!found;}
  function announceBus(){window.dispatchEvent(new CustomEvent('jcid:rffe-bus'));}
@@ -62,7 +62,7 @@
  }
  function refresh(){
   button.disabled=composed();button.title=composed()?compositionMessage:'RFFE';
-  if(composed()){pane.hidden=true;button.setAttribute('aria-pressed','false');button.setAttribute('aria-expanded','false');clearAllSignals();board.clearToolComponents();}
+  if(composed()){pane.hidden=true;button.setAttribute('aria-pressed','false');button.setAttribute('aria-expanded','false');clearAllSignals();board.clearToolComponents('rffe');}
   if(lastData!==window.JCID_BOARD){noteCache.clear();marksCache.clear();lastData=window.JCID_BOARD;}
   const next=current(),data=window.JCID_BOARD,changed=context?.itemId!==next?.itemId||context?.boardId!==next?.boardId;busy=document.body.classList.contains('board-loading');if(changed||busy)clearAllSignals();if(changed)message='';context=next;$('rffeModel').value=context?.modelLabel||'—';$('rffeModel').title=context?.itemLabel||'';buses=[];
   if(context?.available&&data){const mapping=catalog();let hit=cache.get(data);if(!hit||hit.mapping!==mapping){hit={mapping,buses:window.JCIDRFFEData.discover(data,mapping)};cache.set(data,hit);}buses=hit.buses;}
@@ -73,7 +73,7 @@
   clearPassivePads();
   if(role==='all'){
    if(busy||!context?.available||current()?.boardId!==context.boardId||!board.setToolNets)return false;
-   if(allSignals){clearAllSignals();highlight();message='Destaque conjunto desativado.';}else{const colors=Object.fromEntries(roles.flatMap(role=>(selected?.signals[role]||[]).map(net=>[net.id,roleColors[role]])));board.clearToolComponents();const ids=board.setToolNets(allSignalIds(),{clearSelection:true,colors,highlightComponents:false});allSignals=ids.length>0;message=allSignals?'SDA: verde claro · SCL: roxo · 1,8 V: azul escuro':'Nenhuma linha disponível para destacar.';}
+   if(allSignals){clearAllSignals();highlight();message='Destaque conjunto desativado.';}else{const colors=Object.fromEntries(roles.flatMap(role=>(selected?.signals[role]||[]).map(net=>[net.id,roleColors[role]])));board.clearToolComponents('rffe');const ids=board.setToolNets(allSignalIds(),{clearSelection:true,colors,highlightComponents:false,owner:'rffe'});allSignals=ids.length>0;message=allSignals?'SDA: verde claro · SCL: roxo · 1,8 V: azul escuro':'Nenhuma linha disponível para destacar.';}
    renderSignals();status();return allSignals;
   }
   if(busy||!context?.available||!roles.includes(role)||current()?.boardId!==context.boardId)return false;
@@ -84,11 +84,11 @@
   message='As conexões estão ocultas. Reveja “Só componentes” no Netcolor.';status();return false;
  }
  function open(){if(composed()){refresh();return false;}board.openTools();pane.hidden=false;button.setAttribute('aria-pressed','true');button.setAttribute('aria-expanded','true');window.dispatchEvent(new CustomEvent('jcid:tool',{detail:'rffe'}));refresh();highlight(true);passivePads();announceBus();}
- function close(){pane.hidden=true;button.setAttribute('aria-pressed','false');button.setAttribute('aria-expanded','false');clearAllSignals();board.clearToolComponents();announceBus();}
+ function close(){pane.hidden=true;button.setAttribute('aria-pressed','false');button.setAttribute('aria-expanded','false');clearAllSignals();board.clearToolComponents('rffe');announceBus();}
  $('rffeClearMarks').addEventListener('click',clearMarkedComponents);
  button.addEventListener('click',()=>pane.hidden?open():close());for(const role of [...roles,'all'])$('rffeLocate'+role).addEventListener('click',()=>locate(role));
  for(const element of [pane])element.addEventListener('keydown',event=>{if(event.target.matches('input,textarea'))event.stopPropagation();});
- window.addEventListener('jcid:rffe-reading',renderComparisons);window.addEventListener('jcid:selection',()=>{const selection=board.getState();if(selection.pin!==null||selection.net!==null||selection.component!==null)clearPassivePads();if(allSignals){const s=selection;if(s.net!==null||s.pin!==null||s.component!==null){clearAllSignals();message='';status();}}rowSelection();});window.addEventListener('jcid:tool',e=>{if(e.detail!=='rffe')close();});for(const event of ['jcid:document','jcid:boardchange','jcid:boardloadstate'])window.addEventListener(event,refresh);
+ window.addEventListener('jcid:rffe-reading',renderComparisons);window.addEventListener('jcid:selection',()=>{const selection=board.getState();if(selection.pin!==null||selection.net!==null||selection.component!==null)clearPassivePads();if(allSignals){const s=selection;if(s.net!==null||s.pin!==null||s.component!==null){clearAllSignals();message='';status();}}rowSelection();});window.addEventListener('jcid:tool',e=>{if(e.detail!=='rffe' && !window.NexoToolWindows.independent('rffe'))close();});for(const event of ['jcid:document','jcid:boardchange','jcid:boardloadstate'])window.addEventListener(event,refresh);
  window.addEventListener('jcid:netnames-changed',()=>{if(window.JCID_BOARD)cache.delete(window.JCID_BOARD);refresh();});
  window.addEventListener('jcid:rffe-catalog',()=>{if(window.JCID_BOARD)cache.delete(window.JCID_BOARD);refresh();});
  window.JCIDRFFE=Object.freeze({open,close,refresh,clearMarkedComponents,getMarkedComponents:()=>composed()?[]:[...marks()],selectBus:select,locate,locateComponent:name=>{const d=selected?.devices.find(d=>d.component===name);return !!d&&locateDevice(d);},getSelectedBus:()=>!composed()&&context?.available&&selected?{boardId:context.boardId,busId:selected.id,label:selected.label,modelLabel:context.modelLabel,devices:structuredClone(selected.devices)}:null,getContext:()=>context?{...context}:null,listBuses:()=>composed()?[]:buses.map(b=>({id:b.id,label:b.label,signals:structuredClone(b.signals),targets:structuredClone(b.targets||{}),devices:structuredClone(b.devices)})),getComparisonRows:()=>composed()||!selected?[]:selected.devices.map((d,index)=>({no:index+1,boardId:context.boardId,busId:selected.id,component:d.component,componentId:deviceId(d),pa:d.pa,expectedUsid:d.usid,expectedUsids:window.JCIDRFFEComparison.expected(d),expectedGroups:window.JCIDRFFEComparison.groups(d),observedUsid:comparison(d).observedUsid,observedUsids:comparison(d).observedUsids,missingUsids:comparison(d).missingUsids,referenceMissing:!!d.referenceMissing,referenceNotes:d.referenceNotes||'',notes:notes()[d.component]??d.notes,result:comparison(d).result}))});

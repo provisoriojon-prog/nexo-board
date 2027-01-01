@@ -15,6 +15,16 @@
   const text = v => String(v ?? '').trim();
   const norm = v => text(v).toUpperCase();
   const validKinds = new Set(['capacitor','resistor','inductor','ic','fpc','sim']);
+  const connectors=typeof module!=='undefined'&&module.exports?require('./board-connectors112.js'):global.NexoConnectors112;
+  const localPopulation=typeof module!=='undefined'&&module.exports?require('./board-population113.js'):null;
+  const localSE=typeof module!=='undefined'&&module.exports?require('./board-se114.js'):null;
+  const localModernParts=typeof module!=='undefined'&&module.exports?require('./board-population115.js'):null;
+  const localTwelveParts=typeof module!=='undefined'&&module.exports?require('./board-twelve-parts114.js'):null;
+  const localExtension=typeof module!=='undefined'&&module.exports?require('./board-population114.js'):null;
+  const localX=typeof module!=='undefined'&&module.exports?require('./board-x114.js'):null;
+  const localEleven=typeof module!=='undefined'&&module.exports?require('./board-eleven114.js'):null;
+  const localSeries=typeof module!=='undefined'&&module.exports?require('./board-series115.js'):null;
+  const localTwelve=typeof module!=='undefined'&&module.exports?require('./board-twelve114.js'):null;
   // Manual cross-check of the registered package artwork on these two
   // revisions. Never apply this to a different product or an arbitrary footprint.
   function registeredArtwork(boardId,c,name) {
@@ -28,7 +38,9 @@
       return {source,kind:'sim',population,confidence:'high'};
     return null;
   }
-  const noStuff = /(?:^|[^A-Z])(?:NO[ _-]?STUFF|NOT[ _-]?FITTED|NOT[ _-]?POPULATED|DO[ _-]?NOT[ _-]?POPULATE|DNP|DNI|UNPOPULATED)(?:$|[^A-Z])/i;
+  // A standalone OMIT is an instruction on a component. OMIT_TABLE is
+  // a separate metadata field and cannot determine population by itself.
+  const noStuff = /(?:^|[^A-Z0-9])(?:OMIT(?![_ -]+TABLE\b)|NO[\s_-]*STUFF|NOT[ _-]?FITTED|NOT[ _-]?POPULATED|DO[ _-]?NOT[ _-]?POPULATE|DNP|DNI|UNPOPULATED)(?:$|[^A-Z0-9])/i;
   // EIA package codes: length, width, typical MLCC height, typical resistor height (mm).
   const sizes = Object.freeze({
     '008004':[.25,.125,.125,.10], '01005':[.4,.2,.2,.13], '0201':[.6,.3,.3,.23],
@@ -80,7 +92,13 @@
     for(const p of data.nexusComposition?.parts||[]) {
       parts.set(key(p.id),p);for(const id of p.componentIds||[])componentSources.set(key(id),p.nexusSourceItemId||p.sourceItemId);
     }
-    const ctx={data,catalog,options,pins,partPins,parts,componentSources,nets};
+    const candidates=[localModernParts||global.NexoPopulation115,localTwelveParts||global.NexoTwelveParts114,localExtension||global.NexoPopulation114,localSE||global.NexoSE114,localPopulation||global.NexoPopulation113];
+    const population=candidates.find(p=>p?.scoped(data));
+    const profile=(localX||global.NexoX114)?.profile(data)||(localEleven||global.NexoEleven114)?.profile(data);
+    const twelve=(localTwelve||global.NexoTwelve114)?.profile(data);
+    const series=(localSeries||global.NexoSeries115)?.profile(data);
+    const stack=profile?.stacked?profile.key:(twelve?.key||(series?.stacked?series.key:null));
+    const ctx={data,catalog,options,pins,partPins,parts,componentSources,nets,population,stack,layout:twelve||series,review:population?.scoped(data)};
     ctx.index=catalog?.compact?scopedIndex(catalog.compact,ctx):catalogIndex(catalog);
     return ctx;
   }
@@ -90,14 +108,25 @@
   }
   function records(c,ctx) {
     const boardId=sourceOf(c,ctx),name=norm(c.sourceComponentName??c.name),rows=ctx.index.get(boardId+'\n'+name)||[];
-    const board=ctx.options.evidence?.boards?.[boardId],evidence=board?.components?.[name]||board?.components?.[c.sourceComponentName??c.name]||null;
-    return {boardId,name,rows,evidence:evidence||registeredArtwork(boardId,c,name)};
+    const board=ctx.options.evidence?.boards?.[boardId];
+    let evidence=board?.components?.[name]||board?.components?.[c.sourceComponentName??c.name]||null;
+    if(!evidence&&name==='U1500'&&boardId==='iphone-6s-motherboard'&&c.pins?.length===70&&
+       pinsFor(c,ctx).some(p=>ctx.nets.get(key(p.net))?.name==='PP3V0_NAND')){
+      evidence={kind:'ic',population:'specified',value:'NAND',source:'iphone-6s-schematic-3154f7f1',page:13};
+    }
+    if(!evidence&&name==='U2205'&&/^iphone-6(-plus)?-motherboard$/.test(boardId)&&c.pins?.length===14&&
+       pinsFor(c,ctx).some(p=>ctx.nets.get(key(p.net))?.name==='OSCAR_TO_IMU_SPI_SCLK')){
+      evidence={kind:'ic',population:'specified',partNumber:'BMA280',source:'iPhone 6 / 6 Plus U2205, MobileSentrix'};
+    }
+    return {boardId,name,rows,evidence:evidence||connectors?.evidence(boardId,name,c)||registeredArtwork(boardId,c,name)};
   }
+  const markedBare=v=>typeof v==='string'&&noStuff.test(v);
   function isAbsent(r) {
     if(!r)return false;
+    if(r.populated===false||r.fitted===false||truth(r.dnp)||truth(r.noStuff)||truth(r.omit))return true;
+    if(markedBare(r.population)||markedBare(r.bomOption)||markedBare(r.value))return true;
     if(r.population==='ambiguous'||r.ambiguous===true)return false;
-    return r.populated===false||r.fitted===false||truth(r.dnp)||truth(r.noStuff)||
-      noStuff.test([r.population,r.populationNote,r.value,r.partNumber,r.package,r.reason].filter(v=>typeof v==='string').join(' '));
+    return markedBare(r.populationNote)||markedBare(r.partNumber)||markedBare(r.package)||markedBare(r.reason);
   }
   function omitted(c,code,reason,record) {return {componentId:c.id,name:c.name,sourceBoardId:record?.boardId||null,code,reason};}
   function pinsFor(c,ctx) {
@@ -106,8 +135,8 @@
     if(!pins.length)pins.push(...(ctx.partPins.get(key(c.id))||[]));
     return pins;
   }
-  function orientedBounds(c,pins) {
-    let points=(c.outlines||[]).filter(o=>o.closed&&o.role!=='explicit_orientation_mark').flatMap(o=>o.points||[]).filter(p=>p.length>=2&&finite(p[0])&&finite(p[1]));
+  function orientedBounds(c,pins,ignoreFragments=false) {
+    let points=(c.outlines||[]).filter(o=>o.closed&&(!ignoreFragments||o.points?.length>=3)&&o.role!=='explicit_orientation_mark').flatMap(o=>o.points||[]).filter(p=>p.length>=2&&finite(p[0])&&finite(p[1]));
     if(!points.length&&boxValid(c.bbox)){const b=c.bbox;points=[[b[0],b[1]],[b[2],b[1]],[b[2],b[3]],[b[0],b[3]]];}
     if(!points.length)return null;
     let angle=finite(c.angle)?c.angle*Math.PI/180:0;
@@ -136,6 +165,13 @@
     return {...row,...(evidence||{}),type:evidence?.kind||evidence?.type||row.type};
   }
   function scaleFromContext(ctx) {
+    const source=sourceOf({},ctx),pinsOf=c=>pinsFor(c,ctx);
+    const measured=(localX||global.NexoX114)?.scale(ctx.data,source,pinsOf)||
+      (localEleven||global.NexoEleven114)?.scale(ctx.data,source,pinsOf)||
+      (localTwelve||global.NexoTwelve114)?.scale(ctx.data,source,pinsOf)||
+      (localSeries||global.NexoSeries115)?.scale(ctx.data,source,pinsOf)||
+      (ctx.review&&ctx.population.scale?.(ctx.data,source,pinsOf))||connectors?.scale(ctx.data,source,pinsOf);
+    if(measured)return measured;
     const candidates=[],groups=new Map();
     for(const c of ctx.data.components||[]) {
       const rec=records(c,ctx);if(isAbsent(c)||isAbsent(rec.evidence)||rec.rows.some(isAbsent))continue;
@@ -166,10 +202,46 @@
     return {unitsPerMm:(median(lengths)||100)/50,source:'relative-board-fallback',estimated:true,confidence:'low',sampleCount:0,families:0,relativeSpread:null,reason:'Sem encapsulamento de referência: proporção de 50 mm estimada para a placa.'};
   }
   function classifyInternal(c,ctx,scale) {
+    const result=classifyPackage(c,ctx,scale),p=result.plan;
+    // In the reviewed sandwiches the tall inductors are low-profile parts.
+    // Width-based height estimates on these faces were forcing the frame
+    // open. Keep the same package in Solo and Conjunto. Never flatten a
+    // connector, an exposed reader or anything on an outside face.
+    if(ctx.stack&&p?.kind==='inductor'&&p.heightMm>.88&&
+       (ctx.layout?[ctx.layout.logic,ctx.layout.rf,ctx.stack==='a17'?'0':null].includes(String(c.view)):
+        String(c.view)==='0'||String(c.view)==='1'||ctx.stack==='xm'&&String(c.view)==='2'))p.heightMm=.88;
+    return result;
+  }
+  function classifyPackage(c,ctx,scale) {
     const rec=records(c,ctx),name=rec.name;
-    if(isAbsent(c)||isAbsent(rec.evidence)||rec.rows.some(isAbsent))return {omitted:omitted(c,'not-fitted','Posição não montada na documentação.',rec)};
-    if(/DEBUG|JTAG|SWD|TEST[ _-]?(?:POINT|CONN)|^J_INT(?:_|$)|^RINGSLOT|^(?:TP|PP|FD|FID)\d/i.test(name))return {omitted:omitted(c,'bare-footprint','Ponto de teste, debug ou interconexão sem corpo de componente.',rec)};
-    if(rec.evidence?.population==='ambiguous'||rec.evidence?.ambiguous)return {omitted:omitted(c,'ambiguous-population','Documentação ambígua; posição mantida sem componente.',rec)};
+    const reviewed=ctx.review?.(rec.boardId,name);
+    const mislabelledSim=reviewed?.style==='nano-sim'&&rec.evidence?.source===reviewed.source&&
+      rec.evidence.page===reviewed.page&&rec.evidence.reason==='Sole connector on page explicitly headed DEBUG CONNECTOR; leave debug pads bare'&&!rec.evidence.dnp&&!rec.evidence.noStuff;
+    if(isAbsent(c)||isAbsent(reviewed)||isAbsent(rec.evidence)&&!mislabelledSim||rec.rows.some(isAbsent))return {omitted:omitted(c,'not-fitted','Posição não montada na documentação.',rec)};
+    if(reviewed?.bare||ctx.stack==='tm'&&(name==='J1'||name==='J3')||/DEBUG|JTAG|SWD|TEST[ _-]?(?:POINT|CONN)|^J_INT(?:_|$)|^RINGSLOT|^(?:TP|PP|FD|FID)\d/i.test(name))return {omitted:omitted(c,'bare-footprint','Ponto de teste, debug ou interconexão sem corpo de componente.',rec)};
+    if((rec.evidence?.population==='ambiguous'||rec.evidence?.ambiguous)&&
+       !ctx.population?.resolves?.(reviewed,rec.evidence))return {omitted:omitted(c,'ambiguous-population','Documentação ambígua; posição mantida sem componente.',rec)};
+    if(reviewed){
+      // These positions have a single outline point. Their component
+      // bounding boxes and terminal patterns are intact.
+      const fragment=!!reviewed.group||reviewed.key==='xr'&&['U3100','U3700','L2720'].includes(name)||
+        reviewed.key==='xi'&&['LBPA_K','GLNA_K'].includes(name)||
+        reviewed.key==='se2'&&/^C205[4-9]$/.test(name);
+      const pins=pinsFor(c,ctx),geometry=orientedBounds(c,pins,fragment);
+      const fit=ctx.population.fit(reviewed,pins,geometry,scale.unitsPerMm,p=>ctx.nets.get(key(p.net))?.name,c);
+      if(!fit)return {omitted:omitted(c,'package-geometry-conflict','Ilhas ou redes diferentes da referência revisada.',rec)};
+      return {plan:{
+        componentId:c.id,name:c.name,sourceName:c.sourceComponentName??c.name,sourceBoardId:rec.boardId,
+        pins,...geometry,package:null,partNumber:null,...fit,kind:reviewed.kind,packageStyle:reviewed.style,estimated:true,
+          evidence:{population:'documented-specification',confidence:reviewed.method==='jcst+schematic'?'high':'medium',
+          source:reviewed.source,page:reviewed.page,reference:reviewed.ref,method:reviewed.method,
+            reason:reviewed.method==='layout'?'Forma estimada pelas ilhas e pelo contorno. Não indica um valor elétrico.':
+              reviewed.method==='mechanical-bom'?'Leitor SIM com ejetor do N66, conforme a lista mecânica.':
+              reviewed.method.includes('artwork')||reviewed.method==='location-drawing'
+              ?'Forma conferida no desenho de componentes. Montagem e altura estimadas.'
+              :'Posição e ilhas conferidas com o esquema. Montagem e altura estimadas.'}
+      }};
+    }
     const row=bestRow(rec.rows,rec.evidence),kind=row.type;
     if(!validKinds.has(kind))return {omitted:omitted(c,'unknown-package','Tipo de peça sem identificação suficiente.',rec)};
     const hasSpec=(row.value!==null&&row.value!==undefined&&text(row.value)!=='')||Boolean(row.partNumber)||rec.evidence?.population==='specified'||rec.evidence?.population==='fitted';
@@ -178,6 +250,11 @@
     const pins=pinsFor(c,ctx);
     if((['capacitor','resistor'].includes(kind)&&pins.length!==2)||(kind==='inductor'&&pins.length<2)||(kind==='ic'&&pins.length<3)||(kind==='fpc'&&(pins.length<4||pins.length>120)))return {omitted:omitted(c,'unsupported-pin-layout','Matriz incompatível com o corpo documentado.',rec)};
     const geometry=orientedBounds(c,pins);if(!geometry)return {omitted:omitted(c,'invalid-geometry','Contorno do componente indisponível.',rec)};
+    const socket=kind==='fpc'&&connectors?.match(rec.boardId,name,pins,geometry);
+    if(socket){
+      connectors.orient(geometry);
+      if(socket.partNumber)row.partNumber=socket.partNumber;
+    }
     const dimensions=packageDimensions(row),mm=geometry.size.map(n=>n/scale.unitsPerMm),short=Math.min(...mm),long=Math.max(...mm),packageName=norm(row.package);
     const power=kind==='inductor'&&(/^(?:PI[A-Z]{2}|XFL|XAL|IHLP|DFE|MAMK)/.test(packageName)||pins.some(p=>/BUCK|(?:^|_)LX\d|(?:^|_)SW(?:_|\d)/i.test(ctx.nets.get(key(p.net))?.name||'')));
     let height=dimensions?.height;
@@ -186,18 +263,26 @@
     else if(kind==='inductor')height=power?clamp(Math.max(height||0,short*.65,.65),.65,1.45):(height||clamp(short*.85,.2,.7));
     else if(kind==='ic')height=long>=8||/NAND|LPDDR|\bMCP\b|CEBU/i.test([row.value,row.partNumber].join(' '))?.9:/WLCSP|CSP/.test(packageName)?.45:/BGA/.test(packageName)?.7:/LGA|QFN|DFN|SON/.test(packageName)?.5:clamp(long*.075,.4,.85);
     else if(kind==='sim')height=1.22;
-    else height=.6;
+    else height=socket?.height||.6;
     let size=geometry.size.slice();
     if(dimensions&&['capacitor','resistor'].includes(kind)) {
       const target=[dimensions.length*scale.unitsPerMm,dimensions.width*scale.unitsPerMm];
       // Two-terminal geometry axis is the pad-to-pad direction, not the screen bbox.
       if(size[0]/target[0]<.45||size[0]/target[0]>2.2||size[1]/target[1]<.45||size[1]/target[1]>2.2)return {omitted:omitted(c,'package-geometry-conflict','Encapsulamento incompatível com a geometria; mantido sem corpo.',rec)};
       size=target.map((n,i)=>Math.min(n,size[i]*1.02));
-    } else if(!['ic','sim'].includes(kind))size=size.map(v=>v*.94);
+    } else if(!socket&&!['ic','sim'].includes(kind))size=size.map(v=>v*.94);
+    // The 8 Plus Intel export straightens three pads around a screw hole,
+    // and includes solder toes in the display connector outline. Fit only
+    // the visible bodies between neighbours. Preserve the actual pin axes.
+    if(ctx.review&&rec.boardId==='iphone-8-plus-motherboard'){
+      if(name==='J5800'&&pins.length===30&&kind==='fpc')size[1]=Math.min(size[1],scale.unitsPerMm*2.07);
+      if(/^(C0412|C0410|C0407)$/.test(name)&&pins.length===2&&kind==='capacitor')
+        size[0]=Math.min(size[0],scale.unitsPerMm*.344);
+    }
     const roundPins=pins.filter(p=>(p.copper||[]).some(s=>s.kind==='circle'||s.kind==='oval')).length;
     const terminalEvidence=kind!=='ic'?null:/LGA|QFN|DFN|SON|BGA|WLCSP|CSP/.test(packageName)?'package':roundPins>=pins.length*.65?'pad-shape':'generic';
     const terminalStyle=kind!=='ic'?null:/LGA|QFN|DFN|SON/.test(packageName)?'lands':/BGA|WLCSP|CSP/.test(packageName)||roundPins>=pins.length*.65?'balls':'lands';
-    return {plan:{componentId:c.id,name:c.name,sourceName:c.sourceComponentName??c.name,sourceBoardId:rec.boardId,kind,packageStyle:power?'power-inductor':kind==='inductor'?'chip-inductor':kind,package:row.package||null,partNumber:row.partNumber||null,bbox:geometry.bbox,center:geometry.center,size,angleRad:geometry.angleRad,pins,heightMm:height,terminalStyle,terminalEvidence,estimated:true,evidence:{population:'documented-specification',confidence:rec.evidence?.confidence||'medium',source:rec.evidence?.source||'component-catalog',page:rec.evidence?.page||row.page||null,reason:'Corpo e altura aproximados a partir da especificação; não é uma medição física.'}}};
+    return {plan:{...(socket?{socket}:{}),componentId:c.id,name:c.name,sourceName:c.sourceComponentName??c.name,sourceBoardId:rec.boardId,kind,packageStyle:power?'power-inductor':kind==='inductor'?'chip-inductor':kind,package:row.package||null,partNumber:row.partNumber||null,bbox:geometry.bbox,center:geometry.center,size,angleRad:geometry.angleRad,pins,heightMm:height,terminalStyle,terminalEvidence,estimated:true,evidence:{population:'documented-specification',confidence:rec.evidence?.confidence||'medium',source:rec.evidence?.source||'component-catalog',page:rec.evidence?.page||row.page||null,reason:'Corpo e altura aproximados a partir da especificação; não é uma medição física.'}}};
   }
   function estimateScale(data,catalog,options={}) {return scaleFromContext(context(data,catalog,options));}
   function classify(data,component,catalog,options={}) {const ctx=context(data,catalog,options),scale=options.scale||scaleFromContext(ctx);return classifyInternal(component,ctx,scale);}
@@ -212,7 +297,7 @@
   function planFace(ctx,face,scale) {
     const {data}=ctx,plans=[],omittedParts=[],counts={};
     for(const c of face?.components||data.components||[]) {const result=classifyInternal(c,ctx,scale);if(result.plan){plans.push(result.plan);counts[result.plan.kind]=(counts[result.plan.kind]||0)+1;}else omittedParts.push(result.omitted);}
-    return {version:1,plans,omitted:omittedParts,scale,pcbThicknessMm:.65,pcbThicknessEstimated:true,stats:{mounted:plans.length,omitted:omittedParts.length,types:counts,notFitted:omittedParts.filter(r=>r.code==='not-fitted').length,uncertain:omittedParts.filter(r=>!['not-fitted','bare-footprint'].includes(r.code)).length}};
+    return {version:1,plans,omitted:omittedParts,scale,pcbThicknessMm:(localSE||global.NexoSE114)?.profile(data)==='se2'?.59:.65,pcbThicknessEstimated:true,stats:{mounted:plans.length,omitted:omittedParts.length,types:counts,notFitted:omittedParts.filter(r=>r.code==='not-fitted').length,uncertain:omittedParts.filter(r=>!['not-fitted','bare-footprint'].includes(r.code)).length}};
   }
   const api=Object.freeze({plan,planner,classify,estimateScale,packageDimensions,orientedBounds,version:1});
   global.Nexo3DMounted94=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;

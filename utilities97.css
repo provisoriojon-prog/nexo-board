@@ -1,5 +1,5 @@
 /* A board-independent utility, on the same compact scale as the device tree. */
-#inspector > #utilitiesPane:not([hidden]){display:flex;flex:1 1 0;flex-direction:column;min-width:0;min-height:0;overflow:hidden;background:#edf3f6;color:#294457;font:12px/1.4 'Segoe UI',Arial,sans-serif}
+#inspector #utilitiesPane:not([hidden]){display:flex;flex:1 1 0;flex-direction:column;min-width:0;min-height:0;overflow:hidden;background:#edf3f6;color:#294457;font:12px/1.4 'Segoe UI',Arial,sans-serif}
 #utilitiesPane[hidden]{display:none!important}
 .nand97-heading{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:3px 8px;padding:8px 8px 5px}
 .nand97-heading strong{font:inherit;font-weight:650}
@@ -50,7 +50,7 @@
 .workspace #inspector.tools-refined:has(#utilitiesTool)>.tool-menu>#functionStudiesTool{grid-area:3/6/4/span 4}
 .workspace #inspector.tools-refined:has(#utilitiesTool)>.tool-menu>#utilitiesTool{grid-area:3/10/4/span 4}
 @media(min-width:901px) and (pointer:fine){
- #inspector>#utilitiesPane:not([hidden]),#utilitiesPane .nand97-heading>span,#utilitiesPane .nand97-result-meta,#utilitiesPane .nand97-footer{font-size:10.5px}
+ #inspector #utilitiesPane:not([hidden]),#utilitiesPane .nand97-heading>span,#utilitiesPane .nand97-result-meta,#utilitiesPane .nand97-footer{font-size:10.5px}
  #utilitiesPane :is(input,select){height:25px;min-height:25px}
  .workspace:not(.tools-hidden) #inspector.tools-refined:has(#utilitiesTool)>.tool-menu{grid-template-rows:repeat(3,var(--desktop-button,23px));gap:2px}
 }

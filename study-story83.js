@@ -11,7 +11,7 @@
 (() => {
  'use strict';
  if(typeof window==='undefined'||typeof document==='undefined')return;
- const $=id=>document.getElementById(id),pane=$('functionStudiesPane'),content=$('functionStudyContent'),board=window.JCIDBoardView,flow=window.NexusStudyFlow77,base=window.NexusFunctionStudies77,math=window.NexusStudyPresentation89;
+ const $=window.NexoToolWindows.byId,pane=$('functionStudiesPane'),content=$('functionStudyContent'),board=window.JCIDBoardView,flow=window.NexusStudyFlow77,base=window.NexusFunctionStudies77,math=window.NexusStudyPresentation89;
  if(!pane||!content||!board||!flow||!base||$('studyMode83'))return;
  const wrap=$('canvasWrap'),workspace=$('workspace'),loopKey='nexus-study-story89-loop';
  const paths={previous:'<path d="m14 5-7 7 7 7"/>',next:'<path d="m10 5 7 7-7 7"/>',restart:'<path d="M3 10a9 9 0 1 1 2.6 8.4M3 4v6h6"/>',locate:'<path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/><circle cx="12" cy="12" r="3"/>'};
@@ -31,9 +31,15 @@
  let model=null,mode='analysis',index=0,running=false,finished=false,elapsed=0,frame=0,lastTime=0,generation=0,applying=false,lastContext='',layoutFrame=0,lastLayoutKey='',cameraBox=null,loop=true,suspended=false,resumeSnapshot=null;
  try{loop=math.loopPreference(localStorage.getItem(loopKey));}catch{}
  const active=()=>mode==='story'&&!pane.hidden&&!!model;
- const collapsed=()=>!!workspace?.classList.contains('tools-hidden');
+ const collapsed=()=>!window.NexoToolWindows.independent('function-studies')&&!!workspace?.classList.contains('tools-hidden');
  const step=()=>model?.steps[index]||null;
+ const lab=window.NexoChargeLab120?.mount(storyPanel);
+ let lessonRate=1;
  const duration=math.duration;
+ function setRate(value){
+  if(!model?.tutorial||![.5,1,1.5,2].includes(Number(value)))return false;
+  lessonRate=Number(value);render();window.dispatchEvent(new CustomEvent('nexus:function-study'));return true;
+ }
  const frameWait=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
  function component(name){const key=String(name??'').toUpperCase();return window.JCID_BOARD?.components.find(c=>[c.name,c.sourceName,c.sourceComponentName,...(c.componentAliases||[])].some(n=>n&&String(n).toUpperCase()===key))||null;}
  function syncBubble(){card.hidden=!active()||!collapsed();card.classList.toggle('story89-tight',wrap.clientHeight<260);}
@@ -61,6 +67,8 @@
  }
  function render(){
   const current=step(),isStory=mode==='story';analysis.hidden=isStory;storyPanel.hidden=!isStory;
+  modes.querySelector('[data-study-mode="story"]').textContent=model?.tutorial?'Simulador de carga':'Passo a passo';
+  lab?.update(base.getStudy(),current,lessonRate,mode);
   modes.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.studyMode===mode)));
   document.body.classList.toggle('nexus-story83-active',active());syncBubble();
   storyPanel.querySelector('[data-story-loop]').checked=loop;
@@ -91,7 +99,7 @@
  }
  function progress(){const amount=Math.min(1,elapsed/duration(step()));storyPanel.querySelector('.story83-progress i').style.transform='scaleX('+amount+')';}
  function clock(now){
-  frame=0;if(!active()||!running||document.hidden)return;elapsed+=lastTime?Math.min(250,now-lastTime):0;lastTime=now;progress();
+  frame=0;if(!active()||!running||document.hidden)return;elapsed+=lastTime?Math.min(250,now-lastTime)*(model?.tutorial?lessonRate:1):0;lastTime=now;progress();
   if(elapsed>=duration(step())){const next=math.nextStep(index,model.steps.length,loop);if(!next.finished){void showStep(next.index);return;}finished=true;running=false;flow.setPlaying(false);render();return;}
   frame=requestAnimationFrame(clock);
  }
@@ -121,7 +129,13 @@
  }
  function pause(){if(!active())return;generation++;cancelAnimationFrame(frame);cancelAnimationFrame(layoutFrame);frame=0;layoutFrame=0;lastTime=0;running=false;board.cancelStudyCamera?.();flow.setPlaying(false);render();}
  function play(){if(!active())return false;if(finished){running=true;return showStep(0);}running=true;flow.setPlaying(true);render();startClock();return true;}
- function setLoop(value){loop=!!value;try{localStorage.setItem(loopKey,String(loop));}catch{}storyPanel.querySelector('[data-story-loop]').checked=loop;return loop;}
+ function setLoop(value,persist=true){
+  loop=!!value;
+  if(persist)try{localStorage.setItem(loopKey,String(loop));}catch{}
+  storyPanel.querySelector('[data-story-loop]').checked=loop;
+  window.dispatchEvent(new Event('nexus:study-loop'));
+  return loop;
+ }
  function setMode(value){if(value!=='story')return leaveStory(true);if(!updateModel()?.steps?.length)return false;mode='story';running=true;finished=false;void showStep(index);return true;}
  function action(name){if(name==='previous')void showStep(index-1);else if(name==='next')void showStep(index+1);else if(name==='play')running?pause():play();else if(name==='restart'){running=true;void showStep(0);}else if(name==='locate'){if(document.body.classList.contains('nexo-study3d-active'))window.dispatchEvent(new Event('nexo:study-fit'));void locate(step(),generation);}}
  async function locateTerminal(id){
@@ -137,7 +151,7 @@
  $('boardCanvas').addEventListener('pointerdown',()=>{if(active())pause();},{capture:true,passive:true});$('boardCanvas').addEventListener('wheel',()=>{if(active())pause();},{capture:true,passive:true});
  window.addEventListener('jcid:selection',()=>{if(active()&&!applying&&!suspended)leaveStory(false);});
  window.addEventListener('nexus:study-flow',()=>{if(!active()||applying||suspended)return;const report=flow.state();if(report.storyStepId!==step()?.id){leaveStory(false);return;}if(running&&!report.playing){running=false;cancelAnimationFrame(frame);frame=0;lastTime=0;render();}else if(!running&&!finished&&report.playing){running=true;render();startClock();}});
- window.addEventListener('jcid:tool',event=>{if(event.detail!=='function-studies')leaveStory(false);});
+ window.addEventListener('jcid:tool',event=>{if(event.detail!=='function-studies' && !window.NexoToolWindows.independent('function-studies'))leaveStory(false);});
  for(const event of['jcid:document','jcid:boardchange','jcid:boardloadstate','jcid:netnames-changed','nexus:session-ready'])window.addEventListener(event,()=>{if(document.body.classList.contains('board-loading'))leaveStory(false);else updateModel();});
  new MutationObserver(()=>{if(pane.hidden)leaveStory(false);else updateModel();}).observe(pane,{attributes:true,attributeFilter:['hidden']});
  if(workspace)new MutationObserver(()=>queueLayout()).observe(workspace,{attributes:true,attributeFilter:['class']});
@@ -157,7 +171,24 @@
   mode='story';running=false;const restored=await showStep(position);
   if(restored&&active()&&step()?.id===saved.id&&!running){elapsed=Math.min(saved.elapsed,duration(step()));finished=saved.finished;render();}
  });
- window.addEventListener('storage',event=>{if(event.key===loopKey){loop=math.loopPreference(event.newValue);render();}});
- window.NexusStudyStory83=Object.freeze({setMode,showStep,play,pause,setLoop,stop:()=>setMode('analysis'),state:()=>({available:!!model,mode,index,stepId:step()?.id||null,step:step(),running,finished,loop,elapsed,duration:duration(step()),bubbleVisible:!card.hidden,cameraInsets:cameraInsets(),cameraBox:cameraBox?.slice()||null,steps:model?.steps.map(s=>({id:s.id,title:s.title,flowIds:s.flowIds,referenceComponentName:s.referenceComponentName,directionReferenceComponentName:s.directionReferenceComponentName}))||[],cameraMoving:board.isStudyCameraMoving?.()||false}),refresh:updateModel});
+ window.addEventListener('storage',event=>{
+  if(event.key===loopKey||event.key===null)setLoop(math.loopPreference(event.newValue),false);
+ });
+ // Read the existing presentation clock without measuring the 2D layout
+ // on every 3D frame. Only this controller advances the guided steps.
+ function timing(){return {elapsed,duration:duration(step()),finished,loop,rate:model?.tutorial?lessonRate:1};}
+ async function restore3D(saved){
+  if(!updateModel()?.steps?.length)return false;
+  const target=model.steps.findIndex(s=>s.id===saved.storyStepId);
+  if(target<0)return false;
+  mode='story';running=false;
+  if(model.tutorial&&[.5,1,1.5,2].includes(saved.rate))lessonRate=saved.rate;
+  if(!await showStep(target,{move:false}))return false;
+  if(Number.isFinite(saved.elapsed))elapsed=Math.min(duration(step()),Math.max(0,saved.elapsed));
+  finished=!!saved.finished&&target===model.steps.length-1;
+  if(saved.playing&&!finished)play();else render();
+  return true;
+ }
+ window.NexusStudyStory83=Object.freeze({setMode,showStep,play,pause,setLoop,setRate,practice:host=>active()&&lab?.practice(host),timing,restore3D,stop:()=>setMode('analysis'),state:()=>({available:!!model,tutorial:!!model?.tutorial,rate:model?.tutorial?lessonRate:1,mode,index,stepId:step()?.id||null,step:step(),running,finished,loop,elapsed,duration:duration(step()),bubbleVisible:!card.hidden,cameraInsets:cameraInsets(),cameraBox:cameraBox?.slice()||null,steps:model?.steps.map(s=>({id:s.id,title:s.title,flowIds:s.flowIds,referenceComponentName:s.referenceComponentName,directionReferenceComponentName:s.directionReferenceComponentName}))||[],cameraMoving:board.isStudyCameraMoving?.()||false}),refresh:updateModel});
  updateModel();
 })();

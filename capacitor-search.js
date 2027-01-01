@@ -93,7 +93,7 @@
 (() => {
  'use strict';
  if(typeof window==='undefined'||typeof document==='undefined')return;
- const $=id=>document.getElementById(id),board=window.JCIDBoardView,menu=document.querySelector('#inspector .tool-menu');
+ const $=window.NexoToolWindows.byId,board=window.JCIDBoardView,menu=document.querySelector('#inspector .tool-menu');
  if(!board||!menu||window.JCIDCapacitors)return;
  const composed=()=>window.JCID_BOARD?.nexusComposition?.version===1,compositionMessage='Junção: indisponível';
  const base=new URL('.',document.currentScript.src),key='nexus-component-search-v2';
@@ -237,7 +237,7 @@
  for(const id of ['componentPackage','componentUnit'])$(id).addEventListener('change',save);
  $('capacitorUseSelected').addEventListener('click',()=>{const part=selected(),r=part&&info(window.JCID_ACTIVE_BOARD?.id,part.name)[0];if(r){setType(r.type);const q=quantity(r.value,r.type,true);$('componentReference').value='';if(r.type==='ic'){$('capacitorQuery').value=formatValue(r)||'';$('componentReference').value=$('capacitorQuery').value?'':r.component;}else{$('capacitorQuery').value=q?String(q.literal).replace('.',','):formatValue(r)||r.component;refreshFilters({unit:q?.unit||'',package:r.package||r.packageRaw||''});}void search();}});
  for(const type of ['jcid:selection','jcid:boardchange','jcid:document','jcid:boardloadstate'])window.addEventListener(type,reflectSelection);
- window.addEventListener('jcid:tool',e=>{if(e.detail!=='components')close();});
+ window.addEventListener('jcid:tool',e=>{if(e.detail!=='components' && !window.NexoToolWindows.independent('components'))close();});
  window.JCIDComponents=window.JCIDCapacitors=Object.freeze({open,close,load,info,tooltip,parseQuery,formatValue,matchesRow,getOptions,getCatalog:()=>catalog});
  reflectSelection();
 })();

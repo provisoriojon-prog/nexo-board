@@ -1,5 +1,6 @@
-import {partKit,passive,coil,integrated,socket,simCover,leafSpring,simSocket} from './board-3d-parts99.js';
+import {partKit,passive,coil,integrated,socket,simCover,leafSpring,simSocket,contactSpring} from './board-3d-parts99.js?v=115';
 import * as THREE from './vendor/three/three.module.min.js';
+import {detailed,buildDetail,simProfile} from './board-fitted113.js?v=115';
 
 /* Estimated populated packages. The classifier decides whether a position exists;
  * this module never infers population or connector type from a reference name.
@@ -10,7 +11,25 @@ const point=(m,x,y)=>[m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5]];
 const key=id=>String(id);
 const identity=[1,0,0,1,0,0];
 const PALETTE={ceramic:'#b79769',resistor:'#252b31',inductor:'#424b50',ic:'#20272c',silver:'#a4aaae',gold:'#c8a65a',polymer:'#343b40',cavity:'#171d21',marker:'#8b9296'};
-const SUPPORTED=new Set(['capacitor','resistor','inductor','ic','fpc','sim']);
+const SUPPORTED=new Set(['capacitor','resistor','inductor','ic','fpc','sim','filter','transistor','diode','crystal','rf','passive']);
+function legacySimCover(mirrored,family){
+ const [edge,...windows]=simProfile(mirrored,family);
+ const points=path=>path.map(([x,y])=>new THREE.Vector2(x,y));
+ const plate=new THREE.Shape(points(edge));
+ for(const hole of windows)plate.holes.push(new THREE.Path(points(hole)));
+ const geometry=new THREE.ExtrudeGeometry(plate,{depth:.92,steps:1,bevelEnabled:true,bevelSize:.0019,bevelThickness:.04,bevelSegments:2});
+ geometry.translate(0,0,-.46);
+ return geometry;
+}
+function rfRing(){
+ const profile=[[.38,-.5],[.49,-.5],[.5,-.36],[.5,.35],[.485,.475],[.45,.5],[.395,.5],[.37,.39],[.37,-.36],[.38,-.5]];
+ return new THREE.LatheGeometry(profile.map(([r,z])=>new THREE.Vector2(r,z)),24).rotateX(Math.PI/2);
+}
+function moduleBody(outline,mirrored){
+ const path=new THREE.Shape(outline.map(([x,y])=>new THREE.Vector2(mirrored?-x:x,y)));
+ const body=new THREE.ExtrudeGeometry(path,{depth:.88,steps:1,bevelEnabled:true,bevelSize:.002,bevelThickness:.06,bevelSegments:2});
+ return body.translate(0,0,-.44);
+}
 
 export function estimatedHeightMm(kind,lengthMm,widthMm,style=''){
  const w=Math.min(lengthMm,widthMm),l=Math.max(lengthMm,widthMm);
@@ -39,7 +58,7 @@ function footprint(plan,component){
  * Returned meshes are children of group. Raycast them along with the opaque PCB
  * and use pick(hit) only for the nearest hit, so hidden backside parts cannot win.
  */
-export function createMountedGroup({data,face,plans=[],ratio,origin=[0,0],z=0,side='front',unitsPerMm,realistic=false}){
+export function createMountedGroup({data,face,classifier,plans=[],ratio,origin=[0,0],z=0,side='front',unitsPerMm,realistic=false}){
  if(!finite(ratio)||ratio<=0||!finite(unitsPerMm)||unitsPerMm<=0)throw Error('A escala física é necessária para montar os componentes.');
  const mm=ratio*unitsPerMm,sign=side==='back'?-1:1,transform=face?.transform||identity,group=new THREE.Group();group.name='nexo-mounted-components';
  const components=new Map((data?.components||[]).map(c=>[key(c.id),c])),pinMap=new Map((data?.pins||[]).map(p=>[key(p.id),p])),faceIds=new Set((face?.components||[]).map(c=>key(typeof c==='object'?c.id:c))),buckets=new Map(),records=new Map(),meshes=[];
@@ -58,33 +77,54 @@ export function createMountedGroup({data,face,plans=[],ratio,origin=[0,0],z=0,si
   // reverse this basis. Asymmetric stampings use their reflected geometry.
   const mirrored=(ex[0]*ey[1]-ex[1]*ey[0])*sign<0;
   if(mirrored){ex[0]*=-1;ex[1]*=-1;}
-  if(geometry==='simCover'){
+  if(plan.bodyProfile&&(geometry==='ic'||geometry==='box'&&material==='body')){
+   geometry='module-'+plan.componentId+(mirrored?'-mirror':'');
+   geometries[geometry]??=moduleBody(plan.bodyProfile,mirrored);
+  }else if(geometry==='springUp'||geometry==='springDown'){
+   geometries[geometry]??=contactSpring(geometry==='springUp');
+  }else if(geometry==='simCover'){
    if(mirrored)geometry='simCoverFlipped';
    geometries[geometry]??=simCover(mirrored);
-  }else if(geometry==='leaf'){
-   if(mirrored)geometry='leafFlipped';
-   geometries[geometry]??=leafSpring(mirrored);
+  }else if(geometry.startsWith('sim-')){
+   const flip=mirrored!==!!plan.reverse;
+   if(flip)geometry+='Reverse';
+   geometries[geometry]??=legacySimCover(flip,plan.simFamily);
+  }else if(geometry==='rfRing'){
+   geometries.rfRing??=rfRing();
+  }else if(geometry==='rfPin'){
+   geometries.rfPin??=new THREE.CylinderGeometry(.5,.5,1,18).rotateX(Math.PI/2);
+  }else if(geometry==='leaf'||geometry==='leafReverse'){
+   const flip=mirrored!==(geometry==='leafReverse');
+   geometry=flip?'leafFlipped':'leaf';
+   geometries[geometry]??=leafSpring(flip);
   }
   const matrix=new THREE.Matrix4().set(ex[0]*width*ratio,ey[0]*depth*ratio,0,(p[0]-origin[0])*ratio,ex[1]*width*ratio,ey[1]*depth*ratio,0,(p[1]-origin[1])*ratio,0,0,sign*height*mm,z+sign*outward*mm,0,0,0,1);
   const bucketKey=geometry+':'+material;if(!buckets.has(bucketKey))buckets.set(bucketKey,{geometry,material,items:[]});
   buckets.get(bucketKey).items.push({componentId:plan.componentId,kind:plan.kind,pinId,matrix,mirrored,color:new THREE.Color(color),highlight});stats.instances++;
  }
- function resolvePins(plan,component){return(plan.pins||component?.pins||[]).map(p=>typeof p==='object'?p:pinMap.get(key(p))).filter(p=>p&&finite(p.x)&&finite(p.y)&&!p.via&&!p.hole);}
+ function resolvePins(plan,component){return(plan.pins||component?.pins||[]).map(p=>typeof p==='object'?p:pinMap.get(key(p))).filter(p=>p&&finite(p.x)&&finite(p.y)&&!p.via&&(!p.hole||plan.packageStyle==='sim-deck'));}
  for(const plan of plans){
   const component=components.get(key(plan.componentId)),f=footprint(plan,component);
   if(plan.populated===false||!SUPPORTED.has(plan.kind)||!f||!faceIds.has(key(plan.componentId))){stats.skipped.push(plan.componentId);continue;}
   const [length,width]=f.size,angle=f.angle,[cx,cy]=f.center,cos=Math.cos(angle),sin=Math.sin(angle),pins=resolvePins(plan,component);
   const h=finite(plan.heightMm)&&plan.heightMm>0?clamp(plan.heightMm,.05,5):estimatedHeightMm(plan.kind,length/unitsPerMm,width/unitsPerMm,plan.packageStyle);
-  const offset=(x,y)=>[cx+x*cos-y*sin,cy+x*sin+y*cos],part=(geometry,material,color,x,y,l,w,height,bottom,highlight=false,pinId=null)=>{const p=offset(x,y);add(plan,geometry,material,color,p[0],p[1],l,w,height,bottom+height/2,angle,highlight,pinId);};
+  const offset=(x,y)=>[cx+x*cos-y*sin,cy+x*sin+y*cos],part=(geometry,material,color,x,y,l,w,height,bottom,highlight=false,pinId=null,tilt=0)=>{const p=offset(x,y);add(plan,geometry,material,color,p[0],p[1],l,w,height,bottom+height/2,angle+tilt,highlight,pinId);};
   const terminal=Math.min(length*.22,unitsPerMm*.25),base=.025;
   const params={plan,part,length,width,h,base,terminal,pins,cx,cy,cos,sin,unit:unitsPerMm};
-  if(plan.kind==='sim'){
+  if(detailed(plan)){
+   if(!realistic)params.part=(shape,material,...args)=>part(shape.startsWith('sim-')||shape.startsWith('rf')?shape:'box',
+    material==='contact'||material==='steel'?'metal':material==='ceramic'?'body':material,...args);
+   stats.contactPads+=buildDetail(params);
+  }else if(plan.kind==='sim'){
    if(realistic)stats.contactPads+=simSocket(params);
    else part('box','metal',PALETTE.silver,0,0,length,width,h,base,true);
   }else if(realistic&&(plan.kind==='capacitor'||plan.kind==='resistor')){
    passive(params);
   }else if(realistic&&plan.kind==='inductor'){
    coil(params);
+  }else if(plan.socket&&globalThis.NexoConnectors112){
+   if(!realistic)params.part=(shape,material,...args)=>part(shape.startsWith('spring')?shape:'box',material==='contact'?'metal':material,...args);
+   stats.contactPads+=globalThis.NexoConnectors112.build(params);
   }else if(realistic&&plan.kind==='fpc'){
    stats.contactPads+=socket(params);
   }else if(plan.kind==='capacitor'){
@@ -179,8 +219,24 @@ export function createMountedGroup({data,face,plans=[],ratio,origin=[0,0],z=0,si
  function update(options={}){let changed=false;if(Object.prototype.hasOwnProperty.call(options,'selectedIds'))changed=setSelectedIds(options.selectedIds)||changed;else if(Object.prototype.hasOwnProperty.call(options,'selectedId'))changed=setSelected(options.selectedId)||changed;if(Object.prototype.hasOwnProperty.call(options,'visibleIds'))changed=setVisible(options.visibleIds)||changed;return changed;}
  function pick(hit){
   if(disposed||!group.visible||!hit?.object?.userData?.nexoMounted94||!meshes.includes(hit.object)||!hit.object.visible)return null;
-  const item=hit.object.userData.instances[hit.instanceId];return item?.visible?{componentId:item.componentId,faceId:face?.id,kind:item.kind,mounted:true}:null;
+  const item=hit.object.userData.instances[hit.instanceId];
+  if(!item?.visible)return null;
+  const result={componentId:item.componentId,faceId:face?.id,kind:item.kind,mounted:true};
+  // Only a finger explicitly associated with an electrical signal can
+  // select a pin. The polymer guide, mounting tabs and shell select the
+  // socket. Do not choose a nearby pin across rows or across a layer.
+  if(item.kind==='fpc'&&item.pinId!=null){
+   const plan=planMap.get(key(item.componentId)),s=plan?.socket;
+   if(s?.series===115&&s.fingers.includes(item.pinId)){
+    const pin=plan.pins.find(p=>p.id===item.pinId);
+    if(pin&&!pin.via&&pin.part===item.componentId&&classifier?.kind(pin)==='signal')result.pinId=pin.id;
+   }
+  }
+  return result;
  }
  function dispose(){if(disposed)return;disposed=true;group.removeFromParent();group.clear();artwork?.dispose();artwork=null;for(const g of owned)g.dispose();owned.length=0;for(const geometry of Object.values(geometries))geometry.dispose();for(const material of Object.values(materials))material.dispose();for(const mesh of meshes){mesh.dispose();delete mesh.userData.instances;}records.clear();planMap.clear();buckets.clear();meshes.length=0;}
- return{group,stats,meshes,pick,update,setArtwork,setSelected,setSelectedIds,setVisible,getPlan:id=>planMap.get(key(id))||null,dispose};
+ // The study can isolate an existing package for a draw without changing
+ // its population, the canonical transforms or the picker.
+ function instancesFor(id){return group.visible?(records.get(key(id))||[]).filter(i=>i.visible&&i.mesh.visible):[];}
+ return{group,stats,meshes,pick,update,instancesFor,setArtwork,setSelected,setSelectedIds,setVisible,getPlan:id=>planMap.get(key(id))||null,dispose};
 }

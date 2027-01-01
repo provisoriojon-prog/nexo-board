@@ -224,10 +224,24 @@ function insideLoop(loop,[x,y],radius) {
  }
  return inside;
 }
-export function findBores(faces,unit,point) {
- const [a,b]=faces.map(f=>f.pins.filter(p=>p.hole>=unit*.14&&!p.via).map(p=>({
-  center:point(f.transform,p.x,p.y),radius:p.hole/2
- })));
+export function findBores(faces,unit,point,data) {
+ const extra=globalThis.NexoSeries115?.profile(data)?.views===16;
+ const [a,b]=faces.map(f=>{
+  const holes=f.pins.filter(p=>p.hole>=unit*.14&&!p.via).map(p=>({
+   center:point(f.transform,p.x,p.y),radius:p.hole/2
+  }));
+  // 17e stores these as negative board contours, never as drilled
+  // copper. Require the same round opening on the reverse face too.
+  if(extra)for(const piece of data.boards){
+   if(Number(piece.id)>=0||piece.points?.length!==37)continue;
+   const [x,y,r,t]=piece.bbox,cx=(x+r)/2,cy=(y+t)/2,radius=(r-x)/2;
+   if(radius<.85*unit||radius>1.2*unit||
+      !piece.points.every(p=>Math.abs(Math.hypot(p[0]-cx,p[1]-cy)-radius)<.01*unit))continue;
+   const center=point(f.transform,cx,cy);
+   if(insideLoop(f.contour,center,radius))holes.push({center,radius});
+  }
+  return holes;
+ });
  const paired=[];
  for(const h of a){
   const same=b.find(q=>Math.abs(q.radius-h.radius)<.015*unit&&Math.hypot(q.center[0]-h.center[0],q.center[1]-h.center[1])<.025*unit);
@@ -248,8 +262,18 @@ export function contours(face,origin,ratio,bores){
 }
 // Very low relief on the measured, round interposer lands. This layer has no
 // pick targets. The 2D source determines pin selection and net visibility.
-export function contactFinish(face,origin,ratio,unit,sign,point,classifier){
- const ids=new Set(face.components.filter(c=>/^J_INT_(BOT|TOP|CG|BG|MAIN|LOFT)$/.test(c.sourceComponentName??c.name)).map(c=>c.id));
+export function contactFinish(face,origin,ratio,unit,sign,point,classifier,series){
+ const ids=new Set();let lift;
+ for(const c of face.components){
+  const n=c.sourceComponentName??c.name;
+  if(/^J_INT_(BOT|TOP|CG|BG|MAIN|LOFT)$/.test(n)||
+     series==='m13'&&/^(J_TOP|J4)$/.test(n)&&c.pins.length===565||
+     series==='v17'&&/^J1000(-1)?$/.test(n)&&[832,928].includes(c.pins.length)||
+     series==='a17'&&/^(U_LIFT|J1)$/.test(n)&&c.pins.length===392){
+   ids.add(c.id);
+   if(series==='a17'&&n==='J1')lift=c.id;
+  }
+ }
  if(!ids.size)return null;
  const pads=face.pins.filter(p=>ids.has(p.part)&&!p.via&&!p.hole&&p.copper?.[0]?.kind==='circle'&&p.copper[0].width>.08*unit);
  if(!pads.length||pads.length>2500)return null;
@@ -260,11 +284,12 @@ export function contactFinish(face,origin,ratio,unit,sign,point,classifier){
  body.name='nexo-contact-finish';
  const tin=new THREE.Color('#bebdbc'),gold=new THREE.Color('#dfb775');
  for(let i=0;i<pads.length;i++){
-  const pad=pads[i],p=point(face.transform,pad.x,pad.y),d=pad.copper[0].width*ratio*.988,h=Math.min(d*.105,unit*ratio*.027);
+  const pad=pads[i],p=point(face.transform,pad.x,pad.y),ball=pad.part===lift&&lift!=null;
+  const d=pad.copper[0].width*ratio*(ball?.85:.988),h=ball?.153*unit*ratio:Math.min(d*.105,unit*ratio*.027);
   const m=new THREE.Matrix4().makeScale(d,d,h);
   if(sign<0)m.makeRotationX(Math.PI).scale(new THREE.Vector3(d,d,h));
   m.setPosition((p[0]-origin[0])*ratio,(p[1]-origin[1])*ratio,sign*h*.51);
-  body.setMatrixAt(i,m);body.setColorAt(i,classifier.kind(pad)==='signal'?gold:tin);
+  body.setMatrixAt(i,m);body.setColorAt(i,!ball&&classifier.kind(pad)==='signal'?gold:tin);
  }
  return {body,update(options){
   const {state,isolation,netColors}=options;

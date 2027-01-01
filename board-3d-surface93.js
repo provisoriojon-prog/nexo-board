@@ -44,7 +44,7 @@
   const allComponents=new Map(data.components.map(c=>[c.id,c]));
   const nets=new Map((data.nets||[]).map(n=>[n.id,n]));
   for(const c of data.components){
-   const id=own(owners.components,c.id)?owners.components[c.id]:byFace.has(String(c.view))?String(c.view):resolve(c.x,c.y);
+   const id=own(owners.components,c.id)?owners.components[c.id]:byFace.has(String(c.view))?String(c.view):root.NexoTwelve114?.ringFace(data,c)??root.NexoSeries115?.ringFace(data,c)??resolve(c.x,c.y);
    componentOwners.set(c.id,id);
    byFace.get(String(id))?.components.push(c);
   }
@@ -97,12 +97,12 @@
   for(const p of pins){let path=compiled?.pinPaths?.get(p.id);if(!path){path=new root.Path2D();for(const s of p.copper||[])path.addPath(copperPath(s));}pinPaths.set(p.id,path);if(p.hole>0){let h=compiled?.holePaths?.get(p.id);if(!h){h=new root.Path2D();h.arc(p.x,p.y,p.hole/2,0,TAU);h.closePath();}holes.set(p.id,h);}}
   for(const c of components){let shape=compiled?.partPaths?.get(c.id);if(!shape){const circle=roundTestPoint(c),strokes=circle?[{path:circle,width:0,orientation:false}]:(c.outlines||[]).map(o=>({path:o.arc?arcPath(o.arc):polygon(o.points,o.closed),width:o.width||0,orientation:o.role==='explicit_orientation_mark'})),area=circle||new root.Path2D();if(!circle)for(const o of c.outlines||[])if(o.closed&&!o.arc)area.addPath(polygon(o.points));shape={strokes,area,hasArea:!!circle||(c.outlines||[]).some(o=>o.closed&&!o.arc)};}partPaths.set(c.id,shape);}
   const localTrackPaths=new WeakMap();function trackPath(t){if(t.path)return t.path;let p=localTrackPaths.get(t.raw);if(!p){if(t.arc)p=arcPath(t.raw);else{p=new root.Path2D();p.moveTo(t.raw[0],t.raw[1]);p.lineTo(t.raw[2],t.raw[3]);}localTrackPaths.set(t.raw,p);}return p;}
-  let opts={...options},disposed=false,lastKey='',scale=1,textScale=1,classifier=options.classifier||root.JCIDPadKinds?.create(data,data.ncDisplay)||fallbackClassifier(data),objects={...OBJECTS},layers=new Set(),visibleComponents=components,visiblePins=pins,visibleTracks=tracks,isolationEnabled=false,isolatedNets=new Set(),isolatedParts=new Set();
+  let lineNet=null,opts={...options},disposed=false,lastKey='',scale=1,textScale=1,classifier=options.classifier||root.JCIDPadKinds?.create(data,data.ncDisplay)||fallbackClassifier(data),objects={...OBJECTS},layers=new Set(),visibleComponents=components,visiblePins=pins,visibleTracks=tracks,isolationEnabled=false,isolatedNets=new Set(),isolatedParts=new Set();
   const stats={boardId:id,componentIds:components.map(c=>c.id),pinIds:pins.map(p=>p.id),trackCount:tracks.length,refreshes:0,selectedPinIds:[],selectedComponentIds:[],usedCompiledPaths:!!compiled},compositionPinLayers=new Map();
   for(const part of data.nexusComposition?.parts||[]){const ownLayers=(part.layerIds||[]).map(id=>(data.layers||[]).find(l=>l.id===id)).filter(Boolean);for(const pinId of part.pinIds||[])compositionPinLayers.set(pinId,ownLayers);}
   function componentAllowed(id){return !isolationEnabled||isolatedParts.has(id);}
   function pinAllowed(p){return !isolationEnabled||(p.via?isolatedNets.has(p.net):isolatedParts.has(p.part)||!allComponents.has(p.part)&&isolatedNets.has(p.net));}
-  function visiblePin(p){if(!pinAllowed(p))return false;if(!p.via)return !!(objects.components&&objects.pads);if(!objects.vias||!layers.size)return false;const ownLayers=compositionPinLayers.get(p.id),source=id=>ownLayers?.find(l=>l.id===id)?.sourceLayerId??id,a=PHYSICAL_LAYERS.indexOf(source(p.startLayer)),b=PHYSICAL_LAYERS.indexOf(source(p.endLayer));if(a<0||b<0)return false;for(let i=Math.min(a,b);i<=Math.max(a,b);i++){const id=ownLayers?ownLayers.find(l=>(l.sourceLayerId??l.id)===PHYSICAL_LAYERS[i])?.id:PHYSICAL_LAYERS[i];if(layers.has(id))return true;}return false;}
+  function visiblePin(p){if(!pinAllowed(p))return false;if(!p.via)return !!(objects.components&&objects.pads);if(!objects.vias)return false;if(lineNet!==null&&p.net===lineNet)return true;if(!layers.size)return false;const ownLayers=compositionPinLayers.get(p.id),source=id=>ownLayers?.find(l=>l.id===id)?.sourceLayerId??id,a=PHYSICAL_LAYERS.indexOf(source(p.startLayer)),b=PHYSICAL_LAYERS.indexOf(source(p.endLayer));if(a<0||b<0)return false;for(let i=Math.min(a,b);i<=Math.max(a,b);i++){const id=ownLayers?ownLayers.find(l=>(l.sourceLayerId??l.id)===PHYSICAL_LAYERS[i])?.id:PHYSICAL_LAYERS[i];if(layers.has(id))return true;}return false;}
   function pinFill(p,color){const path=pinPaths.get(p.id);if(isRing(p)){ctx.strokeStyle=color;ctx.lineWidth=2/scale;ctx.stroke(path);}else{ctx.fillStyle=color;ctx.fill(path);}}
   // O sombreamento é pintado no mesmo sistema do mapa, uma vez por mudança.
   // Oclusão local somente sob corpos que passaram pelo classificador e filtros.
@@ -111,13 +111,17 @@
    const layers=[[.98,.15],[.64,.23],[.29,.42]];
    const shapes=layers.map(()=>new root.Path2D());
    for(const plan of style.plans){
-    if(!componentAllowed(plan.componentId)||!intersects(plan.bbox,bounds))continue;
+    // Elevated cages have components underneath and can be hidden independently.
+    if(plan.coversChips||!componentAllowed(plan.componentId)||!intersects(plan.bbox,bounds))continue;
     const [x,y]=plan.center,[l,w]=plan.size,r=Math.min(l,w)*.066;
     const ca=Math.cos(plan.angleRad),sa=Math.sin(plan.angleRad);
     const reach=Math.min(Math.min(l,w)*.22,style.unit*plan.heightMm*.37);
     for(let i=0;i<layers.length;i++){
      const d=layers[i][0]*reach,s=new root.Path2D();
-     s.roundRect(-l/2-d,-w/2-d,l+2*d,w+2*d,r+d);
+     if(plan.bodyProfile){
+      for(const [j,[u,v]] of plan.bodyProfile.entries())s[j?'lineTo':'moveTo'](u*(l+2*d),v*(w+2*d));
+      s.closePath();
+     }else s.roundRect(-l/2-d,-w/2-d,l+2*d,w+2*d,r+d);
      shapes[i].addPath(s,new root.DOMMatrix([ca,sa,-sa,ca,x+reach*.16,y-reach*.22]));
     }
    }
@@ -125,23 +129,40 @@
     ctx.fillStyle='rgba(0,4,8,'+layers[i][1]+')';ctx.fill(shapes[i]);
    }
   }
-  function plate(p,kind){
+  function plate(p,kind,pen=ctx,density=scale){
    const path=pinPaths.get(p.id);
-   if(isRing(p)){ctx.fillStyle='#080e14';ctx.fill(path);ctx.strokeStyle='#655139';ctx.lineWidth=.025*opts.studio.unit;ctx.stroke(path);return;}
+   if(isRing(p)){pen.fillStyle='#080e14';pen.fill(path);pen.strokeStyle='#655139';pen.lineWidth=.025*opts.studio.unit;pen.stroke(path);return;}
    if(!validBox(p.bbox))return;
-   const [x,y,X,Y]=p.bbox,minor=Math.min(X-x,Y-y),small=minor*scale;
+   const [x,y,X,Y]=p.bbox,minor=Math.min(X-x,Y-y),small=minor*density;
    const warm=kind==='signal'&&!p.via,via=!!p.via;
    let fill=via?'#766044':warm?'#d7ae6d':'#bab9b1';
    if(small>=6&&!via){
-    const g=ctx.createLinearGradient(x,Y,X,y);
+    const g=pen.createLinearGradient(x,Y,X,y);
     const colors=warm?['#916639','#efd69c','#d3a25c','#f4d693','#996335']:['#787778','#e8e7dd','#b0b2b2','#d4d3cb','#757271'];
     for(const [i,at] of [0,.23,.53,.78,1].entries())g.addColorStop(at,colors[i]);
     fill=g;
    }
    if(small>3.2){
-    ctx.lineWidth=Math.min(minor*.21,opts.studio.unit*.043);ctx.strokeStyle='#0b1214';ctx.stroke(path);
+    pen.lineWidth=Math.min(minor*.21,opts.studio.unit*.043);pen.strokeStyle='#0b1214';pen.stroke(path);
    }
-   ctx.fillStyle=fill;ctx.fill(path);
+   pen.fillStyle=fill;pen.fill(path);
+  }
+  // Reapply the actual mapped lands above the contact shadow baked into
+  // the PCB texture. The paths, face transform and visibility are unchanged.
+  function exposedPads(pen,partId,pinId,project){
+   if(disposed||!opts.studio||!objects.components||!objects.pads)return null;
+   const pads=visiblePins.filter(p=>p.part===partId&&!p.via&&!p.hole&&visiblePin(p)&&validBox(p.bbox)&&pinPaths.has(p.id));
+   const pin=pads.find(p=>p.id===pinId);
+   if(!pin)return null;
+   const {x,y}=pin,unit=opts.studio.unit,origin=project([x,y]),a=project([x+unit,y]),b=project([x,y+unit]);
+   const A=(a.x-origin.x)/unit,B=(a.y-origin.y)/unit,C=(b.x-origin.x)/unit,D=(b.y-origin.y)/unit;
+   const density=Math.sqrt(Math.abs(A*D-B*C));
+   const [l,m,r,s]=pin.bbox;
+   pen.save();
+   pen.transform(A,B,C,D,origin.x-A*x-C*y,origin.y-B*x-D*y);
+   for(const pad of pads)plate(pad,classifier.kind(pad),pen,density);
+   pen.restore();
+   return {count:pads.length,diameter:Math.min(r-l,s-m)*density};
   }
   function readingFor(p,state){const mode=state.objects?.smb?'smb':'diode',r=opts.readings;let result;if(typeof r==='function')result=r(p,mode);else if(typeof r?.get==='function'){const record=r.get(p.id);result=record?.[mode]??(mode==='diode'?record:null);}else result=mode==='diode'?(r?.pins?.[p.id]??r?.[p.id]):r?.smb?.[p.id];const value=result&&typeof result==='object'?result.value:result;return value===null||value===undefined?'':String(value);}
   function drawLabels(state){
@@ -155,7 +176,8 @@
    const colors=new Map(entries(opts.netColors).map(([key,v])=>[String(key),typeof v==='string'?v:v?.color]).filter(([,v])=>typeof v==='string'));
    const requested=opts.cropBounds;if(requested!=null&&!validBox(requested))throw Error('A região de detalhe 3D é inválida.');const nextBounds=requested?[Math.max(sourceBounds[0],requested[0]),Math.max(sourceBounds[1],requested[1]),Math.min(sourceBounds[2],requested[2]),Math.min(sourceBounds[3],requested[3])]:sourceBounds;if(!validBox(nextBounds))throw Error('A região de detalhe está fora desta face.');
    const isolation=opts.isolation||{enabled:false,ids:[]};isolationEnabled=!!isolation.enabled;isolatedNets=new Set(isolation.ids||[]);isolatedParts=new Set();if(isolationEnabled)for(const pin of data.pins)if(isolatedNets.has(pin.net)&&allComponents.has(pin.part))isolatedParts.add(pin.part);
-   const key=JSON.stringify([!!opts.studio,opts.studio?.mounted,opts.studio?.lifted,isolation.enabled,isolation.scope,[...isolatedNets],nextBounds,size,textScale,appearance,objects,[...layers],state.component,state.pin,state.net,state.hoverComponent,state.selectionTracks,[...colors],opts.revision,opts.readingsRevision,opts.labelsRevision]);if(key===lastKey&&!patch.force)return false;lastKey=key;bounds.splice(0,4,...nextBounds);visibleComponents=components.filter(c=>componentAllowed(c.id)&&intersects(c.bbox,bounds));visiblePins=pins.filter(p=>pinAllowed(p)&&intersects(p.bbox,bounds));visibleTracks=tracks.filter(t=>(!isolationEnabled||isolatedNets.has(t.net))&&intersects(t.bbox,bounds));
+   lineNet=opts.followLine11&&state.selectionTracks!==false&&(!isolationEnabled||isolatedNets.has(state.net))?state.net??null:null;
+   const key=JSON.stringify([lineNet,!!opts.studio,opts.studio?.mounted,opts.studio?.lifted,isolation.enabled,isolation.scope,[...isolatedNets],nextBounds,size,textScale,appearance,objects,[...layers],state.component,state.pin,state.net,state.hoverComponent,state.selectionTracks,[...colors],opts.revision,opts.readingsRevision,opts.labelsRevision]);if(key===lastKey&&!patch.force)return false;lastKey=key;bounds.splice(0,4,...nextBounds);visibleComponents=components.filter(c=>componentAllowed(c.id)&&intersects(c.bbox,bounds));visiblePins=pins.filter(p=>pinAllowed(p)&&intersects(p.bbox,bounds));visibleTracks=tracks.filter(t=>(!isolationEnabled||isolatedNets.has(t.net))&&intersects(t.bbox,bounds));
    const w=bounds[2]-bounds[0],h=bounds[3]-bounds[1];scale=size/Math.max(w,h);const cw=Math.max(1,Math.round(w*scale)),ch=Math.max(1,Math.round(h*scale));if(canvas.width!==cw)canvas.width=cw;if(canvas.height!==ch)canvas.height=ch;
    ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.save();ctx.setTransform(scale,0,0,-scale,-bounds[0]*scale,bounds[3]*scale);ctx.clip(boardPath,'evenodd');const studio=opts.studio;
    ctx.fillStyle=objects.boards?appearance.board:appearance.background;
@@ -166,7 +188,7 @@
    ctx.fill(boardPath,'evenodd');
    const net=state.net!==null&&state.net!==undefined?state.net:null,selectedPins=pins.filter(p=>visiblePin(p)&&classifier.kind(p)==='signal'&&(p.id===state.pin||net!==null&&p.net===net)),selectedIds=new Set(selectedPins.map(p=>p.id)),selectedParts=new Set(selectedPins.map(p=>p.part));if(state.component!==null&&state.component!==undefined)selectedParts.add(state.component);
    stats.selectedPinIds=selectedPins.map(p=>p.id);stats.selectedComponentIds=components.filter(c=>componentAllowed(c.id)&&selectedParts.has(c.id)).map(c=>c.id);stats.allowedComponentIds=components.filter(c=>componentAllowed(c.id)).map(c=>c.id);stats.allowedPinIds=pins.filter(pinAllowed).map(p=>p.id);
-   ctx.lineCap='round';ctx.lineJoin='round';for(const t of visibleTracks){const selected=net!==null&&t.net===net,active=layers.has(t.layer),automatic=selected&&state.selectionTracks!==false&&(!colors.size||(state.toolNets?.length||state.toolNets?.size));if(!active&&!automatic)continue;const path=trackPath(t),width=Math.max(t.width,(selected?1.35:.6)/scale);ctx.globalAlpha=selected?1:.75;if(selected){ctx.strokeStyle=appearance.selectedPad;ctx.lineWidth=width+1.2/scale;ctx.stroke(path);}ctx.strokeStyle=appearance.layers[t.layer]||(data.layers||[]).find(l=>l.id===t.layer)?.color||'#b88acb';ctx.lineWidth=width;ctx.stroke(path);}ctx.globalAlpha=1;
+   ctx.lineCap='round';ctx.lineJoin='round';for(const t of visibleTracks){const selected=net!==null&&t.net===net,active=layers.has(t.layer),automatic=selected&&state.selectionTracks!==false&&(lineNet!==null||!colors.size||(state.toolNets?.length||state.toolNets?.size));if(!active&&!automatic)continue;const path=trackPath(t),width=Math.max(t.width,(selected?1.35:.6)/scale);ctx.globalAlpha=selected?1:.75;if(selected){ctx.strokeStyle=appearance.selectedPad;ctx.lineWidth=width+1.2/scale;ctx.stroke(path);}ctx.strokeStyle=appearance.layers[t.layer]||(data.layers||[]).find(l=>l.id===t.layer)?.color||'#b88acb';ctx.lineWidth=width;ctx.stroke(path);}ctx.globalAlpha=1;
    if(objects.components&&objects.outlines&&!studio)for(const c of visibleComponents){const shape=partPaths.get(c.id);if(selectedParts.has(c.id)&&shape.hasArea&&!ringComponents.has(c.id)){ctx.fillStyle=appearance.component;ctx.fill(shape.area);}}
    for(const p of visiblePins)if(visiblePin(p)){const kind=classifier.kind(p),color=selectedIds.has(p.id)?appearance.selectedPad:kind==='signal'&&(!isolationEnabled||isolatedNets.has(p.net))&&colors.has(String(p.net))?colors.get(String(p.net)):appearance[kind]||appearance.signal;if(studio&&!selectedIds.has(p.id)&&!(kind==='signal'&&colors.has(String(p.net))))plate(p,kind);else pinFill(p,color);}
    ctx.fillStyle=studio?'#070c10':objects.boards?appearance.board:appearance.background;for(const p of visiblePins)if(visiblePin(p)&&holes.has(p.id))ctx.fill(holes.get(p.id));
@@ -192,7 +214,7 @@
    }
    ctx.restore();stats.refreshes++;stats.textureSize=[canvas.width,canvas.height];stats.textScale=textScale;stats.selectedNet=net;stats.cropBounds=requested?bounds.slice():null;stats.visibleCounts={components:visibleComponents.length,pins:visiblePins.length,tracks:visibleTracks.length};return true;
   }
-  function pickDetailed(x,y){if(disposed||!Number.isFinite(x)||!Number.isFinite(y)||!insideBox(sourceBounds,x,y))return null;hit.setTransform(1,0,0,1,0,0);if(!hit.isPointInPath(boardPath,x,y,'evenodd'))return null;for(let i=pins.length-1;i>=0;i--){const p=pins[i];if(!visiblePin(p)||!insideBox(p.bbox,x,y))continue;const path=pinPaths.get(p.id);if(!hit.isPointInPath(path,x,y))continue;if(holes.has(p.id)&&hit.isPointInPath(holes.get(p.id),x,y))return null;if(p.via||!allComponents.has(p.part)||isRing(p)||classifier.kind(p)!=='signal')return{blocked:true};return{pinId:p.id,componentId:allComponents.has(p.part)?p.part:undefined};}if(objects.components)for(let i=components.length-1;i>=0;i--){const c=components[i],shape=partPaths.get(c.id);if(!componentAllowed(c.id)||!insideBox(c.bbox,x,y)||ringComponents.has(c.id))continue;if(shape.hasArea&&hit.isPointInPath(shape.area,x,y))return{componentId:c.id};for(const stroke of shape.strokes){hit.lineWidth=Math.max(stroke.width||0,3/scale);if(hit.isPointInStroke(stroke.path,x,y))return{componentId:c.id};}}return null;}
+  function pickDetailed(x,y){if(disposed||!Number.isFinite(x)||!Number.isFinite(y)||!insideBox(sourceBounds,x,y))return null;hit.setTransform(1,0,0,1,0,0);if(!hit.isPointInPath(boardPath,x,y,'evenodd'))return null;for(let i=pins.length-1;i>=0;i--){const p=pins[i];if(!visiblePin(p)||!insideBox(p.bbox,x,y))continue;const path=pinPaths.get(p.id);if(!hit.isPointInPath(path,x,y))continue;if(holes.has(p.id)&&hit.isPointInPath(holes.get(p.id),x,y))return null;if(p.via&&lineNet!==null&&lineNet===p.net&&classifier.kind(p)==='signal')return{via:true,pinId:p.id};if(p.via||!allComponents.has(p.part)||isRing(p)||classifier.kind(p)!=='signal')return{blocked:true};return{pinId:p.id,componentId:allComponents.has(p.part)?p.part:undefined};}if(objects.components)for(let i=components.length-1;i>=0;i--){const c=components[i],shape=partPaths.get(c.id);if(!componentAllowed(c.id)||!insideBox(c.bbox,x,y)||ringComponents.has(c.id))continue;if(shape.hasArea&&hit.isPointInPath(shape.area,x,y))return{componentId:c.id};for(const stroke of shape.strokes){hit.lineWidth=Math.max(stroke.width||0,3/scale);if(hit.isPointInStroke(stroke.path,x,y))return{componentId:c.id};}}return null;}
   function networkGeometry(net){
    if(disposed||net==null||isolationEnabled&&!isolatedNets.has(net))return {pins:[],tracks:[]};
    return {
@@ -202,7 +224,7 @@
   }
   function pick(x,y){const result=pickDetailed(x,y);return result?.blocked?null:result;}
   function dispose(){if(disposed)return;disposed=true;canvas.width=canvas.height=1;pinPaths.clear();partPaths.clear();holes.clear();}
-  refresh();return{canvas,bounds,sourceBounds,refresh,pick,pickDetailed,networkGeometry,dispose,stats};
+  refresh();return{canvas,bounds,sourceBounds,refresh,pick,pickDetailed,networkGeometry,exposedPads,dispose,stats};
  }
  return Object.freeze({create});
 });

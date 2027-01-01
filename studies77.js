@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const $ = id => document.getElementById(id);
+  const $ = window.NexoToolWindows.byId;
   const inspector = $('inspector'), menu = inspector?.querySelector('.tool-menu'), board = window.JCIDBoardView;
   if (!inspector || !menu || !board || $('functionStudiesPane')) return;
   const tool = document.createElement('button');
@@ -19,9 +19,9 @@
         <div class="function-studies-legend" id="functionStudyLegend" aria-label="Entrada e saída em relação ao circuito selecionado">
           <div class="study85-directions" role="group" aria-label="Fluxos visíveis"><button type="button" data-study-direction="both"><span>Todas</span></button><button type="button" data-study-direction="in"><i></i><span>IN</span></button><button type="button" data-study-direction="out"><i></i><span>OUT</span></button><button type="button" data-study-direction="neutral"><i></i><span>Geral</span></button></div>
         </div>
-        <p class="function-studies-hint89" title="O pontilhado completa trechos ausentes da geometria, sem representar cobre adicional.">Pontilhado: continuidade elétrica.</p>
+        <p class="function-studies-hint89" title="O pontilhado indica continuidade elétrica entre trechos da mesma linha, sem acrescentar cobre.">O pontilhado é ilustrativo onde falta o traçado.</p>
       </div>
-      <div class="function-studies-empty" id="functionStudyEmpty"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="5" width="13" height="12" rx="2"/><rect x="24" y="23" width="13" height="12" rx="2"/><path d="M16 11h14v12m-3-4 3 4 3-4M9 17v12h15m-4-3 4 3-4 3"/></svg><strong id="functionStudyEmptyTitle">Comece pela carga do iPhone 11</strong><p id="functionStudyEmptyText">Abra a placa principal do iPhone 11 para acompanhar as conexões no mapa.</p></div>
+      <div class="function-studies-empty" id="functionStudyEmpty"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="5" width="13" height="12" rx="2"/><rect x="24" y="23" width="13" height="12" rx="2"/><path d="M16 11h14v12m-3-4 3 4 3-4M9 17v12h15m-4-3 4 3-4 3"/></svg><strong id="functionStudyEmptyTitle">Estudo de carga</strong><p id="functionStudyEmptyText">Abra o mapa de uma placa principal com estudo de carga.</p><button type="button" id="functionVisualCharge" hidden>Abrir tutorial visual em 3D</button></div>
     </div>
     <p id="functionStudyStatus" class="function-studies-status" role="status" aria-live="polite"></p>`;
   inspector.append(pane);
@@ -44,6 +44,8 @@
     if (!doc) return null;
     return { ...doc, boardId: active?.id || null, available: !doc.sourceMode && !composed() && !document.body.classList.contains('board-loading') && active?.modelId === doc.modelId };
   }
+  const visualCharge = () => context?.sourceMode && window.JCIDDesktop?.canStudyVisualCharge?.();
+  $('functionVisualCharge').addEventListener('click',()=>void open3D());
   function canShow() { return !!study && context?.available && !pane.hidden; }
   function changed() { window.dispatchEvent(new CustomEvent('nexus:function-study')); }
   function directed(report) { return !!(report?.visibleRoutes || report?.visualRoutes || []).some(route => route.directed); }
@@ -70,25 +72,36 @@
     $('functionStudyAll').setAttribute('aria-pressed', String(!selected));
     $('functionStudyAll').disabled = !study;
   }
+  function in3D() { return document.body.classList.contains('nexo-study3d-active'); }
+  // A neutral 3D connection can still be read in sequence, without an arrow.
+  function playable(report) { return in3D() ? !!report?.visibleRoutes?.length : directed(report); }
   function reflectPlayback(report = null) {
-    const available = !report || directed(report), running = playing && available;
+    const available = !report || playable(report), running = playing && available;
+    const restart = in3D() && window.Nexo3D93.studyState().finished;
     const button = $('functionStudyPlayback'); button.setAttribute('aria-pressed', String(running));
-    button.title = !available ? 'Estas conexões não indicam um sentido único' : running ? 'Pausar a animação; manter as conexões visíveis' : 'Animar o sentido das conexões';
+    button.title = !available ? 'Estas conexões não indicam um sentido único' : in3D()
+      ? (restart ? 'Recomeçar' : running ? 'Pausar' : 'Continuar') + ' a sequência em 3D'
+      : running ? 'Pausar a animação; manter as conexões visíveis' : 'Animar o sentido das conexões';
     button.replaceChildren();
     const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); icon.setAttribute('viewBox', '0 0 24 24'); icon.setAttribute('aria-hidden', 'true');
     if (running) {
       for (const x of [6, 14]) { const bar = document.createElementNS('http://www.w3.org/2000/svg', 'rect'); for (const [key, value] of Object.entries({x, y:4, width:4, height:16, rx:1, fill:'currentColor', stroke:'none'})) bar.setAttribute(key, value); icon.append(bar); }
     } else { const shape = document.createElementNS('http://www.w3.org/2000/svg', 'path'); shape.setAttribute('d', 'm8 5 11 7-11 7Z'); icon.append(shape); }
-    const label = document.createElement('span'); label.textContent = running ? 'Pausar' : 'Animar'; button.append(icon, label);
+    const label = document.createElement('span'); label.textContent = running ? 'Pausar' : in3D() ? (restart ? 'Recomeçar' : 'Continuar') : 'Animar'; button.append(icon, label);
     button.disabled = !study || !available; $('functionStudyLocate').disabled = !study;
   }
   function status(report = null) {
     const element = $('functionStudyStatus');
     if (message) { element.textContent = message; return; }
-    if (!study) { element.textContent = document.body.classList.contains('board-loading') ? 'Abrindo placa…' : composed() ? 'Abra um mapa individual para estudar a carga.' : 'Primeiro estudo disponível: carga do iPhone 11.'; return; }
+    if (visualCharge()) { element.textContent = 'Carga · estudo de localização pelo desenho de montagem.'; return; }
+    if (!study) { element.textContent = document.body.classList.contains('board-loading') ? 'Abrindo placa…' : composed() ? 'Abra um mapa individual para estudar a carga.' : 'Escolha uma placa com estudo de carga.'; return; }
     if (report && !report.available) { element.textContent = report.reason || 'As conexões da carga não estão disponíveis neste mapa.'; return; }
     if (report?.missing?.length) { element.textContent = 'Algumas conexões não foram encontradas nesta revisão do mapa.'; return; }
     const scope = report?.selectedComponent?.name || 'Carga';
+    if (in3D() && report?.visibleRoutes?.length) {
+      element.textContent = scope + ' · ' + (playing ? 'Sequência didática em 3D' : window.Nexo3D93.studyState().finished ? 'Concluído' : 'Pausado');
+      return;
+    }
     element.textContent = report && !directed(report) ? scope + ' · Conexões sem sentido único' : scope + (playing ? ' · Animando' : ' · Pausado');
     const net = report?.activeNet;
     if (net !== null && net !== undefined) element.textContent = (window.JCID_BOARD?.nets.find(n=>n.id===net)?.name || 'Linha selecionada') + (directed(report) ? (playing?' · Animando':' · Pausado') : ' · Ligação destacada');
@@ -127,6 +140,11 @@ const flow3D=$('functionStudy3D');
     flow3D.title=active?'Voltar ao estudo em 2D':'Acompanhar as comunicações na placa em 3D';
   }
   async function open3D() {
+    if(visualCharge()){
+      const ok=window.JCIDDesktop.openVisualCharge();
+      if(ok&&matchMedia('(max-width:900px), (pointer:coarse)').matches)board.closePanels();
+      return ok;
+    }
     if(!canShow()||flow3D.disabled)return false;
     flow3D.disabled=true;flow3D.setAttribute('aria-busy','true');
     const viewer=window.Nexo3D93;
@@ -150,9 +168,14 @@ const flow3D=$('functionStudy3D');
     if(document.body.classList.contains('nexo-study3d-active'))window.Nexo3D93.close();
     else void open3D();
   });
-  window.addEventListener('nexo:study-3d',syncView);
+  window.addEventListener('nexo:study-3d', () => {
+    syncView();
+    if (canShow() && window.NexusStudyStory83?.state().mode !== 'story') reflectSelection();
+  });
   function directStudy(){
-    if(location.hash.toLowerCase()!=='#estudos3d'||!window.JCIDSession?.isReady()||!study||document.body.classList.contains('nexo-study3d-active'))return;
+    if(location.hash.toLowerCase()!=='#estudos3d'||!window.JCIDSession?.isReady()||document.body.classList.contains('nexo-study3d-active'))return;
+    if(visualCharge()){void open3D();return;}
+    if(!study)return;
     if(pane.hidden)open();
     void open3D();
   }
@@ -167,20 +190,27 @@ const flow3D=$('functionStudy3D');
     if (different || force) message = '';
     $('functionStudyModel').textContent = context?.modelLabel || 'Abra uma placa'; $('functionStudyModel').title = context?.itemLabel || '';
     $('functionStudyContent').hidden = !study; $('functionStudyEmpty').hidden = !!study;
+    $('functionVisualCharge').hidden = !visualCharge();
     if (study) {
       if (renderedStudy !== study || force) { renderComponents(); renderedStudy = study; }
     } else {
       renderedStudy = null;
-      $('functionStudyEmptyTitle').textContent = document.body.classList.contains('board-loading') ? 'Abrindo a placa…' : composed() ? 'Estudo em mapa individual' : 'Carga do iPhone 11';
-      $('functionStudyEmptyText').textContent = composed() ? 'Abra um mapa individual da placa principal do iPhone 11.' : context?.available ? 'Este mapa ainda não tem um estudo de carga.' : 'Abra a placa principal do iPhone 11 para acompanhar a carga.';
+      $('functionStudyEmptyTitle').textContent = document.body.classList.contains('board-loading') ? 'Abrindo a placa…' : composed() ? 'Estudo em mapa individual' : 'Estudo de carga';
+      $('functionStudyEmptyText').textContent = composed() ? 'Abra um mapa individual da placa principal.' : context?.available ? 'Este mapa ainda não tem um estudo de carga.' : 'Abra uma placa principal para acompanhar a carga.';
+      if(visualCharge()){
+        $('functionStudyEmptyTitle').textContent='Carga · tutorial visual';
+        $('functionStudyEmptyText').textContent='Localize os conectores, o controlador USB e os CIs de carga e alimentação nas duas faces da placa lógica. Há desenhos de montagem, sem redes ou pads verificados.';
+      }
       if (!pane.hidden) flow()?.clear();
     }
     reflectPlayback(); status(); if (canShow()) showFlow();
   }
-  function open() {
+  function open({tutorial=true}={}) {
     playing = true; flow()?.clear(); board.clearSelection();
     board.openTools(); pane.hidden = false; tool.setAttribute('aria-pressed', 'true'); tool.setAttribute('aria-expanded', 'true');
-    window.dispatchEvent(new CustomEvent('jcid:tool', { detail: 'function-studies' })); refresh(); return true;
+    window.dispatchEvent(new CustomEvent('jcid:tool', { detail: 'function-studies' })); refresh();
+    if(tutorial&&study?.tutorial)window.NexusStudyStory83?.setMode('story');
+    return true;
   }
   function close() {
     const active = !pane.hidden; pane.hidden = true; tool.setAttribute('aria-pressed', 'false'); tool.setAttribute('aria-expanded', 'false'); if (active) {flow()?.clear();window.dispatchEvent(new Event('nexo:study-close'));}
@@ -202,7 +232,7 @@ const flow3D=$('functionStudy3D');
   const reflectSelection = () => { if (canShow()) { message = ''; const report = flow()?.state(); if (typeof report?.playing === 'boolean') playing = report.playing; reflectContext(report); reflectPlayback(report); status(report); } };
   window.addEventListener('jcid:selection', reflectSelection);
   window.addEventListener('nexus:study-flow', reflectSelection);
-  window.addEventListener('jcid:tool', event => { if (event.detail !== 'function-studies') close(); });
+  window.addEventListener('jcid:tool', event => { if (event.detail !== 'function-studies' && !window.NexoToolWindows.independent('function-studies')) close(); });
   for (const event of ['jcid:document', 'jcid:boardchange', 'jcid:boardloadstate', 'jcid:netnames-changed', 'nexus:session-ready']) window.addEventListener(event, () => refresh());
   window.addEventListener('pageshow', event => {
     // BFCache restores the DOM after pagehide has cleared the temporary flow.

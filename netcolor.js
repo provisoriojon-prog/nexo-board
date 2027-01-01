@@ -1,6 +1,6 @@
 (() => {
  'use strict';
- const $=id=>document.getElementById(id),board=window.JCIDBoardView,pane=$('netcolorPane'),button=$('netcolorTool'),dialog=$('netcolorColorDialog');
+ const $=window.NexoToolWindows.byId,board=window.JCIDBoardView,pane=$('netcolorPane'),button=$('netcolorTool'),dialog=$('netcolorColorDialog');
  if(!board||!pane)return;
  const checked=new Set(),palette=['#ff0000','#ff6600','#ffff00','#00ff00','#00ffff','#0066ff','#0000ff','#9900ff','#ff00ff','#ff0066','#009900','#008080','#800000','#000080','#ffffff','#000000'];
  const firstColors=['#80ed80','#00ffff','#ff50c8','#0000ff','#ff8000','#800020','#556b2f','#8a00ff'];
@@ -89,7 +89,7 @@
   checked.clear();for(const id of board.getNetColorChecked())checked.add(id);
   const rows=board.getNetColors(),ids=new Set(rows.map(n=>n.id));for(const id of checked)if(!ids.has(id))checked.delete(id);if(!ids.has(anchor))anchor=null;
   const net=selected();$('netcolorCurrent').textContent=net?.name||'Selecione uma linha na placa';$('netcolorCurrent').title=net?.name||'';$('netcolorAdd').disabled=!net;alternative.disabled=!net;
-  const focused=document.activeElement?.dataset?.net,fragment=document.createDocumentFragment();
+  const focused=pane.ownerDocument.activeElement?.dataset?.net,fragment=document.createDocumentFragment();
   for(const row of rows){
    const line=document.createElement('div');line.className='netcolor-row';line.classList.toggle('is-checked',checked.has(row.id));
    const checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.checked=checked.has(row.id);checkbox.dataset.net=String(row.id);checkbox.setAttribute('aria-label','Marcar '+row.name);checkbox.title='Clique: uma linha · Ctrl: várias · Shift: intervalo';
@@ -110,8 +110,10 @@
  $('netcolorAll').addEventListener('change',()=>{checked.clear();if($('netcolorAll').checked)for(const row of board.getNetColors())checked.add(row.id);reflectChecked();});
  $('netcolorRemove').addEventListener('click',()=>{board.removeNetColors([...checked]);checked.clear();refresh();});$('netcolorClear').addEventListener('click',()=>{board.clearNetColors();checked.clear();anchor=null;refresh();});
  $('netcolorCustom').addEventListener('click',()=>{colorTargets=[...checked];if(!colorTargets.length)return;const group=currentGroup(),ids=[...colorTargets],current=board.getNetColors().find(n=>checked.has(n.id))?.color||'#ff0000';window.JCIDColorDialog.open(current,color=>applyColor(ids,color,group));});
- document.addEventListener('keydown',e=>{const key=e.key.toLowerCase();if(!['a','p','s','w'].includes(key)||e.repeat||e.ctrlKey||e.altKey||e.metaKey||!active()||document.querySelector('dialog[open]'))return;const t=e.target,typing=t?.tagName==='INPUT'&&!t.readOnly&&!['checkbox','radio','button','submit','reset','range'].includes(t.type);if(t?.isContentEditable||t?.tagName==='TEXTAREA'||t?.tagName==='SELECT'||typing)return;if(key==='a'||key==='p'?add(key==='p'?'alternative':'normal'):isolate(key==='w'?'all':'checked'))e.preventDefault();});
- window.addEventListener('jcid:tool',e=>{if(e.detail!=='netcolor')close();});window.addEventListener('jcid:netcolors',refresh);window.addEventListener('jcid:selection',selectionChanged);window.addEventListener('jcid:document',refresh);window.addEventListener('jcid:boardchange',e=>{if(boardKey!==e.detail?.id){checked.clear();anchor=null;groupAnchor.normal=groupAnchor.alternative=null;groupScroll.normal=groupScroll.alternative=0;renderedGroup=currentGroup();$('netcolorList').scrollTop=0;colorTargets=[];pendingReveal=null;boardKey=e.detail?.id;if(dialog.open)window.JCIDColorDialog.close();}refresh();});
+ function shortcut(e){const key=e.key.toLowerCase();if(!['a','p','s','w'].includes(key)||e.repeat||e.ctrlKey||e.altKey||e.metaKey||!active()||dialog.open||document.querySelector('dialog[open]'))return;const t=e.target,typing=t?.tagName==='INPUT'&&!t.readOnly&&!['checkbox','radio','button','submit','reset','range'].includes(t.type);if(t?.isContentEditable||t?.tagName==='TEXTAREA'||t?.tagName==='SELECT'||typing)return;if(key==='a'||key==='p'?add(key==='p'?'alternative':'normal'):isolate(key==='w'?'all':'checked'))e.preventDefault();}
+ document.addEventListener('keydown',shortcut);
+ pane.addEventListener('keydown',e=>{if(pane.ownerDocument!==document)shortcut(e);});
+ window.addEventListener('jcid:tool',e=>{if(e.detail!=='netcolor' && !window.NexoToolWindows.independent('netcolor'))close();});window.addEventListener('jcid:netcolors',refresh);window.addEventListener('jcid:selection',selectionChanged);window.addEventListener('jcid:document',refresh);window.addEventListener('jcid:boardchange',e=>{if(boardKey!==e.detail?.id){checked.clear();anchor=null;groupAnchor.normal=groupAnchor.alternative=null;groupScroll.normal=groupScroll.alternative=0;renderedGroup=currentGroup();$('netcolorList').scrollTop=0;colorTargets=[];pendingReveal=null;boardKey=e.detail?.id;if(dialog.open)window.JCIDColorDialog.close();}refresh();});
  window.addEventListener('jcid:panels',queueReveal);new ResizeObserver(queueReveal).observe($('netcolorList'));
  window.addEventListener('jcid:boardloadstate',refresh);refresh();
 })();

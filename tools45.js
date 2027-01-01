@@ -28,7 +28,7 @@
   home.id = 'toolsWelcome';
   home.className = 'tools-welcome';
   home.setAttribute('aria-labelledby', 'toolsWelcomeTitle');
-  home.innerHTML = '<div class="tools-welcome-heading"><span class="tools-welcome-kicker" data-nexo-brand>' + (window.NexoBrand92?.name() || 'NEXO BOARD') + '</span><h2 id="toolsWelcomeTitle">Explore a placa</h2><p>Escolha uma ferramenta para começar.</p></div><div class="tools-welcome-actions"></div><div class="tools-welcome-tip"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 11v6m0-10v1"/></svg><p>Selecione um componente ou pad no mapa. As ferramentas acompanham a placa que estiver aberta.</p></div>';
+  home.innerHTML = '<div class="tools-welcome-heading"><span class="tools-welcome-kicker" data-nexo-brand>' + (window.NexoBrand92?.name() || 'NEXO BOARD') + '</span><h2 id="toolsWelcomeTitle">Explore a placa</h2><p>Use a seta ↗ para abrir em nova janela.</p></div><div class="tools-welcome-actions"></div><div class="tools-welcome-tip"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 11v6m0-10v1"/></svg><p>Selecione um componente ou pad no mapa. As ferramentas acompanham a placa que estiver aberta.</p></div>';
   const actions = home.querySelector('.tools-welcome-actions');
   for (const [target, label, description, icon] of tools) {
     const action = document.createElement('button');
@@ -37,7 +37,12 @@
     action.dataset.toolTarget = target;
     action.innerHTML = '<span class="tools-welcome-icon"><svg viewBox="0 0 24 24" aria-hidden="true">' + icons[icon] + '</svg></span><span class="tools-welcome-copy"><strong>' + label + '</strong><span>' + description + '</span></span><svg class="tools-welcome-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
     action.addEventListener('click', () => document.getElementById(target)?.click());
-    actions.append(action);
+    const detach=document.createElement('button');
+    detach.type='button';detach.className='tool-detach116';detach.dataset.windowTarget=target;
+    detach.title='Abrir '+label+' em nova janela';detach.setAttribute('aria-label',detach.title);
+    detach.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h7v7M21 3 10 14M10 4H4v16h16v-6"/></svg>';
+    detach.addEventListener('click',()=>window.NexoToolWindows.detach(target));
+    actions.append(action,detach);
   }
   menu.after(home);
   // Match keyboard traversal to the two visual rows; keep existing button nodes.
@@ -68,7 +73,8 @@
     const active = [...inspector.children].some(element => element !== home && element.matches('section') && !element.hidden && !element.classList.contains('floating'));
     if (home.hidden !== active) home.hidden = active;
     for (const action of actions.children) {
-      const target = document.getElementById(action.dataset.toolTarget);
+      const target = document.getElementById(action.dataset.toolTarget||action.dataset.windowTarget);
+      if(action.dataset.windowTarget&&action.disabled!==(!target||target.disabled))action.disabled=!target||target.disabled;
       const unavailable = !target || target.hidden;
       if (action.hidden !== unavailable) action.hidden = unavailable;
     }
@@ -76,7 +82,7 @@
   function schedule() {
     if (!pending) { pending = true; requestAnimationFrame(reflect); }
   }
-  new MutationObserver(schedule).observe(inspector, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+  new MutationObserver(schedule).observe(inspector, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden','disabled'] });
   for (const event of ['jcid:tool', 'jcid:panels', 'jcid:document']) window.addEventListener(event, schedule);
   reflect();
 })();

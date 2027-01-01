@@ -1,6 +1,6 @@
 (() => {
  'use strict';
- const $=id=>document.getElementById(id),pane=$('boardEditorPane'),wrap=$('canvasWrap'),view=window.JCIDBoardView;
+ const $=window.NexoToolWindows.byId,pane=$('boardEditorPane'),wrap=$('canvasWrap'),view=window.JCIDBoardView;
  if(!pane||!wrap||!view)return;
  const NS='http://www.w3.org/2000/svg',overlay=document.createElementNS(NS,'svg');
  overlay.classList.add('editor-pad-outline');overlay.setAttribute('aria-hidden','true');overlay.hidden=true;wrap.append(overlay);
@@ -64,7 +64,7 @@
  for(const button of pane.querySelectorAll('[data-pad-kind]'))button.addEventListener('click',()=>apply(button.dataset.padKind));
  $('boardEditorPadClear').addEventListener('click',clear);
  window.addEventListener('jcid:editorsection',event=>{if(event.detail!=='transform')clear();else{view.clearSelection();refresh();}});
- window.addEventListener('jcid:tool',event=>{if(event.detail!=='boardEditor')clear();else refresh();});
+ window.addEventListener('jcid:tool',event=>{if(event.detail==='boardEditor')refresh();else if(!window.NexoToolWindows.independent('boardEditor'))clear();});
  for(const event of ['jcid:boardchange','jcid:document','jcid:boardloadstate','jcid:board-edited','jcid:editorbusy','jcid:panels'])window.addEventListener(event,refresh);
  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&isActive())clear();},true);
  // A closed pane is also possible by clicking its own tool button.

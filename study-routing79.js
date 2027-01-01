@@ -55,7 +55,10 @@
    const points=isArc?[[raw[2],raw[3]],[raw[4],raw[5]]]:[[raw[0],raw[1]],[raw[2],raw[3]]],width=Math.max(0,+raw[isArc?7:4]||0),viewId=D.nexusGeometry?validView(owners?.[isArc?'arcs':'segments']?.[layer]?.[sourceIndex]):atView(lerp(points[0],points[1],.5)),key=viewId+':'+layer+':'+sourceKind+':'+(isArc?raw.slice(0,2).concat(raw[6]):[]).join(',')+':'+[JSON.stringify(points),JSON.stringify(points.slice().reverse())].sort()[0]+':'+width;
    if(seen.has(key))return;seen.add(key);const piece={id:sourcePieces.length,netId,net:netId,layer,viewId,sourceKind,sourceIndex,raw,points,width,cuts:[0,1],...isArc?arcInfo(raw):{}};piece.samples=samples(piece);piece.points=piece.samples.map(x=>x.p);piece.bbox=bounds(piece.points,width/2+.5);sourcePieces.push(piece);
   }
-  for(const l of D.layers||[]){for(const [i,r]of(l.segments||[]).entries())if(r[5]===netId)addPiece(l.id,r,'segment',i);for(const [i,r]of(l.arcs||[]).entries())if(r[8]===netId)addPiece(l.id,r,'arc',i);}
+  const records=options.records?.get(netId);
+  if(records){
+   for(const {layer,row,kind,i} of records.pieces)addPiece(layer,row,kind,i);
+  }else for(const l of D.layers||[]){for(const [i,r]of(l.segments||[]).entries())if(r[5]===netId)addPiece(l.id,r,'segment',i);for(const [i,r]of(l.arcs||[]).entries())if(r[8]===netId)addPiece(l.id,r,'arc',i);}
   const cut=(p,t)=>{const found=p.cuts.find(v=>Math.abs(t-v)<1e-10);if(found!==undefined)return found;p.cuts.push(t);return t;};
   // Junctions are accepted only after exact centerline distance proves that the
   // two physical copper strokes overlap, on the same layer and the same net.
@@ -71,7 +74,7 @@
     }
    }
   }
-  const order=Array.isArray(D.physicalLayers)&&D.physicalLayers.length?D.physicalLayers:ORDER,pins=(D.pins||[]).filter(p=>p.net===netId&&Number.isFinite(p.x)&&Number.isFinite(p.y));
+  const order=Array.isArray(D.physicalLayers)&&D.physicalLayers.length?D.physicalLayers:ORDER,pins=(records?.pins||D.pins||[]).filter(p=>p.net===netId&&Number.isFinite(p.x)&&Number.isFinite(p.y));
   function span(pin){const a=order.indexOf(pin.startLayer),b=order.indexOf(pin.endLayer);return a>=0&&b>=0?order.slice(Math.min(a,b),Math.max(a,b)+1):null;}
   // Project onto pad copper, not its rectangular bounds. An interior hit splits
   // the source primitive, including contacts caused by its nonzero trace width.

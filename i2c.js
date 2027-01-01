@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const $ = id => document.getElementById(id);
+  const $ = window.NexoToolWindows.byId;
   const inspector = $('inspector'), menu = inspector?.querySelector('.tool-menu'), board = window.JCIDBoardView;
   if (!inspector || !menu || !board || $('i2cPane')) return;
 
@@ -69,10 +69,10 @@
     $('i2cStatus').textContent = composed() ? 'I2C indisponível em junções.' : message ||
       (busy ? 'Abrindo placa…' : !context ? 'Abra uma placa na lista de aparelhos.' : !context.available ? 'Abra um mapa deste aparelho para consultar as linhas I2C.' : !buses.length ? 'Nenhum I2C com CI conectado neste mapa.' : !selected ? 'Selecione um barramento I2C.' : 'Os CIs deste barramento estão em ciano. Toque em um CI para localizá-lo; SDA e SCL priorizam test points.');
   }
-  function clearSignals() { if (allSignals) board.clearToolNets?.(); allSignals = false; $('i2cLocateall').setAttribute('aria-pressed', 'false'); }
+  function clearSignals() { if (allSignals) board.clearToolNets?.('i2c'); allSignals = false; $('i2cLocateall').setAttribute('aria-pressed', 'false'); }
   function highlight(clearSelection = false) {
     if (!canNavigate()) return;
-    board.setToolComponents?.(allSignals ? [] : selected?.devices.map(deviceId).filter(Number.isInteger) || [], { clearSelection });
+    board.setToolComponents?.(allSignals ? [] : selected?.devices.map(deviceId).filter(Number.isInteger) || [], { clearSelection, owner:'i2c' });
   }
   function renderSignals() {
     $('i2cLocateall').disabled = !canNavigate() || !signalIds('all').length;
@@ -193,7 +193,7 @@
       else {
         const mapping = Object.fromEntries(roles.flatMap(key => (selected.signals?.[key] || []).map(net => [net.id, colors[key]])));
         changingSelection = true;
-        try { const ids = board.setToolNets?.(signalIds('all'), { clearSelection: true, colors: mapping, highlightComponents: false }); allSignals = !!ids?.length; highlight(); }
+        try { const ids = board.setToolNets?.(signalIds('all'), { clearSelection: true, colors: mapping, highlightComponents: false, owner:'i2c' }); allSignals = !!ids?.length; highlight(); }
         finally { changingSelection = false; }
         message = allSignals ? 'SDA: verde claro · SCL: roxo' : 'Nenhuma linha disponível para destacar.';
       }
@@ -215,7 +215,7 @@
   }
   function close() {
     const active = !pane.hidden; pane.hidden = true; button.setAttribute('aria-pressed', 'false'); button.setAttribute('aria-expanded', 'false');
-    if (active) { clearSignals(); board.clearToolComponents?.(); }
+    if (active) { clearSignals(); board.clearToolComponents?.('i2c'); }
   }
   function snapshot() { return { choices: Object.fromEntries(choices), filters: Object.fromEntries(filters) }; }
   function restore(state) {
@@ -230,10 +230,10 @@
   $('i2cRefresh').addEventListener('click', () => { refresh({ invalidate: true }); message = 'Barramentos atualizados a partir desta placa.'; status(); });
   for (const role of [...roles, 'all']) $('i2cLocate' + role).addEventListener('click', () => locate(role));
   pane.addEventListener('keydown', event => { if (event.target.matches('input,textarea') || ['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) event.stopPropagation(); });
-  window.addEventListener('jcid:tool', event => { if (event.detail !== 'i2c') close(); });
+  window.addEventListener('jcid:tool', event => { if (event.detail !== 'i2c' && !window.NexoToolWindows.independent('i2c')) close(); });
   window.addEventListener('jcid:selection', () => {
     if (pane.hidden || changingSelection) return;
-    if (allSignals) { clearSignals(); message = ''; renderSignals(); status(); }
+    if (allSignals && ['component','net','pin'].some(k=>board.getState()[k]!=null)) { clearSignals(); message = ''; renderSignals(); status(); }
     rowSelection();
   });
   for (const event of ['jcid:document', 'jcid:boardchange', 'jcid:boardloadstate']) window.addEventListener(event, () => refresh());

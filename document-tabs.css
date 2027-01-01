@@ -1,0 +1,9 @@
+/* Keep native horizontal touch/trackpad scrolling without using any of the
+   tab row's height for a scrollbar. This applies only to open documents. */
+#documentTabs {
+  overflow-x:auto;
+  overflow-y:hidden;
+  scrollbar-width:none;
+  overscroll-behavior-x:contain;
+}
+#documentTabs::-webkit-scrollbar { display:none; width:0; height:0 }

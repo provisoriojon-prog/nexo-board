@@ -30,6 +30,7 @@
     '<button type="button" id="nexoWideTools" aria-controls="inspector">'+icon('M3 4h18v16H3zM14 4v16m3-12h1m-1 4h1m-1 4h1')+'Ferramentas</button>';
   ribbon.insertBefore(controls, $('searchForm'));
   const views = Array.from(controls.querySelectorAll('[data-view]'));
+  const titles = new Map(views.map(button=>[button,button.title]));
   const mapBar = document.createElement('div');
   mapBar.className = 'wide-mapbar';
   mapBar.hidden = true;
@@ -118,10 +119,12 @@
   }
   function sync() {
     const isWide = active(), opened = document.body.classList.contains('nexo-3d-open');
-    const blocked = document.body.matches('.source-mode,.board-loading') || !$('nexo3DButton') || $('nexo3DButton').disabled;
+    const entry = $('nexo3DButton');
+    const busy = document.body.matches('.source-mode,.board-loading') || !entry;
+    const wifi = entry?.classList.contains('wifi-disabled');
     // Reflow using the space left by docked panels. No second renderer,
     // duplicated model, or second set of pointer coordinates is needed.
-    const canSplit = isWide && panel.clientWidth >= 1160;
+    const canSplit = isWide && !window.Nexo3DWindow116?.child && panel.clientWidth >= 1160;
     const dual = opened && preferSplit && canSplit;
     if (drag && !dual) end();
     root.classList.toggle('nexo-dual100', dual);
@@ -130,7 +133,8 @@
     if (!isWide) return;
     for (const button of views) {
       const mode = button.dataset.view;
-      button.disabled = blocked || (mode==='both' && !canSplit);
+      button.disabled = busy || (mode!=='map' && entry.disabled) || (mode==='both' && !canSplit);
+      button.title = mode!=='map' && wifi ? entry.title : titles.get(button);
       button.setAttribute('aria-pressed',String(mode===(opened?(dual?'both':'model'):'map')));
     }
     const tools = !$('workspace').classList.contains('tools-hidden');
@@ -173,7 +177,7 @@
     sync();
   });
   const observer = new MutationObserver(sync);
-  for (const [id,attrs] of [['schematicPane',['hidden','class']],['schematicTool',['disabled','title']],['nexo3DButton',['disabled']]])
+  for (const [id,attrs] of [['schematicPane',['hidden','class']],['schematicTool',['disabled','title']],['nexo3DButton',['disabled','class','title']]])
     if ($(id)) observer.observe($(id),{attributes:true,attributeFilter:attrs});
   observer.observe(document.body,{attributes:true,attributeFilter:['class']});
   new ResizeObserver(sync).observe(panel);

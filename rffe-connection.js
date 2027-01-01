@@ -1,6 +1,6 @@
 (() => {
  'use strict';
- const $=id=>document.getElementById(id),dialog=$('rffeEspDialog'),pane=$('rffePane'),math=window.JCIDRFFEComparison;
+ const $=window.NexoToolWindows.byId,dialog=$('rffeEspDialog'),pane=$('rffePane'),math=window.JCIDRFFEComparison;
  if(!dialog||!window.JCIDRFFETransport||!math)return;
  const composed=()=>window.JCID_BOARD?.nexusComposition?.version===1,compositionMessage='Junção: indisponível';
  let wasComposed=false;

@@ -69,6 +69,10 @@
  const upper=value=>String(value??'').trim().toUpperCase();
  const namesOf=value=>[value?.name,value?.sourceName,value?.sourceComponentName,...(value?.sourceNames||[]),...(value?.componentAliases||[])].filter(Boolean).map(upper);
  function getStory(data,doc,providedStudy){
+  if(providedStudy?.tutorial||!providedStudy&&root.NexoChargeMaps120){
+   const lesson=root.NexoCharge120?.story(data,doc,providedStudy);
+   if(lesson||providedStudy?.tutorial)return lesson||null;
+  }
   if(!data||data.nexusComposition||data.source?.kind==='nexus-composition'||doc?.modelId&&doc.modelId!=='iphone-11')return null;
   if(!['IPHONE 11','IPHXNE11','IPHXNE 11'].includes(upper(data.model).replace(/[ _-]+/g,' ')))return null;
   const study=providedStudy||root.NexusCharging77?.getStudy(data,doc);

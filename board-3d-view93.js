@@ -1,10 +1,12 @@
+import {createControls} from './board-3d-controls116.js';
 import {motionMeshes} from './board-3d-motion104.js';
-import {netProbe} from './board-3d-xray99.js';
-import {matchAssembly,makeSpacer} from './board-3d-assembly99.js';
-import {applyArtwork} from './board-3d-art99.js';
-import {studioMaterial,boardEdge,findBores,contours,contactFinish} from './board-3d-studio99.js';
+import {netProbe} from './board-3d-xray99.js?v=116';
+import {matchAssembly,makeSpacer,layerFace} from './board-3d-assembly99.js?v=115';
+import {applyArtwork} from './board-3d-art99.js?v=115';
+import {loadAssembly} from './board-assembly-data112.js?v=115';
+import {studioMaterial,boardEdge,findBores,contours,contactFinish} from './board-3d-studio99.js?v=115';
 import * as THREE from './vendor/three/three.module.min.js';
-import {createMountedGroup} from './board-3d-packages94.js?v=99';
+import {createMountedGroup} from './board-3d-packages94.js?v=119';
 
 const $=id=>document.getElementById(id),clone=x=>structuredClone(x),clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const icon=path=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg>';
@@ -14,7 +16,7 @@ export function create(store){
  const M=()=>model||window.Nexo3DModel93;
  const motion=motionMeshes();
  const root=document.createElement('section');root.className='nexo-3d93';root.hidden=true;root.setAttribute('aria-label','Mapa da placa em 3D');
- root.innerHTML='<div class="n3-toolbar"><button data-action="close" title="Voltar ao mapa 2D">'+icon(paths.back)+'2D</button><select class="n3-pairs" aria-label="Placa física em 3D"></select><button data-action="real" aria-pressed="true" title="Alternar entre acabamento realista e mapa técnico">'+icon('M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5v5')+'Realista</button><button data-action="mounted" aria-pressed="false" aria-label="Componentes montados" title="Componentes montados · dimensões estimadas">'+icon('M7 7h10v10H7zM9 3v4m6-4v4M9 17v4m6-4v4M3 9h4m-4 6h4m10-6h4m-4 6h4')+'<span>Componentes</span></button><button data-action="front">Frente</button><button data-action="back">Verso</button><button data-action="assembly" aria-label="Conjunto das duas placas" title="Conjunto das duas placas" aria-pressed="false" hidden>'+icon('m12 2 10 5-10 5L2 7zM2 12l10 5 10-5M2 17l10 5 10-5')+'<span>Conjunto</span></button><button data-action="spin" aria-label="Girar automaticamente" aria-pressed="false" title="Girar automaticamente">'+icon('M16 5h5V1M21 5a10 10 0 1 0 1 11M10 8l6 4-6 4z')+'<span>Girar</span></button><button data-action="fit" aria-label="Enquadrar" title="Enquadrar">'+icon(paths.fit)+'</button><button data-action="align" aria-label="Alinhar frente e verso" title="Ajustar frente e verso">'+icon(paths.align)+'<span>Alinhar</span></button></div><div class="n3-section" hidden><button type="button" data-action="join">Juntar</button><input type="range" min="0" max="100" value="100" aria-label="Separar as placas"><button type="button" data-action="separate">Separar</button><label title="Prévia aproximada da moldura entre as placas"><input type="checkbox" checked> Moldura</label></div><div class="n3-stage"><div class="n3-hint"></div><div class="n3-notice" role="status" hidden><p></p><button type="button" data-action="recover">Voltar ao 2D</button></div></div>';
+ root.innerHTML='<div class="n3-toolbar"><button data-action="close" title="Voltar ao mapa 2D">'+icon(paths.back)+'2D</button><select class="n3-pairs" aria-label="Placa física em 3D"></select><button data-action="real" aria-label="Realista" aria-pressed="true" title="Alternar entre acabamento realista e mapa técnico">'+icon('M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5v5')+'<span>Realista</span></button><button data-action="mounted" aria-pressed="false" aria-label="Componentes montados" title="Componentes montados · dimensões estimadas">'+icon('M7 7h10v10H7zM9 3v4m6-4v4M9 17v4m6-4v4M3 9h4m-4 6h4m10-6h4m-4 6h4')+'<span>Componentes</span></button><button data-action="front">Frente</button><button data-action="back">Verso</button><button data-action="assembly" aria-label="Conjunto das duas placas" title="Conjunto das duas placas" aria-pressed="false" hidden>'+icon('m12 2 10 5-10 5L2 7zM2 12l10 5 10-5M2 17l10 5 10-5')+'<span>Conjunto</span></button><button data-action="spin" aria-label="Girar automaticamente" aria-pressed="false" title="Girar automaticamente">'+icon('M16 5h5V1M21 5a10 10 0 1 0 1 11M10 8l6 4-6 4z')+'<span>Girar</span></button><button data-action="fit" aria-label="Enquadrar" title="Enquadrar">'+icon(paths.fit)+'</button><button data-action="align" aria-label="Alinhar frente e verso" title="Ajustar frente e verso">'+icon(paths.align)+'<span>Alinhar</span></button></div><div class="n3-section" hidden><button type="button" data-action="join">Juntar</button><input type="range" min="0" max="100" value="100" aria-label="Separar as placas"><button type="button" data-action="separate">Separar</button><label title="Prévia aproximada da moldura entre as placas"><input type="checkbox" checked> Moldura</label></div><div class="n3-stage"><div class="n3-notice" role="status" hidden><p></p><button type="button" data-action="recover">Voltar ao 2D</button></div></div><div class="n3-hint"></div>';
  // Both views live under the same stage. In split mode the real map
  // keeps its own measured viewport, hit testing and camera.
  $('documentPanel').append(root);
@@ -27,15 +29,58 @@ export function create(store){
  let draft=null,baseBack=null,alignmentScale=1,previewMapping=null,openSerial=0,alignNew=false,detailTimer=0,readingsRevision=0,readingsStore=null;
  let catalog94={components:[]},evidence94={boards:{}},mountedMode=true,metadata94=null,metadataError='',physicalScale=null,pcbThicknessMm=.8;
  let probe=null,realistic=true,art='off',artController=null,spin=false,spinTime=0;
+ const marker=document.createElement('i'),other=document.createElement('button');
+ marker.className='n3-via116';marker.setAttribute('aria-hidden','true');marker.hidden=true;
+ other.type='button';other.className='n3-other116';other.hidden=true;
+ let markerPoint=null,otherPair=null,resumeProbe=false;
  let together=false,stack=null,walls=[],spacer=null,gap=0,spread=100,spreadMm=32;
  const assemblyButton=root.querySelector('[data-action=assembly]'),section=root.querySelector('.n3-section'),distance=section.querySelector('input[type=range]'),frameCheck=section.querySelector('input[type=checkbox]');
  const realButton=root.querySelector('[data-action=real]'),spinButton=root.querySelector('[data-action=spin]');
  const mountedButton=root.querySelector('[data-action=mounted]');
+ const readerButton=document.createElement('button');
+ readerButton.type='button';readerButton.dataset.action='sim';readerButton.hidden=true;
+ mountedButton.after(readerButton);
+ let hideReader=false;
  const pointers=new Map(),alignmentFaces=new Map();let gesture=null,ownSelection=false,magnet=null;
  const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
  const mobile=()=>matchMedia('(pointer:coarse)').matches;
  const current=()=>config?.pairs.find(p=>p.id===config.activePairId);
  const availablePairs=()=>{const ids=window.JCIDBoardView.getState().visibleFaces;return !Array.isArray(ids)?config?.pairs||[]:(config?.pairs||[]).filter(p=>ids.includes(String(p.frontId))||ids.includes(String(p.backId)));};
+ const controls=createControls({
+  root,toolbar:root.querySelector('.n3-toolbar'),rail:section,spinButton,
+  rotate:angle=>{
+   if(!opened||!group||lost)return;
+   stopFlight();setSpin(false);
+   if(zoom<=1.01){yaw=angle;refit=true;}
+   else orient(angle,pitch,orbitPivot());
+   wheelFrame();
+  },
+  reset:()=>{
+   setSpin(false);spread=controls.settings.spread;
+   if(together){assemblyAngle();positionLayers();}
+   else{yaw=realistic?.42:-.32;pitch=realistic?.42:.36;}
+   updateHint();fit();
+  },
+  detach:()=>window.Nexo3DWindow116.launch()
+ });
+ root.addEventListener('nexo:controls',()=>{controls.sync(yaw);resize();});
+ function presentation(){
+  // The study temporarily swaps the assembled view for the signal's pair.
+  // Transfer the return view too, so “Placa 3D” restores the same assembly.
+  const back=lesson?.active()?returnPair:null;
+  return {xray:!!probe?.active(),pairId:back?.id??config?.activePairId,together:back?.together??together,realistic,mountedMode,hideReader,spin,
+   yaw:back?.yaw??yaw,pitch:back?.pitch??pitch,zoom:back?1:zoom,pan:[...pan],height,spread,frame:frameCheck.checked};
+ }
+ function applyCamera(view){
+  if(!view)return;
+  if(Number.isFinite(view.yaw)&&Number.isFinite(view.pitch)){yaw=view.yaw;pitch=clamp(view.pitch,-1.45,1.45);}
+  if(view.spin){setSpin(true);schedule();return;}
+  if(Number.isFinite(view.zoom)&&view.zoom!==1&&Number.isFinite(view.height)&&view.height>0&&
+      Array.isArray(view.pan)&&view.pan.length===2&&view.pan.every(Number.isFinite)){
+   pan=[...view.pan];zoom=clamp(view.zoom,.45,32);height=view.height;autoFrame=null;
+  }
+  schedule();
+ }
 // The study uses the same scene, camera and picking as normal inspection.
  // Only this voluntary mode opens the two sides like a book.
  let lesson=null,flight=null,lessonTicket=0,returnPair=null;
@@ -54,7 +99,7 @@ export function create(store){
   lastBuffer=size;
   if(!mirrorNeeded||!w||!h)return;
   if(!mirror){
-   const copy=document.createElement('canvas');
+   const copy=document.createElement('canvas');copy.className='n3-mirror';
    copy.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
    copy.setAttribute('aria-hidden','true');
    mirror=copy.getContext('2d');
@@ -65,24 +110,34 @@ export function create(store){
   mirror.globalCompositeOperation='copy';
   mirror.drawImage(source,0,0);
  }
- function studyScene(){return {data,group,body,faces,ratio,origin,model:M()};}
+ function studyScene(){
+  return {data,group,body,faces,ratio,origin,model:M(),walls,assembly:together&&stack?.reviewed?stack:null};
+ }
  function stopFlight(){flight=null;}
  function flyTo(target,animate){
   setSpin(false);magnet=null;autoFrame=null;
-  if(!animate){
+  const startZoom=115*zoom/height;
+  const distance=Math.hypot(target.pan[0]-pan[0],target.pan[1]-pan[1]);
+  const travel=distance*Math.min(startZoom,target.zoom)/115;
+  const scaleChange=Math.abs(Math.log(startZoom/target.zoom));
+  if(!animate||(travel<.002&&scaleChange<.003&&Math.abs(target.yaw-yaw)+Math.abs(target.pitch-pitch)<.002)){
    flight=null;({yaw,pitch,pan,zoom}=target);height=115;
   }else{
    const delta=Math.atan2(Math.sin(target.yaw-yaw),Math.cos(target.yaw-yaw));
-   flight={start:performance.now(),target,delta,yaw,pitch,pan:[...pan],zoom:115*zoom/height};
+   // Pull back on long pans between the opened faces. Close neighbours
+   // keep the same magnification, e.g. the two coils of the converter.
+   const duration=clamp(390+travel*125+scaleChange*65+Math.abs(delta)*70,390,850);
+   const lift=clamp((travel-.42)*.46,0,1.25);
+   flight={start:performance.now(),target,delta,yaw,pitch,pan:[...pan],zoom:startZoom,duration,lift};
    height=115;zoom=flight.zoom;
   }
   schedule();
  }
  function stepFlight(){
   if(!flight)return false;
-  const from=flight,to=from.target,t=clamp((performance.now()-from.start)/430,0,1),e=t*t*(3-2*t);
+  const from=flight,to=from.target,t=clamp((performance.now()-from.start)/from.duration,0,1),e=t*t*(3-2*t);
   yaw=from.yaw+from.delta*e;pitch=from.pitch+(to.pitch-from.pitch)*e;
-  zoom=Math.exp(Math.log(from.zoom)*(1-e)+Math.log(to.zoom)*e);
+  zoom=Math.exp(Math.log(from.zoom)*(1-e)+Math.log(to.zoom)*e)/(1+4*from.lift*e*(1-e));
   pan=[0,1].map(i=>from.pan[i]+(to.pan[i]-from.pan[i])*e);
   if(t===1){flight=null;({yaw,pitch,pan,zoom}=to);}
   return !!flight;
@@ -93,9 +148,9 @@ export function create(store){
   lesson.exit();stopFlight();
   if(restore&&opened&&config&&renderer&&!lost){
    if(returnPair&&availablePairs().some(p=>p.id===returnPair.id)){
-    const rebuild=returnPair.together||config.activePairId!==returnPair.id;
+    const rebuild=together!==returnPair.together||config.activePairId!==returnPair.id;
     config.activePairId=returnPair.id;together=returnPair.together;
-    if(rebuild)build();
+    if(rebuild)build();else if(together)syncFrame();
     yaw=returnPair.yaw;pitch=returnPair.pitch;
    }
    fit();schedule(true);
@@ -106,33 +161,41 @@ export function create(store){
   const ticket=++lessonTicket;
   if(!opened||!renderer||lost||!config||dialog.open)return false;
   if(!lesson){
-   const module=await import('./board-3d-study105.js?v=106');
+   const module=await import('./board-3d-study105.js?v=120');
    if(ticket!==lessonTicket||!opened||!config||lost)return false;
    lesson=module.createStudy({root,stage,close,leave:endStudy,fly:flyTo,manual:stopFlight,schedule});
   }
   const state=window.NexusStudyFlow77?.presentation();
-  if(!state?.studyId||$('functionStudiesPane')?.hidden)return false;
+  if(!state?.studyId||window.NexoToolWindows.byId('functionStudiesPane')?.hidden)return false;
   if(lesson.active()){lesson.reframe();return true;}
   const owners=M().ownership(data).pins;
-  const routes=state.routes;
-  const faceIds=new Set(routes.flatMap(r=>[r.fromPinId,r.toPinId]).map(id=>owners.get(String(id))).filter(v=>v!=null));
+  // A lesson can cross the interposer after its first step. Choose once
+  // from its complete set of pads, never rebuild the GPU scene per step.
+  const study=window.NexusFunctionStudies77?.getStudy();
+  const pinIds=study?.tutorial?study.flows.flatMap(f=>[f.from.pinId,f.to.pinId]):state.routes.flatMap(r=>[r.fromPinId,r.toPinId]);
+  const faceIds=new Set(pinIds.map(id=>owners.get(String(id))).filter(v=>v!=null));
   const needed=availablePairs().find(p=>[...faceIds].every(id=>p.frontId===id||p.backId===id));
-  if(!needed)return false;
+  const multiple=!needed&&study?.tutorial&&stack?.reviewed&&[...faceIds].every(id=>
+   stack.layers.some(layer=>layer.frontId===id||layer.backId===id));
+  if(!needed&&!multiple)return false;
   setSpin(false);magnet=null;stopFlight();probe?.reset();
   returnPair={id:config.activePairId,together,yaw,pitch};
-  if(together||config.activePairId!==needed.id){
+  if(multiple){
+   if(!together){together=true;build();}
+  }else if(together||config.activePairId!==needed.id){
    together=false;config.activePairId=needed.id;build();
   }
   for(const f of faces)disposeDetail(f);
   lesson.enter(studyScene());
+  if(multiple)syncFrame();
   resize();schedule(true);return true;
  }
  function viewFit(){if(lesson?.active())lesson.reframe();else fit();}
  window.addEventListener('nexo:study-close',()=>endStudy());
  window.addEventListener('nexo:study-fit',()=>lesson?.reframe());
- function state(){return{open:opened,webgl:!!renderer&&!lost,pair:clone(current()||null),configuration:config?clone(config):null,faces:faces.map(f=>({id:f.face.id,side:f.side,z:f.mesh.position.z,pins:f.face.pins.length,contacts:f.finish?.body.visible?f.finish.body.count:0,texture:[f.surface.canvas.width,f.surface.canvas.height],detail:f.detail?{bounds:f.detail.surface.bounds,size:[f.detail.surface.canvas.width,f.detail.surface.canvas.height]}:null})),mounted:{enabled:mountedMode,realistic,art,spin,xray:probe?.status(),details:body?.userData?.details,assembly:{available:!!stack,active:together,spread,contacts:stack?.count,offsetMm:stack?.maxOffsetMm,frame:!!spacer?.mesh.visible},ready:!!metadata94,error:metadataError,scale:physicalScale,pcbThicknessMm,faces:faces.map(f=>({id:f.face.id,plans:f.plan?.plans.map(p=>({componentId:p.componentId,kind:p.kind,heightMm:p.heightMm,bbox:p.bbox})),omitted:f.plan?.omitted,stats:f.mounted?.stats}))},camera:{yaw,pitch,zoom,pan:[...pan]},frameCount,lastDrawMs:drawTime,pending:!!raf};}
+ function state(){return{open:opened,webgl:!!renderer&&!lost,pair:clone(current()||null),configuration:config?clone(config):null,faces:faces.map(f=>({id:f.face.id,side:f.side,z:f.mesh.position.z,pins:f.face.pins.length,selectedPins:f.surface.stats.selectedPinIds.length,contacts:f.finish?.body.visible?f.finish.body.count:0,texture:[f.surface.canvas.width,f.surface.canvas.height],detail:f.detail?{bounds:f.detail.surface.bounds,size:[f.detail.surface.canvas.width,f.detail.surface.canvas.height]}:null})),mounted:{enabled:mountedMode,readerHidden:hideReader,realistic,art,spin,xray:probe?.status(),details:body?.userData?.details,assembly:{available:!!stack,active:together,spread,sections:stack?.frames?.map(f=>f.count),contacts:stack?.count,direct:stack?.direct||0,offsetMm:stack?.maxOffsetMm,thicknessMm:spacer?.depthMm,frame:!!spacer?.mesh.visible},ready:!!metadata94,error:metadataError,scale:physicalScale,pcbThicknessMm,faces:faces.map(f=>({id:f.face.id,plans:f.plan?.plans.map(p=>({componentId:p.componentId,kind:p.kind,heightMm:p.heightMm,bbox:p.bbox})),omitted:f.plan?.omitted,stats:f.mounted?.stats}))},controls:{...controls.settings},camera:{yaw,pitch,zoom,pan:[...pan]},frameCount,lastDrawMs:drawTime,pending:!!raf};}
  function message(text){notice.querySelector('p').textContent=text;notice.hidden=!text;}
- function enableControls(enabled){for(const control of root.querySelectorAll('.n3-toolbar button:not([data-action=close]),.n3-toolbar select,.n3-section input,.n3-section button,.n3-probe button'))control.disabled=!enabled;}
+ function enableControls(enabled){for(const control of root.querySelectorAll('.n3-toolbar button:not([data-action=close]),.n3-toolbar select,.n3-controls116 input,.n3-controls116 button,.n3-probe button'))control.disabled=!enabled;}
  // A GPU process restart may leave the original canvas permanently lost.
  // Give the browser first chance to restore it. Replace at most one canvas
  // per opening, keeping the camera, buffers on the CPU and the selected net.
@@ -144,11 +207,34 @@ export function create(store){
   schedule();
  }
  function stopRecovery(){clearTimeout(recoveryTimer);recoveryTimer=0;}
+ // Three rebuilds its GL caches on restore. Detach the previous context's
+ // buffer/texture listeners while it is still lost, or later disposal of a
+ // shared face or chip can call deleteBuffer on the restored context.
+ // Keep the CPU arrays, map canvases, materials and instance transforms.
+ function retireGraphics(){
+  motion.dispose();
+  const assets=new Set();
+  scene?.traverse(obj=>{
+   if(obj.isInstancedMesh)assets.add(obj);
+   if(obj.geometry)assets.add(obj.geometry);
+   for(const mat of (Array.isArray(obj.material)?obj.material:[obj.material])){
+    if(!mat)continue;
+    assets.add(mat);
+    if(mat.map?.isTexture)assets.add(mat.map);
+    if(mat.uniforms?.atlas?.value?.isTexture)assets.add(mat.uniforms.atlas.value);
+   }
+  });
+  for(const asset of assets)asset.dispose();
+ }
  function resumeGraphics(){
   stopRecovery();lost=false;renderer.domElement.style.visibility='';
   if(!opened)return;
   enableControls(true);mountedButton.disabled=!metadata94;message('');
-  if(!faces.length)build();else if(lesson?.active())lesson.attach(studyScene());
+  if(!faces.length)build();
+  else{
+   if(realistic)motion.prepare(group);
+   if(lesson?.active())lesson.attach(studyScene());
+  }
   resize();schedule(true);
  }
  function queueRecovery(){
@@ -187,6 +273,7 @@ export function create(store){
    pointers.clear();gesture=magnet=null;
    if(raf)cancelAnimationFrame(raf);raf=0;clearTimeout(detailTimer);
    canvas.style.visibility='hidden';
+   retireGraphics();
    message(replaced?'O 3D foi interrompido de novo. Volte ao mapa 2D e reabra o modelo para tentar novamente.':'Restaurando a placa 3D. Você pode continuar usando o mapa 2D.');
    queueRecovery();
   });
@@ -238,44 +325,54 @@ export function create(store){
  // resize the Canvas, so replace its texture rather than uploading into an old
  // allocation (which leaves stale, stretched detail after repeated zooms).
  function updateDetailTexture(d){const canvas=d.surface.canvas;if(d.width===canvas.width&&d.height===canvas.height){d.texture.needsUpdate=true;return;}const old=d.texture;d.texture=new THREE.CanvasTexture(canvas);d.texture.colorSpace=THREE.SRGBColorSpace;d.texture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());d.width=canvas.width;d.height=canvas.height;if(d.mesh.material.isShaderMaterial)d.mesh.material.uniforms.atlas.value=d.texture;else d.mesh.material.map=d.texture;d.mesh.material.needsUpdate=true;old.dispose();}
- function disposeMeshes(){lesson?.detach();motion.dispose();probe?.reset();artController?.abort();artController=null;art="off";clearTimeout(detailTimer);detailTimer=0;for(const f of faces){disposeDetail(f);f.finish?.dispose();f.mounted?.dispose();f.mesh.geometry.dispose();f.mesh.material.dispose();f.texture.dispose();f.surface.dispose();}faces=[];for(const wall of walls){wall.geometry.dispose();wall.material.dispose();}walls=[];body=null;spacer?.dispose();spacer=null;group?.clear();renderer?.renderLists.dispose();}
- function viewOptions(){const board=window.JCIDBoardView;return{viewCache,maxSize:quality,appearance:board.getAppearance(),state:board.getState(),isolation:board.getNetColorIsolation(),netColors:new Map((board.getEffectiveNetColors?.()||[]).map(n=>[n.id,n])),classifier:window.JCIDPadKinds.create(data,data.ncDisplay||window.JCID_NC_DISPLAY),readingsRevision,readings:(pin,mode)=>readingsStore?.get(pin.id)?.[mode]||(mode==='diode'?(data.readings||window.JCID_READINGS)?.pins?.[pin.id]:null)};}
+ function disposeMeshes(){refit=resumeProbe=false;otherPair=markerPoint=null;other.remove();marker.remove();lesson?.detach();motion.dispose();probe?.reset();artController?.abort();artController=null;art="off";clearTimeout(detailTimer);detailTimer=0;for(const f of faces){disposeDetail(f);f.finish?.dispose();f.mounted?.dispose();f.mesh.geometry.dispose();f.mesh.material.dispose();f.texture.dispose();f.surface.dispose();}faces=[];for(const wall of walls){wall.geometry.dispose();wall.material.dispose();}walls=[];body=null;spacer?.dispose();spacer=null;group?.clear();renderer?.renderLists.dispose();}
+ function viewOptions(){const board=window.JCIDBoardView;return{viewCache,followLine11:!!board.followLine11?.(),maxSize:together&&stack?.reviewed?Math.min(quality,mobile()?1024:1536):quality,appearance:board.getAppearance(),state:board.getState(),isolation:board.getNetColorIsolation(),netColors:new Map((board.getEffectiveNetColors?.()||[]).map(n=>[n.id,n])),classifier:window.JCIDPadKinds.create(data,data.ncDisplay||window.JCID_NC_DISPLAY),readingsRevision,readings:(pin,mode)=>readingsStore?.get(pin.id)?.[mode]||(mode==='diode'?(data.readings||window.JCID_READINGS)?.pins?.[pin.id]:null)};}
  function sourceBoardId94(){const active=window.JCID_ACTIVE_BOARD,item=window.JCID_DEVICES?.models?.find(m=>m.id===active?.modelId)?.children?.find(i=>i.id===active?.id);return data?.nexusSourceItemId||item?.nexusSourceItemId;}
  function positionLayers(){
   if(!together||!stack)return;
   const mm=physicalScale.unitsPerMm*ratio;
   const shift=(gap+pcbThicknessMm*mm+spread*.01*spreadMm*mm)*.5;
-  for(const [i,wall] of walls.entries())wall.position.z=i===0?shift:-shift;
+  for(const [i,wall] of walls.entries()){
+   const layer=stack.layers[i];
+   // The Lift BGA closes against the main board, independently of the
+   // Loft spacer. At full separation both daughterboards line up.
+   const lift=layer.directGapMm==null?0:Math.max(0,gap-layer.directGapMm*mm)*(1-spread*.01);
+   wall.position.z=(layer.deck??(i===0?1:-1))*shift+lift;
+  }
   for(const f of faces){
    const z=walls[f.level].position.z;
    f.mesh.position.z=f.baseZ+z;
    if(f.mounted)f.mounted.group.position.z=z;
    if(f.detail)f.detail.mesh.position.z=f.mesh.position.z+(f.side==='front'?.004:-.004);
   }
-  distance.value=String(spread);
+  distance.value=String(spread);controls.separation();
   distance.setAttribute('aria-valuetext',spread===0?'Juntas':spread+'% de separação');
   syncFrame();
  }
  function syncFrame(){
   if(!spacer)return;
   const board=window.JCIDBoardView;
-  spacer.mesh.visible=frameCheck.checked&&!board.getNetColorIsolation()?.enabled&&board.getState().objects?.components!==false;
+  spacer.mesh.visible=!lesson?.active()&&frameCheck.checked&&!board.getNetColorIsolation()?.enabled&&board.getState().objects?.components!==false;
  }
  function changeSpread(value){
   if(!together)return;
-  setSpin(false);spread=clamp(Number(value),0,100);
-  if(spread>0&&Math.abs(Math.sin(yaw))<.30&&Math.abs(pitch)<.35){
+  setSpin(false);distance.value=String(value);spread=clamp(Number(value),0,100);
+  if(controls.settings.angle===null&&spread>0&&Math.abs(Math.sin(yaw))<.30&&Math.abs(pitch)<.35){
    yaw=Math.cos(yaw)>=0?-.86:Math.PI-.86;pitch=.39;
   }
-  positionLayers();if(zoom<=1.01)fit();else schedule();
+  positionLayers();if(zoom<=1.01){zoom=1;pan=[0,0];refit=true;}wheelFrame();
  }
  distance.addEventListener('input',()=>changeSpread(distance.value));
  frameCheck.addEventListener('change',()=>{syncFrame();updateHint();schedule();});
+ function assemblyAngle(){
+  const wide=stack?.reviewed&&stage.clientWidth>stage.clientHeight*1.1;
+  yaw=wide?-.66:-.87;pitch=wide?.19:.39;
+ }
  function switchAssembly(on){
   if(on&&!stack)return;
   together=!!on;setSpin(false);
-  yaw=together?-.87:.42;pitch=together?.39:.42;
-  if(together&&spread<1)spread=100;
+  if(together)assemblyAngle();else{yaw=.42;pitch=.42;}
+  if(controls.settings.angle!==null)yaw=controls.settings.angle*Math.PI/180;
   build();fit();
  }
  function requestArt(){
@@ -302,12 +399,12 @@ export function create(store){
   if(!current())return;
   setSpin(false);const inAssembly=together;together=false;realistic=!realistic;
   realButton.setAttribute('aria-pressed',String(realistic));
-  build();if(inAssembly){yaw=.42;pitch=.42;fit();}else resize();
+  build();if(inAssembly){yaw=controls.settings.angle===null ? .42 : controls.settings.angle*Math.PI/180;pitch=.42;fit();}else resize();
  }
  function boardMaterial(texture,side,detail=false){
   return realistic?studioMaterial('board',{texture,side,detail}):new THREE.MeshBasicMaterial({map:texture,side,transparent:detail,depthWrite:!detail});
  }
- function build(){
+ function build(openStack=false){
   disposeMeshes();root.classList.toggle('n3-real',realistic);const pair=current();if(!pair||!renderer||lost){stack=null;section.hidden=assemblyButton.hidden=true;return;}
   const options=viewOptions(),settings={boardId:window.JCID_ACTIVE_BOARD?.id,sourceBoardId:sourceBoardId94(),evidence:evidence94};
   const planner=window.Nexo3DMounted94.planner(data,catalog94,settings);
@@ -316,12 +413,24 @@ export function create(store){
   const visible=options.state.visibleFaces;
   const allowedAssemblyPairs=availablePairs().filter(p=>!Array.isArray(visible)||[p.frontId,p.backId].every(id=>visible.includes(String(id))));
   stack=realistic&&metadata94?matchAssembly(data,allowedAssemblyPairs,M(),unit):null;
+  if(openStack&&stack?.reviewed){
+   together=true;
+   assemblyAngle();
+  }
   if(!stack)together=false;
+  const assembled=together&&stack.reviewed;
+  assemblyButton.querySelector('span').textContent=assembled?'Solo':'Conjunto';
+  assemblyButton.title=assembled?'Ver apenas a placa selecionada':stack?.reviewed?'Mostrar as placas com o interposer':'Conjunto das duas placas';
+  assemblyButton.setAttribute('aria-label',assembled?'Solo':assemblyButton.title);
+  // The exploded view may have six faces. Limit the base surfaces here;
+  // zoom still uses the separate high-resolution detail pass.
+  options.maxSize=assembled?Math.min(quality,mobile()?1024:1536):quality;
   assemblyButton.hidden=!stack;assemblyButton.setAttribute('aria-pressed',String(together));
   section.hidden=!together;frameCheck.parentNode.hidden=!stack?.frame.length;
+  frameCheck.parentNode.lastChild.textContent=stack?.reviewed?' Interposer':' Moldura';
   refreshSelector();
   const layers=(together?stack.layers:[pair]).map(p=>[
-   M().createFace(data,p.frontId,p.frontTransform),M().createFace(data,p.backId,p.backTransform)
+   layerFace(data,p,'front',M()),layerFace(data,p,'back',M())
   ]);
   const b=layers.flat().map(f=>f.bbox).reduce((a,b)=>[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[2],b[2]),Math.max(a[3],b[3])]);
   origin=[(b[0]+b[2])/2,(b[1]+b[3])/2];extent=Math.max(b[2]-b[0],b[3]-b[1],1);ratio=100/extent;
@@ -329,14 +438,27 @@ export function create(store){
   pcbThicknessMm=byLayer[0][0]?.pcbThicknessMm||.8;
   const thickness=pcbThicknessMm*unit*ratio;
   if(together){
-   spreadMm=clamp(2.06*(b[2]-b[0])/unit,25,42);
-   const tallest=f=>f.plans.reduce((v,p)=>Math.max(v,p.heightMm||0),0);
-   gap=(tallest(byLayer[0][1])+tallest(byLayer[1][0])+.12)*unit*ratio;
-   spacer=makeSpacer(stack,origin,ratio,Math.max(gap*.88,gap-.1*unit*ratio),M());
+   const room=stack.reviewed&&stage.clientWidth>stage.clientHeight*1.1;
+   // The broad L boards need more travel than a narrow sandwich.
+   // At the initial camera angle the centre frame must clear BOTH decks.
+   const full=!!(window.NexoTwelve114.profile(data)||window.NexoSeries115.profile(data)),span=(b[2]-b[0])/unit;
+   spreadMm=room?clamp(2.93*span,55,full?126:86):clamp(2.06*span,25,full?85:42);
+   // The SIM cage sits on the exposed extension of this board. No
+   // opposite deck lies over it, so it does not set the spacer depth.
+   const tallest=f=>f.plans.reduce((v,p)=>stack.reviewed&&p.packageStyle==='sim-deck'?
+    v:Math.max(v,p.heightMm||0),0);
+   const heights=deck=>Math.max(...byLayer.map((plans,i)=>{
+    if((stack.layers[i].deck??(i===0?1:-1))!==deck)return 0;
+    return tallest(plans[deck===1?1:0]);
+   }));
+   gap=(heights(1)+heights(-1)+.12)*unit*ratio;
+   const depth=Math.max(gap*.88,gap-.1*unit*ratio);
+   spacer=makeSpacer(stack,origin,ratio,depth,M());
+   if(spacer)spacer.depthMm=depth/(unit*ratio);
    if(spacer)group.add(spacer.mesh);
   }
   layers.forEach((prepared,level)=>{
-  const plans=byLayer[level],bores=realistic?findBores(prepared,unit,M().point):[];
+  const plans=byLayer[level],bores=realistic?findBores(prepared,unit,M().point,data):[];
   prepared.forEach((face,index)=>{
    const shape=contours(face,origin,ratio,bores),geometry=new THREE.ShapeGeometry(shape);
    const studio=realistic?{plans:plans[index].plans,unit,mounted:mountedMode,holes:bores.map(h=>({...h,center:M().point(face.inverse,h.center)}))}:null;
@@ -346,9 +468,9 @@ export function create(store){
    const texture=new THREE.CanvasTexture(surface.canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
    const material=boardMaterial(texture,index===0?THREE.FrontSide:THREE.BackSide);
    const mesh=new THREE.Mesh(geometry,material);mesh.position.z=index===0?thickness/2:-thickness/2;mesh.userData.faceIndex=faces.length;group.add(mesh);
-   const finish=realistic?contactFinish(face,origin,ratio,unit,index?-1:1,M().point,options.classifier):null;
+   const finish=realistic?contactFinish(face,origin,ratio,unit,index?-1:1,M().point,options.classifier,stack?.reviewed&&window.NexoSeries115.profile(data)?.group):null;
    if(finish){mesh.add(finish.body);finish.update(options);}
-   faces.push({finish,level,baseZ:mesh.position.z,face,surface,studio,texture,mesh,side:index===0?'front':'back',plan:plans[index],mounted:null});
+   faces.push({finish,level,baseZ:mesh.position.z,face,surface,studio,texture,mesh,classifier:options.classifier,side:index===0?'front':'back',plan:plans[index],reader:plans[index].plans.find(p=>p.coversChips),mounted:null});
   });
   if(realistic){body=boardEdge(prepared,origin,ratio,thickness,bores,unit,M().point);group.add(body);}
   else{
@@ -362,8 +484,10 @@ export function create(store){
   positionLayers();if(lesson?.active())lesson.attach(studyScene());lastSignature='';updateHint();schedule(true);
  }
  async function loadMetadata94(){
-  if(metadata94)return metadata94;metadataError='';const abort=new AbortController(),timeout=setTimeout(()=>abort.abort(),15000);
-  try{const responses=await Promise.all(['board-3d-catalog94.json','board-3d-evidence94.json'].map(path=>fetch(new URL(path,import.meta.url),{signal:abort.signal}).then(r=>{if(!r.ok)throw Error('Dados de montagem indisponíveis');return r.json();})));const compact=responses[0];if(!Array.isArray(compact?.rows)||!Array.isArray(compact.columns)||!compact.columns.includes('boardIds')||!Array.isArray(compact.boardGroups)||!compact.boardGroups.every(Array.isArray)||!Array.isArray(compact.documents)||!responses[1]?.boards)throw Error('Dados de montagem inválidos');catalog94={compact};evidence94=responses[1];metadata94=true;return true;}catch(error){metadataError=error.name==='AbortError'?'Tempo esgotado ao abrir os dados de montagem':error.message;return false;}finally{clearTimeout(timeout);}
+  if(metadata94)return true;
+  metadataError='';
+  try{const result=await loadAssembly();catalog94=result.catalog;evidence94=result.evidence;metadata94=true;return true;}
+  catch(error){metadataError=error.message;return false;}
  }
  function focusNetwork(box){
   const center=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3());
@@ -373,22 +497,80 @@ export function create(store){
   zoom=clamp(height/(Math.max((size.x+size.z*.45)/Math.max(aspect,.15),size.y+size.z*.45,4.7)*1.68),1,17);
   schedule();
  }
+ // Route information exists only for the individual iPhone 11 map.
+ // Locate a selected via even if a mounted component obscures its pad.
+ function prepareLine(state){
+  markerPoint=otherPair=null;
+  if(marker.isConnected)marker.remove();
+  if(other.isConnected)other.remove();
+  const line=window.JCIDBoardView.lineDetails?.();
+  if(!line||together||lesson?.active())return;
+  if(line.viaLabel&&state.objects.vias&&state.selectionTracks){
+   const pin=data.pins[state.pin],owner=M().ownership(data).pins.get(String(pin.id));
+   const face=faces.find(f=>f.face.id===owner);
+   if(face){
+    const [x,y]=M().point(face.face.transform,pin.x,pin.y);
+    marker.hidden=true;stage.append(marker);
+    markerPoint={mesh:face.mesh,p:new THREE.Vector3((x-origin[0])*ratio,(y-origin[1])*ratio,0)};
+   }
+  }
+  if(!probe?.status().available||!line.boards.logic||!line.boards.rf)return;
+  const deck=window.NexoLine11.deck;
+  const which=p=>deck(p.frontId)===deck(p.backId)?deck(p.frontId):null;
+  const here=which(current()),there=here==='logic'?'rf':'logic';
+  const pair=here&&availablePairs().find(p=>which(p)===there);
+  if(!pair)return;
+  otherPair=pair;
+  const n=line.boards[there],name=there==='rf'?'RF':'Lógica';
+  other.textContent='Ver '+name+' · '+n;
+  other.title='Abrir o Raio X na outra placa com '+n+(n===1?' trecho':' trechos');
+  other.hidden=false;stage.querySelector('.n3-probe').append(other);
+ }
+ function renderVia(){
+  if(!markerPoint)return;
+  if(probe.active()||lesson?.active()){marker.hidden=true;return;}
+  const v=markerPoint.p.clone().applyMatrix4(markerPoint.mesh.matrixWorld).project(camera);
+  marker.hidden=Math.abs(v.x)>1||Math.abs(v.y)>1;
+  if(!marker.hidden)marker.style.transform='translate('+((1+v.x)*stage.clientWidth/2)+'px,'+((1-v.y)*stage.clientHeight/2)+'px)';
+ }
+ other.addEventListener('click',()=>{
+  if(!otherPair||!opened||lost)return;
+  setSpin(false);config.activePairId=otherPair.id;
+  build();resumeProbe=true;fit();
+ });
  function updateHint(){
   const controls=mobile()?'Arraste para girar · pinça para ampliar':'Arraste para girar · botão direito para mover · roda para ampliar';
+  const line=window.JCIDBoardView.lineDetails?.();
   if(probe?.active()){
-   hint.textContent='Somente trechos do mapa · profundidade ilustrativa';
+   const detail=probe.status();
+   const partial=line&&otherPair?detail.tracks+' de '+line.count+' trechos nesta placa':null;
+   hint.textContent=(partial||'Somente trechos do mapa')+' · profundidade ilustrativa';
    hint.title='O raio X mostra os pads e os trechos registrados. Interrupções no desenho não comprovam uma falha na placa.';
    return;
   }
+  if(line&&!line.hasDrawing){
+   hint.textContent=line.name+' · sem traçado no arquivo';
+   hint.title='O mapa indica os pontos da rede, sem segmentos nem arcos para desenhar o percurso.';
+   return;
+  }
+  if(markerPoint&&line?.viaLabel){
+   hint.textContent='Via · '+line.viaLabel+(line.bottom?' · sem traçado em Bottom':'');
+   hint.title='O círculo indica a posição da via, inclusive sob componentes montados.';
+   return;
+  }
   if(together){
-   hint.textContent=stack.count+' contatos alinhados · '+(spacer?.mesh.visible?'Moldura e alturas estimadas':'Alturas estimadas');
-   hint.title='A separação é ilustrativa. As posições coincidem por número e geometria dos pads. Os nomes de redes originais foram mantidos.';
+   hint.textContent=stack.reviewed?
+    stack.count+(stack.direct?' contatos + '+stack.direct+' no Lift':' pontos de alinhamento')+' · '+(spacer?.mesh.visible?'Interposer e alturas estimados':'Alturas estimadas'):
+    stack.count+' contatos alinhados · '+(spacer?.mesh.visible?'Moldura e alturas estimadas':'Alturas estimadas');
+   hint.title='A separação é ilustrativa. As placas são alinhadas pelos contatos do interposer. Os nomes originais das redes foram mantidos.';
    return;
   }
   if(realistic&&mountedMode){
-   const details=art==='ready'?'Gravações do mapa':'Montagem estimada';
+   const illustrated=art==='ready'&&window.JCIDBoardView.get3DImageSource?.()?.drawings;
+   const details=art==='ready'?(illustrated?'Ilustração dos componentes':'Gravações do mapa'):'Montagem estimada';
    hint.textContent=details+' · '+(art==='ready'?'Alturas estimadas · ':'')+(mobile()?'Pinça para ampliar':'Arraste para girar');
-   hint.title='Tampas com desenhos do mapa quando disponíveis. Formas, alturas e materiais aproximados. Desative Realista para consultar a vista técnica.';
+   hint.title=illustrated?'Desenhos baseados no mapa e no esquemático. Formas e alturas aproximadas. Desative Realista para consultar a vista técnica.':
+    'Tampas com desenhos do mapa quando disponíveis. Formas, alturas e materiais aproximados. Desative Realista para consultar a vista técnica.';
    return;
   }
   hint.textContent=mountedMode?'Peças e espessura estimadas · posições sem identificação ficam livres':metadataError?'Placa 3D · montagem indisponível; reabra para tentar novamente':controls;
@@ -396,11 +578,31 @@ export function create(store){
  }
  function mountComponents(){
   if(!mountedMode||!metadata94)return;
-  for(const f of faces)if(!f.mounted){f.mounted=createMountedGroup({data,face:f.face,plans:f.plan.plans,ratio,origin,z:f.baseZ,side:f.side,realistic,unitsPerMm:physicalScale.unitsPerMm});f.mesh.parent.add(f.mounted.group);}
+  for(const f of faces)if(!f.mounted){f.mounted=createMountedGroup({data,face:f.face,classifier:f.classifier,plans:f.plan.plans,ratio,origin,z:f.baseZ,side:f.side,realistic,unitsPerMm:physicalScale.unitsPerMm});f.mesh.parent.add(f.mounted.group);}
   if(realistic)motion.prepare(group);
   positionLayers();updateMounted();requestArt();
  }
- function updateMounted(){syncFrame();const state=window.JCIDBoardView.getState();for(const f of faces)if(f.mounted){f.mounted.group.visible=mountedMode&&state.objects?.components!==false;f.mounted.update({selectedId:state.component,selectedIds:f.surface.stats.selectedComponentIds,visibleIds:f.surface.stats.allowedComponentIds});}}
+ function updateMounted(){
+  syncFrame();
+  const state=window.JCIDBoardView.getState(),on=mountedMode&&state.objects?.components!==false;
+  readerButton.hidden=!on||!faces.some(f=>f.reader);
+  if(!readerButton.hidden){
+   const caption=hideReader?'Mostrar SIM':'Ocultar SIM';
+   if(readerButton.textContent!==caption){
+    readerButton.textContent=caption;
+    readerButton.title=hideReader?'Recolocar o leitor SIM':'Ocultar o leitor SIM para ver os CIs sob ele';
+   }
+  }
+  for(const f of faces)if(f.mounted){
+   f.mounted.group.visible=on;
+   let visibleIds=f.surface.stats.allowedComponentIds;
+   if(hideReader&&f.reader){
+    const id=String(f.reader.componentId);
+    visibleIds=(visibleIds||f.plan.plans.map(p=>p.componentId)).filter(v=>String(v)!==id);
+   }
+   f.mounted.update({selectedId:state.component,selectedIds:f.surface.stats.selectedComponentIds,visibleIds});
+  }
+ }
  function toggleMounted(){if(!metadata94)return;mountedMode=!mountedMode;mountedButton.setAttribute('aria-pressed',String(mountedMode));for(const f of faces)if(f.studio)f.studio.mounted=mountedMode;
   if(mountedMode)mountComponents();updateMounted();updateHint();schedule(true);}
  function resize(){if(!opened||!renderer||lost)return;const r=stage.getBoundingClientRect();if(r.width<1||r.height<1)return;if(autoFrame&&zoom===1&&pan[0]===0&&pan[1]===0&&Math.abs(autoFrame.aspect-r.width/r.height)>.002)measureFrame();
@@ -414,8 +616,9 @@ export function create(store){
   motion.resize(renderer,w,h,dpr);
   updateCamera();schedule();}
  function updateCamera(){if(!camera)return;const r=stage.getBoundingClientRect(),aspect=r.width/Math.max(1,r.height);camera.left=-height*aspect/2;camera.right=height*aspect/2;camera.top=height/2;camera.bottom=-height/2;camera.zoom=zoom;camera.position.x=-pan[0];camera.position.y=-pan[1];camera.updateProjectionMatrix();camera.updateMatrixWorld();applyOrientation();}
- let autoFrame=null;
+ let autoFrame=null,refit=false;
  function measureFrame(){
+  refit=false;
   // Auto-spin sweeps the untilted X/Z bounds before the screen-space tilt.
   // Include the separated PCBs and reserve their vertical envelope as well.
   if(spin)applyOrientation(0,0);else applyOrientation();
@@ -433,18 +636,28 @@ export function create(store){
   if(!group||!opened||!renderer||lost)return;
   magnet=null;for(const f of faces)disposeDetail(f);pan=[0,0];zoom=1;measureFrame();resize();
  }
- function signature(){const board=window.JCIDBoardView,s=board.getState();return JSON.stringify([s.component,s.pin,s.net,s.layers,s.objects,s.toolNets,s.toolComponents,s.markedComponents,board.getAppearance(),board.getEffectiveNetColors?.(),board.getNetColorIsolation(),readingsRevision]);}
+ function signature(){const board=window.JCIDBoardView,s=board.getState();return JSON.stringify([s.component,s.pin,s.net,s.layers,s.selectionTracks,s.objects,s.toolNets,s.toolComponents,s.markedComponents,board.getAppearance(),board.getEffectiveNetColors?.(),board.getNetColorIsolation(),readingsRevision]);}
  function schedule(dirty=false){textureDirty=textureDirty||dirty;if(!opened||lost||raf||document.hidden)return;raf=requestAnimationFrame(draw);}
  function detailTextScale(crop,maxSize){const texels=maxSize/Math.max(crop[2]-crop[0],crop[3]-crop[1]),screen=ratio*zoom*stage.clientHeight/height;return clamp(texels/Math.max(.000001,screen),.5,8);}
  function draw(){raf=0;if(!opened||lost||!renderer)return;const started=performance.now();
-  if(spin){if(spinTime)yaw+=Math.min(66,started-spinTime)*.00048;spinTime=started;}
+  // A slider may send several input events before a single frame.
+  if(refit){refit=false;if(group&&zoom<=1.01&&!lesson?.active())measureFrame();}
+  if(spin){if(spinTime)yaw+=Math.min(66,started-spinTime)*.00048*controls.settings.speed;spinTime=started;}
   const moving=stepFlight()||stepMagnet()||spin,sig=signature();if(textureDirty||lastSignature!==sig){const options=viewOptions();for(const f of faces){if(f.surface.refresh(options))f.texture.needsUpdate=true;f.finish?.update(options);if(f.detail){const maxSize=mobile()?2048:3072;if(f.detail.surface.refresh({...options,maxSize,textScale:detailTextScale(f.detail.surface.bounds,maxSize)}))updateDetailTexture(f.detail);}}updateMounted();
-   if(realistic&&!together&&!lesson?.active())probe.prepare(data,faces,M(),origin,ratio,physicalScale.unitsPerMm,options.state);
-   updateHint();lastSignature=sig;textureDirty=false;}renderer.setClearColor(realistic?0:window.JCIDBoardView.getAppearance().background,realistic?0:1);updateCamera();probe.draw(camera);
+   if(realistic&&!together&&!lesson?.active())probe.prepare(data,faces,M(),origin,ratio,physicalScale.unitsPerMm,options.state,window.JCIDBoardView.lineDetails?.()?window.NexoLine11:null);
+   prepareLine(options.state);
+   if(resumeProbe){resumeProbe=false;if(!probe.active()&&probe.status().available)probe.toggle();}
+   updateHint();lastSignature=sig;textureDirty=false;}renderer.setClearColor(realistic?0:window.JCIDBoardView.getAppearance().background,realistic?0:1);updateCamera();probe.draw(camera);renderVia();
+  if(!lesson?.active())controls.sync(yaw);
   const interacting=moving||!!gesture?.moved||!!wheelTimer;
-  motion.draw(renderer,scene,camera,interacting);present();
-  lesson?.draw(camera,group);
+  renderScene(interacting);
   frameCount++;drawTime=performance.now()-started;clearTimeout(detailTimer);detailTimer=0;if(moving)schedule();else detailTimer=setTimeout(updateDetails,160);}
+ function renderScene(interacting){
+  const drawBoard=()=>motion.draw(renderer,scene,camera,interacting);
+  if(lesson?.active()){
+   lesson.draw({renderer,scene,camera,group,traveling:!!flight,interacting,drawBoard,present});
+  }else{drawBoard();present();}
+ }
  // Redraw only the visible area at high resolution once a gesture settles.
  // Orbit/pan itself reuses GPU textures; no full-board Canvas repaint per frame.
  function updateDetails(){
@@ -461,12 +674,13 @@ export function create(store){
    const d=f.detail,bb=d.surface.bounds,contour=[[bb[0],bb[1]],[bb[2],bb[1]],[bb[2],bb[3]],[bb[0],bb[3]]].map(p=>M().point(f.face.transform,p)),shape=new THREE.Shape(contour.map(p=>new THREE.Vector2((p[0]-origin[0])*ratio,(p[1]-origin[1])*ratio))),g=new THREE.ShapeGeometry(shape),position=g.attributes.position,uv=[];
    for(let i=0;i<position.count;i++){const q=M().point(f.face.inverse,position.getX(i)/ratio+origin[0],position.getY(i)/ratio+origin[1]);uv.push((q[0]-bb[0])/(bb[2]-bb[0]),(q[1]-bb[1])/(bb[3]-bb[1]));}g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));d.mesh.geometry.dispose();d.mesh.geometry=g;changed=true;
   }
-  if(changed&&opened){renderer.render(scene,camera);present();frameCount++;}
+  if(changed&&opened){renderScene(false);frameCount++;}
  }
  function ray(x,y){if(!opened||lost||!renderer||!current())return null;updateCamera();const r=renderer.domElement.getBoundingClientRect();pointer.set((x-r.left)/r.width*2-1,-(y-r.top)/r.height*2+1);raycaster.setFromCamera(pointer,camera);const pickable=[...faces.map(f=>f.mesh),...walls,...(spacer?.mesh.visible?[spacer.mesh]:[]),...faces.filter(f=>f.mounted?.group.visible).map(f=>f.mounted.group)];const hits=raycaster.intersectObjects(pickable,true);let first=null;for(const candidate of hits){if(candidate.object.name==='nexo-contact-finish')continue;const mountedFace=faces.find(f=>f.mounted?.group.children.includes(candidate.object));if(mountedFace){const pick=mountedFace.mounted.pick(candidate);if(pick)return{f:mountedFace,pick};continue;}first=candidate;break;}if(!first||walls.includes(first.object)||first.object===spacer?.mesh||first.object.parent===spacer?.mesh)return null;const f=faces[first.object.userData.faceIndex];if(!f)return null;const p=f.mesh.worldToLocal(first.point.clone()),source=M().point(f.face.inverse,p.x/ratio+origin[0],p.y/ratio+origin[1]);return{f,source};}
  function pickAt(x,y){const hit=ray(x,y);if(!hit)return null;const pick=hit.pick||hit.f.surface.pickDetailed(...hit.source);return pick?{...pick,side:hit.f.side,boardId:hit.f.face.id}:null;}
  function selectAt(x,y){const hit=pickAt(x,y),board=window.JCIDBoardView;if(hit?.blocked)return;ownSelection=true;try{const visible=board.getState().visibleFaces;if(hit&&(hit.pinId!=null||hit.componentId!=null)&&Array.isArray(visible)&&!visible.includes(String(hit.boardId)))board.setVisibleFaces?.([...visible,String(hit.boardId)],{fit:false});if(hit?.pinId!=null){
-   if(dual())board.focusPinById(hit.pinId);else board.selectReadingPin(hit.pinId);
+   if(hit.via)board.selectLineVia(hit.pinId,dual());
+   else if(dual())board.focusPinById(hit.pinId);else board.selectReadingPin(hit.pinId);
   }else if(hit?.componentId!=null){
    if(dual())board.focusComponentById(hit.componentId);else board.selectComponentById(hit.componentId);
   }else board.clearSelection();}finally{ownSelection=false;}schedule(true);}
@@ -474,29 +688,54 @@ export function create(store){
   if(lesson?.active())return;
   setSpin(false);
   if(!opened||!config?.pairs.length||!renderer||lost)return;const state=window.JCIDBoardView.getState(),owners=M().ownership(data);let pin=data.pins[state.pin],component=data.components.find(c=>c.id===(pin?.part??state.component));
-  if(!component&&state.net!=null){const shown=current(),front=Math.cos(yaw)>=0,preferred=front?shown.frontId:shown.backId,paired=new Set(availablePairs().flatMap(p=>[p.frontId,p.backId])),candidates=data.pins.filter(p=>p.net===state.net&&!p.via&&paired.has(owners.components.get(String(p.part))));pin=candidates.find(p=>owners.components.get(String(p.part))===preferred)||candidates.find(p=>[shown.frontId,shown.backId].includes(owners.components.get(String(p.part))))||candidates[0];component=pin&&data.components.find(c=>c.id===pin.part);}
-  if(!component)return;const owner=owners.components.get(String(component.id)),pair=availablePairs().find(p=>p.frontId===owner||p.backId===owner);if(!pair)return;
+  const via=pin?.via&&window.JCIDBoardView.lineDetails?.()&&state.objects.vias;
+  if(!via&&!component&&state.net!=null){const shown=current(),front=Math.cos(yaw)>=0,preferred=front?shown.frontId:shown.backId,paired=new Set(availablePairs().flatMap(p=>[p.frontId,p.backId])),candidates=data.pins.filter(p=>p.net===state.net&&!p.via&&paired.has(owners.components.get(String(p.part))));pin=candidates.find(p=>owners.components.get(String(p.part))===preferred)||candidates.find(p=>[shown.frontId,shown.backId].includes(owners.components.get(String(p.part))))||candidates[0];component=pin&&data.components.find(c=>c.id===pin.part);}
+  if(!component&&!via)return;
+  const owner=via?owners.pins.get(String(pin.id)):owners.components.get(String(component.id)),pair=availablePairs().find(p=>p.frontId===owner||p.backId===owner);if(!pair)return;
   if(together||pair.id!==config.activePairId){together=false;config.activePairId=pair.id;refreshSelector();build();store.save(data,config);}
-  yaw=pair.backId===owner?Math.PI:0;pitch=0;fit();const transform=pair.frontId===owner?pair.frontTransform:pair.backTransform,b=component.bbox,cx=pin?.x??(b[0]+b[2])/2,cy=pin?.y??(b[1]+b[3])/2,xy=M().point(transform,cx,cy),position=new THREE.Vector3((xy[0]-origin[0])*ratio,(xy[1]-origin[1])*ratio,0);group.localToWorld(position);pan=[-position.x,-position.y];const r=stage.getBoundingClientRect(),target=Math.max((b[2]-b[0])*ratio/(r.width/r.height),(b[3]-b[1])*ratio,3);zoom=clamp(height/(target*1.8),1,24);schedule(true);
+  yaw=pair.backId===owner?Math.PI:0;pitch=0;fit();const transform=pair.frontId===owner?pair.frontTransform:pair.backTransform,b=via?pin.bbox:component.bbox,cx=pin?.x??(b[0]+b[2])/2,cy=pin?.y??(b[1]+b[3])/2,xy=M().point(transform,cx,cy),position=new THREE.Vector3((xy[0]-origin[0])*ratio,(xy[1]-origin[1])*ratio,0);group.localToWorld(position);pan=[-position.x,-position.y];const r=stage.getBoundingClientRect(),target=Math.max((b[2]-b[0])*ratio/(r.width/r.height),(b[3]-b[1])*ratio,3);zoom=clamp(height/(target*1.8),1,24);schedule(true);
  }
  function projectPin(id){const pin=data?.pins[id];if(!opened||!pin)return null;const f=faces.find(f=>f.face.pins.some(p=>p.id===id));if(!f)return null;updateCamera();const q=M().point(f.face.transform,pin.x,pin.y),p=new THREE.Vector3((q[0]-origin[0])*ratio,(q[1]-origin[1])*ratio,0);f.mesh.localToWorld(p);p.project(camera);const r=renderer.domElement.getBoundingClientRect();return{x:r.left+(p.x+1)*r.width/2,y:r.top+(1-p.y)*r.height/2,side:f.side};}
- function refreshSelector(){selector.replaceChildren();const allowed=availablePairs();for(const [i,p]of(config?.pairs||[]).entries()){if(!allowed.includes(p))continue;const option=new Option('Placa '+(i+1),p.id);option.selected=p.id===config.activePairId;selector.add(option);}if(stack){const option=new Option('Conjunto','__assembly');selector.add(option);if(together)option.selected=true;}
+ function refreshSelector(){
+  selector.replaceChildren();const allowed=availablePairs();
+  for(const [i,p] of (config?.pairs||[]).entries()){
+   if(!allowed.includes(p))continue;
+   const level=stack?.reviewed?stack.layers.findIndex(l=>l.frontId===p.frontId||l.backId===p.frontId):-1;
+   const role=stack?.layers[level]?.label||(stack?.reviewed&&['Lógica','RF','RF auxiliar'][level]);
+   const option=new Option(role?'Solo · '+role:'Placa '+(i+1),p.id);
+   option.selected=p.id===config.activePairId;selector.add(option);
+  }
+  if(stack){const option=new Option('Conjunto','__assembly');selector.add(option);if(together)option.selected=true;}
   selector.add(new Option('Montar outra…','__new'));}
- async function open(){
+ async function open(view){
   const serial=++openSerial,requestedData=window.JCID_BOARD,recoveredMetadata=!!metadataError;await loadMetadata94();if(serial!==openSerial||requestedData!==window.JCID_BOARD||document.body.classList.contains('board-loading')||document.body.classList.contains('source-mode'))return;data=requestedData;if(!data?.boards?.length)throw Error('Este arquivo não possui contornos de placa.');
   readingsStore=window.JCIDICValues?.forBoard(window.JCID_ACTIVE_BOARD?.id||'iphone-11-motherboard',data,data.readings||window.JCID_READINGS);readingsRevision++;
-  opened=true;together=false;stack=null;root.hidden=false;document.body.classList.add('nexo-3d-open');window.dispatchEvent(new Event('nexo:3d-visibility'));message('');enableControls(false);
+  opened=true;together=false;stack=null;hideReader=false;readerButton.hidden=true;root.hidden=false;document.body.classList.add('nexo-3d-open');window.dispatchEvent(new Event('nexo:3d-visibility'));message('');enableControls(false);
+  const prefs=controls.load();spread=prefs.spread;
+  if(view){spread=clamp(view.spread,0,100);frameCheck.checked=view.frame;}
   stopRecovery();replaced=false;
   try{initRenderer();}catch(error){renderer?.domElement.remove();renderer?.dispose();renderer=null;message('Este navegador não conseguiu iniciar o WebGL. Continue no mapa 2D ou ative a aceleração gráfica do navegador.');return;}
   if(serial!==openSerial)return;
   if(!metadata94)mountedMode=false;
   else if(recoveredMetadata)mountedMode=true;
+  const series=window.NexoSeries115,revision=series.profile(data);
+  const physical=pairs=>series.physicalPairs(data,window.NexoX114.physicalPairs(data,pairs,M()),M());
+  const openStack=!!(revision?.stacked||window.NexoX114.profile(data)?.stacked||window.NexoEleven114.profile(data)||window.NexoTwelve114.profile(data));
+  if(openStack){realistic=true;realButton.setAttribute('aria-pressed','true');}
   let autoFit=false;
   model=window.Nexo3DModel93.forView(data);viewCache={};
   const saved=store.configurationFor(data),validation=saved&&M().validateConfiguration(data,saved);
-  if(validation?.valid){config=validation.config;}else{const suggested=M().suggestPairs(data,{compatibleOnly:true});
-   autoFit=suggested.pairs.length>0&&suggested.pairs.length*2===data.boards.length&&suggested.pairs.every(p=>p.compatible&&!p.ambiguous&&p.reflected&&p.confidence>.997);
-   config={version:1,pairs:suggested.pairs.filter(p=>p.compatible).map(p=>({id:p.id,frontId:p.frontId,backId:p.backId,frontTransform:p.frontTransform,backTransform:p.backTransform})),activePairId:''};config.activePairId=config.pairs[0]?.id||'';}
+  if(validation?.valid){
+   config=validation.config;
+   config.pairs=physical(config.pairs);
+  }else{const suggested=M().suggestPairs(data,{compatibleOnly:true});
+   const primary=window.NexoPopulation113?.primaryPair(data,suggested.pairs,M());
+   const pairs=primary?[primary]:physical(suggested.pairs);
+   const aux=revision&&window.NexoBoardFaces95?.wifi?.(data)?.faces;
+   autoFit=!!primary||series.paired(data,aux?pairs.filter(p=>!aux.includes(p.frontId)&&!aux.includes(p.backId)):pairs)||pairs.length>0&&(pairs.length*2===data.boards.length||pairs.length<suggested.pairs.length)&&pairs.every(p=>p.compatible&&!p.ambiguous&&p.reflected&&p.confidence>.997);
+   config={version:1,pairs:pairs.filter(p=>p.compatible).map(p=>({id:p.id,frontId:p.frontId,backId:p.backId,frontTransform:p.frontTransform,backTransform:p.backTransform})),activePairId:''};config.activePairId=config.pairs[0]?.id||'';}
+  const extra=window.NexoBoardFaces95?.wifi?.(data)?.faces;
+  if(extra)config.pairs=config.pairs.filter(p=>![p.frontId,p.backId].some(id=>extra.includes(String(id))));
   const allowed=availablePairs();if(config.pairs.length&&!allowed.length)throw Error('As faces escolhidas ainda não têm um par frente e verso em 3D. Selecione outras faces em Exibição.');if(allowed.length&&!allowed.some(p=>p.id===config.activePairId))config.activePairId=allowed[0].id;
   // Several maps list a small flex before either half of the motherboard.
   // Keep explicit alignments and visible-face filters, otherwise open a
@@ -505,24 +744,40 @@ export function create(store){
    const owners=M().ownership(data).components;
    const occupied=new Set(data.components.filter(c=>/^U[_A-Z0-9]/i.test(c.sourceComponentName??c.name)&&c.pins?.length>=8)
     .map(c=>owners.get(String(c.id))));
-   const populated=allowed.find(p=>occupied.has(p.frontId)||occupied.has(p.backId));
+   const logic=openStack&&data.components.find(c=>c.name==='U1000');
+   const logicFace=revision?.logic??(logic&&owners.get(String(logic.id)));
+   const populated=logicFace!=null&&allowed.find(p=>p.frontId===logicFace||p.backId===logicFace)||
+    allowed.find(p=>occupied.has(p.frontId)||occupied.has(p.backId));
    if(populated)config.activePairId=populated.id;
   }
+  if(view){
+   if(allowed.some(p=>p.id===view.pairId))config.activePairId=view.pairId;
+   realistic=view.realistic;mountedMode=!!metadata94&&view.mountedMode;hideReader=view.hideReader;
+   realButton.setAttribute('aria-pressed',String(realistic));together=view.together;
+  }
   yaw=realistic?.42:-.32;pitch=realistic?.42:.36;quality=2048;refreshSelector();hint.textContent=mobile()?'Arraste para girar · dois dedos para mover e ampliar':'Arraste para girar · botão direito para mover · roda para ampliar';
-  build();resize();fit();enableControls(!lost);mountedButton.disabled=!metadata94||lost;mountedButton.setAttribute('aria-pressed',String(mountedMode));if(lost)message('Aguardando a recuperação gráfica. Você pode continuar no mapa 2D.');renderer.domElement.focus({preventScroll:true});
+  build(!view&&openStack);
+  if(prefs.angle!==null)yaw=prefs.angle*Math.PI/180;
+  if(view){yaw=view.yaw;pitch=view.pitch;resumeProbe=!!view.xray;}
+  resize();fit();applyCamera(view);controls.sync(yaw);enableControls(!lost);mountedButton.disabled=!metadata94||lost;mountedButton.setAttribute('aria-pressed',String(mountedMode));if(lost)message('Aguardando a recuperação gráfica. Você pode continuar no mapa 2D.');renderer.domElement.focus({preventScroll:true});
   if(!config.pairs.length||(!validation?.valid&&!autoFit))showAlignment(false);
-  else if(dual()&&window.JCIDBoardView.getState().component!=null)revealSelection();
+  else if(!view&&dual()&&window.JCIDBoardView.getState().component!=null)revealSelection();
  }
- function close(){endStudy(false);releaseMirror();endWheel();motion.reset();stopRecovery();setSpin(false);++openSerial;magnet=null;if(!opened)return;if(dialog.open)dialog.close();const wasDual=dual();opened=false;root.hidden=true;document.body.classList.remove('nexo-3d-open');window.dispatchEvent(new Event('nexo:3d-visibility'));if(raf)cancelAnimationFrame(raf);raf=0;pointers.clear();alignmentFaces.clear();gesture=null;disposeMeshes();stack=null;together=false;model=null;viewCache=null;data=null;config=null;readingsStore=null;store.onClose();window.JCIDBoardView?.resizeViewport?.({preserveCamera:!wasDual});}
+ function close(){controls.flush();endStudy(false);releaseMirror();endWheel();motion.reset();stopRecovery();setSpin(false);++openSerial;magnet=null;if(!opened)return;if(dialog.open)dialog.close();const wasDual=dual();opened=false;root.hidden=true;document.body.classList.remove('nexo-3d-open');window.dispatchEvent(new Event('nexo:3d-visibility'));if(raf)cancelAnimationFrame(raf);raf=0;pointers.clear();alignmentFaces.clear();gesture=null;disposeMeshes();
+  // A detached page owns the only visible 3D surface. Release the hidden
+  // high-DPI color + depth buffers as well as the model textures.
+  if(renderer&&!lost&&!renderer.getContext().isContextLost())motion.resize(renderer,1,1,1);
+  stack=null;together=false;model=null;viewCache=null;data=null;config=null;readingsStore=null;store.onClose();window.JCIDBoardView?.resizeViewport?.({preserveCamera:!wasDual});}
  selector.addEventListener('change',()=>{setSpin(false);if(selector.value==='__assembly'){switchAssembly(true);return;}if(selector.value==='__new'){showAlignment(true);refreshSelector();return;}const wasAssembly=together;together=false;config.activePairId=selector.value;
   if(realistic){yaw=.42;pitch=.42;}else if(wasAssembly){yaw=-.32;pitch=.36;}
+  if(controls.settings.angle!==null)yaw=controls.settings.angle*Math.PI/180;
   store.save(data,config);build();fit();});
- root.addEventListener('click',event=>{const action=event.target.closest('[data-action]')?.dataset.action;if(!action)return;if(action==='spin'){setSpin(!spin);return;}setSpin(false);if(action==='xray'){probe.toggle();updateHint();}else if(action==='assembly')switchAssembly(!together);else if(action==='join'||action==='separate')changeSpread(action==='join'?0:100);else if(action==='real')toggleReal();else if(['close','recover'].includes(action))close();else if(action==='mounted')toggleMounted();else if(action==='align')showAlignment(false);else if(action==='fit')fit();else if(action==='front'||action==='back'){yaw=action==='back'?Math.PI:0;pitch=0;fit();}schedule();});
+ root.addEventListener('click',event=>{const action=event.target.closest('[data-action]')?.dataset.action;if(!action)return;if(action==='spin'){setSpin(!spin);return;}setSpin(false);if(action==='xray'){probe.toggle();updateHint();}else if(action==='assembly')switchAssembly(!together);else if(action==='join'||action==='separate'){distance.value=action==='join'?'0':'100';distance.dispatchEvent(new Event('input'));controls.flush();}else if(action==='real')toggleReal();else if(['close','recover'].includes(action))close();else if(action==='mounted')toggleMounted();else if(action==='sim'&&!readerButton.hidden){hideReader=!hideReader;updateMounted();}else if(action==='align')showAlignment(false);else if(action==='fit')fit();else if(action==='front'||action==='back'){yaw=action==='back'?Math.PI:0;pitch=0;fit();}schedule();});
  new ResizeObserver(resize).observe(stage);
  window.addEventListener('resize',resize);
  window.addEventListener('jcid:faceschange',()=>{if(!opened||!config)return;if(lesson?.active())endStudy(false);const allowed=availablePairs();if(!allowed.length){close();return;}if(!allowed.some(p=>p.id===config.activePairId)){config.activePairId=allowed[0].id;build();fit();}
   else if(realistic&&config.pairs.length>=2){const was=together;build();if(was&&!together)fit();}refreshSelector();});
- for(const event of ['jcid:selection','jcid:netcolors','nexo:appearance','jcid:icvalues-changed'])window.addEventListener(event,()=>{if(event==='jcid:icvalues-changed')readingsRevision++;if(event==='jcid:selection'&&!ownSelection)revealSelection();schedule(true);});
+ for(const event of ['jcid:selection','jcid:netcolors','nexo:appearance','jcid:icvalues-changed','nexo:layer-display11'])window.addEventListener(event,()=>{if(event==='jcid:icvalues-changed')readingsRevision++;if(event==='jcid:selection'&&!ownSelection)revealSelection();schedule(true);});
  document.addEventListener('click',event=>{if(opened&&!root.contains(event.target)&&!dialog.contains(event.target))requestAnimationFrame(()=>schedule(true));});
  document.addEventListener('visibilitychange',()=>{if(document.hidden){motion.reset();endWheel();spinTime=0;if(raf)cancelAnimationFrame(raf);raf=0;stopRecovery();}else if(lost)queueRecovery();else schedule(true);});
 
@@ -534,8 +789,10 @@ export function create(store){
  function alignmentFace(id,transform){const key=String(id);let base=alignmentFaces.get(key);if(!base){base=M().createFace(data,key,[1,0,0,1,0,0]);alignmentFaces.set(key,base);}const contour=base.contour.map(p=>M().point(transform,p)),bbox=contour.reduce((b,p)=>[Math.min(b[0],p[0]),Math.min(b[1],p[1]),Math.max(b[2],p[0]),Math.max(b[3],p[1])],[Infinity,Infinity,-Infinity,-Infinity]);return{...base,transform,contour,bbox};}
  function showAlignment(fresh){
   if(!data)return;if(together)switchAssembly(false);alignError('');alignNew=fresh;const old=fresh?null:current();draft=old?clone(old):null;
-  for(const select of[frontSelect,backSelect]){select.replaceChildren();for(const b of data.boards)select.add(new Option(b.label||'Vista '+b.id,String(b.id)));}
-  if(draft){frontSelect.value=draft.frontId;backSelect.value=draft.backId;}else {const used=new Set(config?.pairs.flatMap(p=>[p.frontId,p.backId])||[]),free=data.boards.filter(b=>!used.has(String(b.id)));frontSelect.value=String((free[0]||data.boards[0]).id);backSelect.value=String((free[1]||data.boards.find(b=>String(b.id)!==frontSelect.value)||data.boards[0]).id);suggest();}
+  const extra=window.NexoBoardFaces95?.wifi?.(data)?.faces;
+  const physical=extra?data.boards.filter(b=>!extra.includes(String(b.id))):data.boards;
+  for(const select of[frontSelect,backSelect]){select.replaceChildren();for(const b of physical)select.add(new Option(b.label||'Vista '+b.id,String(b.id)));}
+  if(draft){frontSelect.value=draft.frontId;backSelect.value=draft.backId;}else {const used=new Set(config?.pairs.flatMap(p=>[p.frontId,p.backId])||[]),free=physical.filter(b=>!used.has(String(b.id)));frontSelect.value=String((free[0]||physical[0]).id);backSelect.value=String((free[1]||physical.find(b=>String(b.id)!==frontSelect.value)||physical[0]).id);suggest();}
   if(draft){baseBack=draft.backTransform.slice();const b=alignmentFace(draft.frontId,draft.frontTransform).bbox;alignmentScale=Math.max(b[2]-b[0],b[3]-b[1])/100;}
   dxInput.value=dyInput.value='0';if(!dialog.open)dialog.showModal();requestAnimationFrame(previewDraw);
  }
@@ -564,5 +821,5 @@ export function create(store){
   if(matrix){baseBack=M().compose(matrix,draft.backTransform);dxInput.value=dyInput.value='0';offset();}
  });
  dialog.addEventListener('cancel',()=>{if(!config?.pairs.length)close();});
- return{open,close,fit:viewFit,isOpen:()=>opened,state,projectPin,pickAt,showStudy,studyState:()=>lesson?.state()||{active:false}};
+ return{open,close,presentation,fit:viewFit,isOpen:()=>opened,state,projectPin,pickAt,showStudy,studyState:()=>lesson?.state()||{active:false},restoreStudy:state=>lesson?.restore(state)};
 }

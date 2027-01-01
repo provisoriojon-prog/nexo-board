@@ -194,7 +194,8 @@
   return profiles;
  }
  function getStudy(data,doc) {
-  if(!data || data.nexusComposition || data.source?.kind==='nexus-composition' || !isIphone11(data,doc)) return null;
+  if(!data || data.nexusComposition || data.source?.kind==='nexus-composition') return null;
+  if(!isIphone11(data,doc))return globalThis.NexoCharge120?.study(data,doc)||null;
   const ix=index(data),resolved=[],missing=[];
   for(const flow of flows) {
    const from=resolveEndpoint(flow.from,flow.netName,ix),to=resolveEndpoint(flow.to,flow.netName,ix);

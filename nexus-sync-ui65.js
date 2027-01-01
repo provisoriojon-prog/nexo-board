@@ -1,4 +1,5 @@
 import {libraryPeer65} from './nexus-sync-peer65.js';
+import {esquemasParaTransferir} from './pdf-pacote121.js';
 const $=id=>document.getElementById(id),format=bytes=>new Intl.NumberFormat('pt-BR',{maximumFractionDigits:1}).format(bytes/1024**(bytes>=1024**3?3:2))+(bytes>=1024**3?' GB':' MB');
 let peer,controller,busy=false,desktop=false,receiverMeta=null,libraryBusy=false;
 const dialog=document.createElement('dialog');dialog.id='librarySync65';dialog.className='library-sync65';
@@ -15,7 +16,7 @@ async function wait(ms,signal){await new Promise((resolve,reject)=>{if(signal.ab
 async function prepare(){if(busy||libraryBusy)return;setBusy(true);$('librarySyncCodeWrap65').hidden=$('librarySyncDownload65').hidden=true;controller=new AbortController();const signal=controller.signal;try{
  await window.NexusReady;await window.NexusDurableDocuments?.flush();await window.NexusDurableDocuments?.migrateForExport?.({signal,onProgress:progress});await window.NexusLibrary.refresh();
  const layout=window.NexusLibraryManager.snapshot(),snapshot={version:1,id:'sync-'+crypto.randomUUID(),layout};status('Preparando todos os arquivos da biblioteca…');$('librarySyncProgress65').hidden=false;$('librarySyncProgress65').removeAttribute('value');
- const response=await fetch('/api/library-export65',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({catalog:window.JCID_DEVICES,schematics:window.JCID_SCHEMATICS,layout,librarySnapshot:snapshot}),signal});const job=await response.json();if(!response.ok)throw Error(job.message||job.error||'Não foi possível preparar a biblioteca.');let info;
+ const response=await fetch('/api/library-export65',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({catalog:window.JCID_DEVICES,schematics:esquemasParaTransferir(window.JCID_SCHEMATICS),layout,librarySnapshot:snapshot}),signal});const job=await response.json();if(!response.ok)throw Error(job.message||job.error||'Não foi possível preparar a biblioteca.');let info;
  while(true){const request=await fetch('/api/library-export65/'+encodeURIComponent(job.id),{cache:'no-store',signal});info=await request.json();if(!request.ok||info.state==='failed'||info.state==='error')throw Error(info.message||info.error||'Não foi possível gerar o pacote completo.');if(info.state==='ready')break;progress({loaded:info.filesDone||0,total:info.filesTotal||0});$('librarySyncDetail65').textContent=info.filesTotal?'Preparando arquivo '+info.filesDone+' de '+info.filesTotal:'Organizando os arquivos…';await wait(750,signal);}
  const packageInfo=info.ready||info;const link=$('librarySyncDownload65');link.href=packageInfo.url;link.download=packageInfo.name||'NEXUS-BIBLIOTECA.zip';link.hidden=false;$('librarySyncDetail65').textContent='Pacote completo: '+format(packageInfo.size);$('librarySyncProgress65').hidden=true;peer=createPeer('host');await peer.host(packageInfo,packageInfo.url);
  }catch(e){error(e);}}

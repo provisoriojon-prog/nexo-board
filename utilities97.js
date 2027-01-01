@@ -10,7 +10,7 @@
     }).filter(hit => hit.rank >= 0).sort((a, b) => a.rank - b.rank || a.record.code.localeCompare(b.record.code, 'en', { numeric: true }) || a.record.package.localeCompare(b.record.package));
   }
   if (typeof module === 'object' && module.exports) { module.exports = { normalize, searchRecords }; return; }
-  const $ = id => document.getElementById(id), inspector = $('inspector'), menu = inspector?.querySelector('.tool-menu');
+  const $ = window.NexoToolWindows.byId, inspector = $('inspector'), menu = inspector?.querySelector('.tool-menu');
   if (!inspector || !menu || $('utilitiesTool')) return;
   const button = document.createElement('button');
   button.id = 'utilitiesTool'; button.className = 'tool-tab'; button.type = 'button'; button.textContent = 'Utilitários'; button.title = 'Utilitários · consultar memória NAND';
@@ -97,6 +97,6 @@
   $('nand97Retry').addEventListener('click', () => void load());
   $('nand97Support').addEventListener('click', () => window.NexoNandSupport98?.open({ code: current?.code || query.value, package: current?.package || packageFilter.value, opener: $('nand97Support') }));
   pane.addEventListener('keydown', event => { if (event.target.matches('input,select')) event.stopPropagation(); });
-  window.addEventListener('jcid:tool', event => { if (event.detail !== 'utilities') close(); });
+  window.addEventListener('jcid:tool', event => { if (event.detail !== 'utilities' && !window.NexoToolWindows.independent('utilities')) close(); });
   window.NexoUtilities97 = Object.freeze({ open, close, async search(term, packageName = '') { await load(); return searchRecords(records || [], term, packageName).map(hit => ({ ...hit.record })); } });
 })();

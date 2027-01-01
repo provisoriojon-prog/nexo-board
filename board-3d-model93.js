@@ -2,6 +2,8 @@
 (function (global) {
   'use strict';
   const EPS = 1e-7, SAMPLE_COUNT = 96, MAX_SCORE = .018;
+  const localSeries=typeof module!=='undefined'&&module.exports?require('./board-series115.js'):null;
+  const localTwelve=typeof module!=='undefined'&&module.exports?require('./board-twelve114.js'):null;
   const finite = n => typeof n === 'number' && Number.isFinite(n);
   const own = (o, k) => Object.prototype.hasOwnProperty.call(o || {}, k);
   const key = id => String(id);
@@ -151,7 +153,7 @@
     }
     const explicit=(dict,id)=>own(dict,id)?(dict[id]!==null&&ids.has(key(dict[id]))?key(dict[id]):null):undefined;
     for(const c of data.components||[]) {
-      const prior=explicit(meta?.components,c.id),id=prior!==undefined?prior:ids.has(key(c.view))?key(c.view):spatial(c.x,c.y);
+      const prior=explicit(meta?.components,c.id),id=prior!==undefined?prior:ids.has(key(c.view))?key(c.view):(localTwelve||global.NexoTwelve114)?.ringFace(data,c)??(localSeries||global.NexoSeries115)?.ringFace(data,c)??spatial(c.x,c.y);
       components.set(key(c.id),id);
     }
     for(const p of data.pins||[]) {

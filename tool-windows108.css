@@ -1,0 +1,108 @@
+/* Same controls as the schematic. Keep all window surfaces light. */
+#inspector .tool-bar108 {
+  flex:0 0 auto; align-items:center; display:flex; flex-wrap:wrap;
+  gap:0 3px; min-width:0; min-height:25px; padding:1px 3px 1px 6px;
+  background:#e6eef4; border-bottom:1px solid #c4d2db; color:#2b4a60;
+  font:600 var(--desktop-font,11px)/1.35 "Segoe UI",Arial,sans-serif;
+}
+#inspector .tool-bar108[hidden],#inspector .tool-bar108 [hidden]{display:none!important}
+#inspector .tool-bar108>span:first-child{flex:1 1 0; min-width:0; text-overflow:ellipsis;white-space:nowrap}
+#inspector .tool-bar108 .window-actions button:not([hidden]) {
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  width:24px;height:23px;min-height:0;padding:0;cursor:pointer;
+}
+#inspector .tool-bar108 .window-actions button[data-action=close]:hover {background:#c64147;color:white}
+#inspector .tool-bar108 .window-actions button:focus-visible,#inspector .tool-bar108:focus-visible,
+#inspector .tool-grip108:focus-visible{outline:2px solid #168698;outline-offset:-2px}
+#inspector .tool-bar108 .tool-warning108{flex:1 1 100%;white-space:normal;font-weight:400;color:#885316;padding:3px}
+#inspector .tool-bar108[data-mode=float] {touch-action:none;cursor:move;background:#d9e8f2}
+#inspector .tool-bar108[data-mode=popup] [data-action=float] {
+  width:auto!important; padding:2px 6px!important;font:inherit;color:#235869;
+}
+#inspector .tool-tab:is([data-window-mode=popup],[data-window-mode=float]) {
+  background:#f1fbfc; border-color:#79abb6; color:#145e6c; box-shadow:inset 0 -2px #6daab4;
+}
+#inspector .tool-tab:is([data-window-mode=popup],[data-window-mode=float])::after{
+  content:"";display:inline-block;vertical-align:middle;width:6px;height:6px;margin-left:4px;
+  border-top:1px solid;border-right:1px solid;background:linear-gradient(135deg,transparent 43%,currentColor 45% 56%,transparent 58%);
+}
+.workspace #inspector:has(> .tool-frame108) {container-type:normal;contain:none;overflow:visible;z-index:200}
+.workspace #inspector.inspector>.tool-frame108.floating {
+  display:flex!important;visibility:visible;flex-direction:column;
+  position:fixed;flex:none;overflow:hidden;box-sizing:border-box;
+  container:nexus-tools / inline-size; min-width:0; min-height:0;
+  max-width:calc(100vw - 12px);max-height:calc(100dvh - 12px);
+  background:#edf3f6; color:#294457; border:1px solid #7998ac;border-radius:4px;
+  box-shadow:0 9px 30px #1a435a35,0 2px 6px #1a435a1f; pointer-events:auto;
+}
+#inspector .tool-frame108:focus-within{border-color:#378798}
+#inspector .tool-grip108 {
+  position:absolute;z-index:3;bottom:0;right:0;min-height:0;padding:0;border:none;
+  width:14px;height:14px;cursor:nwse-resize;touch-action:none;
+  background:linear-gradient(135deg,transparent 39%,#7694a7 40% 47%,transparent 48% 61%,#7694a7 62% 69%,transparent 70%);
+}
+html.tool-popup108,html.tool-popup108 body{
+  margin:0;padding:0;display:block;width:100%;height:100%;min-width:0;min-height:0;
+  overflow:hidden; background:#edf3f6;color-scheme:light;
+  font:var(--window-font108,12px)/1.4 "Segoe UI",Arial,sans-serif;
+}
+html.tool-popup108 body #inspector.inspector {
+  position:static;display:flex!important;flex-direction:column;
+  width:100%;height:100%;max-width:none;max-height:none;min-width:0;min-height:0;
+  overflow:hidden;padding:0;border:none;box-shadow:none;visibility:visible;
+  background:#edf3f6;--desktop-font:var(--window-font108);--desktop-small:var(--window-font108);
+}
+/* Only a desktop parent can detach the Editor. A narrow child is still on the PC. */
+html.tool-popup108 body #inspector.inspector>#boardEditorPane:not([hidden]) {display:flex!important}
+html.tool-popup108 body #inspector.inspector>section[id]:not([hidden]) {
+  flex:1 1 0;min-height:0;min-width:0;display:flex;
+  --tool-font83:var(--window-font108);--tool-small83:var(--window-font108);
+  font:var(--window-font108)/1.4 "Segoe UI",Arial,sans-serif;
+  font-size:var(--window-font108)!important;
+}
+html.tool-popup108 #inspector.inspector>section :is(a,b,button,dd,details,div,dt,h2,h3,h4,input,kbd,label,legend,li,ol,optgroup,option,output,p,select,small,span,strong,summary,table,td,textarea,th,ul) {
+  font-size:var(--window-font108);font-family:"Segoe UI",Arial,sans-serif;
+}
+html.tool-popup108 #inspector .tool-bar108 {font-size:var(--window-font108)}
+html.tool-popup108 #inspector #icValuesPane .ic-values-entry button {font-size:19px}
+html.tool-popup108 #inspector .tool-bar108 .window-actions button:not([hidden]){height:30px;width:32px}
+html.nexo-wide100 #inspector .tool-bar108{font-size:var(--desktop-small);min-height:var(--desktop-row)}
+html.nexo-wide100 #inspector .tool-bar108 .window-actions button{width:var(--desktop-row);height:var(--desktop-row)}
+@media(max-width:900px),(pointer:coarse) {
+  #inspector .tool-bar108 {font-size:13px;min-height:30px}
+  #inspector .tool-bar108 .window-actions button:not([hidden]) {width:30px;height:28px}
+  #inspector .tool-grip108 {width:22px;height:22px}
+}
+
+/* A visible, named command, also in a narrow dock or a floating tool. */
+#inspector :is(.tool-bar108,#schematicWindowBar) .window-actions button:is([data-action=separate],#separateSchematic):not([hidden]){
+  display:inline-flex!important;align-items:center;justify-content:center;gap:4px;
+  width:auto!important;min-width:0;min-height:22px;padding:1px 7px!important;
+  background:#f6fbfe;border:1px solid #acc4d2;border-radius:3px;color:#1d5268;
+  white-space:nowrap;font:600 var(--desktop-font,11px)/1.22 "Segoe UI",Arial,sans-serif;cursor:pointer
+}
+#inspector :is(.tool-bar108,#schematicWindowBar) .window-actions button:is([data-action=separate],#separateSchematic):hover{
+  border-color:#33899a;background:#dff4f7
+}
+#inspector :is(.tool-bar108,#schematicWindowBar) .window-actions{flex:0 0 auto;gap:2px}
+#inspector :is(.tool-bar108,#schematicWindowBar)>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+@media (pointer:coarse),(max-width:900px){
+  #inspector :is(.tool-bar108,#schematicWindowBar) .window-actions button:is([data-action=separate],#separateSchematic):not([hidden]){font-size:12px;min-height:28px}
+}
+
+#inspector .tools-welcome-actions{
+ grid-template-columns:minmax(0,1fr) auto;column-gap:3px;align-items:stretch
+}
+#inspector .tools-welcome-action{min-width:0}
+#inspector .tools-welcome-arrow{display:none}
+#inspector .tools-welcome-actions .tool-detach116{
+ display:flex;align-items:center;justify-content:center;
+ width:max(32px,2.8em);min-height:28px;padding:4px;
+ color:#2a6178;background:#f7fbfd;border-radius:4px;border:1px solid #c7d8e2;cursor:pointer
+}
+#inspector .tools-welcome-actions .tool-detach116:is(:hover,:focus-visible){
+ background:#e0f1f4;border-color:#4396a7
+}
+#inspector .tools-welcome-actions .tool-detach116 svg{width:16px;height:16px;stroke-width:1.7}
+#inspector .tools-welcome-actions .tool-detach116[hidden]{display:none!important}
+#inspector .tools-welcome-actions .tool-detach116:disabled{opacity:.5;cursor:default}

@@ -124,6 +124,7 @@
  // Return fresh data. Filtering never resolves a missing relation by nearest
  // geometry, by a similar net name, or by another consumer on the same net.
  function getTopics(study) {
+  if(study?.tutorial&&globalThis.NexoCharge120)return globalThis.NexoCharge120.topics(study);
   if (!study || !Array.isArray(study.flows) || study.id !== 'charging' || study.modelId !== 'iphone-11') {
    return {sources:[],topics:[]};
   }

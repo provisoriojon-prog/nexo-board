@@ -52,8 +52,9 @@ function pack(plans,pixelsPerUnit,limit) {
  }
  return null;
 }
-function lidMap({image,bounds,transform},plans,limit){
- const W=bounds[2]-bounds[0],H=bounds[3]-bounds[1],ppu=Math.min(image.naturalWidth/W,image.naturalHeight/H);
+function lidMap({image,bounds,transform,drawing,lids,unit},plans,limit){
+ const W=bounds[2]-bounds[0],H=bounds[3]-bounds[1];
+ const ppu=drawing?45/unit:Math.min(image.naturalWidth/W,image.naturalHeight/H);
  const valid=plans.filter(p=>p.kind==='ic'&&p.size?.every(n=>Number.isFinite(n)&&n*ppu>8));
  if(!valid.length)return null;
  const packed=pack(valid,ppu,limit);
@@ -69,9 +70,16 @@ function lidMap({image,bounds,transform},plans,limit){
   const [cx,cy]=plan.center,[dx,dy]=plan.size;
   ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
   ctx.translate(x+w/2,y+h/2);
-  ctx.scale(w/dx,-h/dy);ctx.rotate(-plan.angleRad);ctx.translate(-cx,-cy);
-  ctx.transform(...transform);ctx.translate(bounds[0],bounds[3]);ctx.scale(1,-1);
-  ctx.drawImage(image,0,0,W,H);ctx.restore();
+  if(drawing&&(!lids||lids.has(plan.sourceName||plan.name))){
+   // Draw directly into the small lid atlas. No intermediate board-size photo.
+   ctx.scale(w/dx,h/dy);
+   drawing.paintLid(ctx,plan);
+  }else{
+   ctx.scale(w/dx,-h/dy);ctx.rotate(-plan.angleRad);ctx.translate(-cx,-cy);
+   ctx.transform(...transform);ctx.translate(bounds[0],bounds[3]);ctx.scale(1,-1);
+   ctx.drawImage(image,0,0,W,H);
+  }
+  ctx.restore();
   const pad=Math.min(Math.round(Math.min(w,h)*.022)+1,Math.floor(Math.min(w,h)*.14));
   const sx=x+pad,sy=y+pad,tw=w-2*pad,th=h-2*pad;
   // Do not print blank backgrounds / unregistered tiles on a package.
@@ -121,12 +129,15 @@ export async function applyArtwork(data,faces,source,limit,signal) {
     if(!resourceURL(part.imageSource)&&!item.nexus_package)continue;
     descriptor={load:()=>window.NexusLibrary.loadImageAsset(item,part.imageSource)};
    }
-   handle=await openImage(descriptor,signal);
+   const art=!part&&(source.drawings||source.mixedLids)?await import('./board-drawings112.js?v=115'):null;
+   const lids=art&&source.mixedLids?art.lidReferences(data):null;
+   const drawing=(lids||source.drawings)?art:null;
+   handle=drawing&&!lids?{release(){}}:await openImage(descriptor,signal);
    if(!handle||signal.aborted)continue;
    for(const f of targets){
     const transform=data.nexusGeometry?.boardTransforms?.[String(f.face.id)]||identity;
     if(!Array.isArray(transform)||transform.length!==6||!transform.every(Number.isFinite))continue;
-    const map=lidMap({image:handle.image,bounds,transform},f.plan.plans,limit);
+    const map=lidMap({image:handle.image,bounds,transform,drawing,lids,unit:f.plan.scale.unitsPerMm},f.plan.plans,limit);
     if(map){if(!signal.aborted&&f.mounted.setArtwork(map))mapped+=map.entries.size;else map.dispose();}
    }
   }catch{

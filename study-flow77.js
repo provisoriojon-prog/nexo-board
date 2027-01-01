@@ -27,7 +27,7 @@
   for(let i=0;i<=count;i++){const a=start+delta*i/count;points.push([r[0]+r[6]*Math.cos(a),r[1]+r[6]*Math.sin(a)]);}
   points[0]=[r[2],r[3]];points[points.length-1]=[r[4],r[5]];return points;
  }
- function graphFor(D,netId){
+ function graphFor(D,netId,records){
   let entry=cache.get(D);if(!entry||entry.revision!==D.nexusRevision){entry={revision:D.nexusRevision,nets:new Map()};cache.set(D,entry);}const cached=entry.nets;if(cached.has(netId))return cached.get(netId);
   const nodes=[],tracks=[],lookup=new Map(),byLayer=new Map(),cellSize=1000,trackKeys=new Set();
   function node(point,layer){const key=layer+':'+point.join(',');if(lookup.has(key))return lookup.get(key);const id=nodes.length;nodes.push({point,layer,edges:[]});lookup.set(key,id);if(!byLayer.has(layer))byLayer.set(layer,new Map());const cells=byLayer.get(layer),cell=point.map(v=>Math.floor(v/cellSize)).join(',');if(!cells.has(cell))cells.set(cell,[]);cells.get(cell).push(id);return id;}
@@ -38,12 +38,19 @@
    const a=node(points[0],layer),b=node(points.at(-1),layer);if(a===b)return;
    const id=tracks.length;tracks.push({id,a,b,points,layer,raw,sourceKind,sourceIndex,width:Number(raw[sourceKind==='arc'?7:4])||0,net:netId});connect(a,b,points);
   }
-  for(const layer of D.layers||[]){
-   for(const [i,r] of (layer.segments||[]).entries())if(r[5]===netId&&r.slice(0,4).every(Number.isFinite))track(layer.id,r,'segment',i,[[r[0],r[1]],[r[2],r[3]]]);
-   for(const [i,r] of (layer.arcs||[]).entries())if(r[8]===netId&&r.slice(0,7).every(Number.isFinite)&&r[6]>0)track(layer.id,r,'arc',i,arcPoints(r));
+  function inspect(layer,r,kind,i){
+   const arc=kind==='arc';
+   if(r[arc?8:5]!==netId||!r.slice(0,arc?7:4).every(Number.isFinite)||arc&&!(r[6]>0))return;
+   track(layer,r,kind,i,arc?arcPoints(r):[[r[0],r[1]],[r[2],r[3]]]);
+  }
+  if(records){
+   for(const {layer,row,kind,i} of records.pieces)inspect(layer,row,kind,i);
+  }else for(const layer of D.layers||[]){
+   for(const [i,r] of (layer.segments||[]).entries())if(r[5]===netId)inspect(layer.id,r,'segment',i);
+   for(const [i,r] of (layer.arcs||[]).entries())if(r[8]===netId)inspect(layer.id,r,'arc',i);
   }
   const pinNodes=new Map();
-  for(const pin of D.pins||[]){
+  for(const pin of records?.pins||D.pins||[]){
    if(pin.net!==netId||!Number.isFinite(pin.x)||!Number.isFinite(pin.y))continue;
    const center=[pin.x,pin.y],box=pin.bbox||[pin.x-1,pin.y-1,pin.x+1,pin.y+1];
    const start=layerOrder.indexOf(pin.startLayer),end=layerOrder.indexOf(pin.endLayer);
@@ -94,7 +101,7 @@
   const candidates=resolvedIds.length?pads.filter(p=>resolvedIds.includes(p.id)):wanted.length?pads.filter(p=>[p.name,p.sourceName,...(p.sourceNames||[])].some(n=>n!==undefined&&wanted.includes(String(n)))):[];
   return candidates.length?{...end,componentId:c.id,componentName:c.name,componentView:String(c.view),pins:candidates}:null;
  }
- function compileCopper(D,study){
+ function compileCopper(D,study,options={}){
   const paths=[],missing=[],parts=new Set(),groups=new Map(),nets=new Map((D?.nets||[]).map(n=>[n.id,n]));
   if(!D||!Array.isArray(study?.flows))return{paths,components:[],missing,nets:[]};
   for(const flow of study.flows){
@@ -111,7 +118,7 @@
   for(const [net,group]of groups){
    // Contradictory labels on the same pad cannot establish a direction.
    for(const id of [...group.out])if(group.in.has(id)){group.out.delete(id);group.in.delete(id);}
-   const graph=graphFor(D,net),out=distances(graph,group.out),input=distances(graph,group.in);
+   const graph=graphFor(D,net,options.records?.get(net)),out=distances(graph,group.out),input=distances(graph,group.in);
    for(const track of graph.tracks){
     const candidates=[];
     for(const [direction,cost]of [['out',out],['in',input]]){const a=cost.get(track.a),b=cost.get(track.b);if(!Number.isFinite(a)||!Number.isFinite(b)||Math.abs(a-b)<1e-7)continue;
@@ -165,7 +172,10 @@
   activeData=data();const signature=JSON.stringify(study.flows),memo=renderCache.get(activeData);
   if(memo&&memo.revision===activeData.nexusRevision&&memo.signature===signature)compiled=memo.compiled;
   else{
-   const physical=compileCopper(activeData,study),viewTransitions=window.NexusStudyVias79.resolve(activeData),continuous=window.NexusStudyContinuity79.compile(activeData,study,{viewTransitions});
+   const options=study.tutorial?window.NexoChargeGeometry120.options(activeData,study):
+    {viewTransitions:window.NexusStudyVias79.resolve(activeData)};
+   const physical=compileCopper(activeData,study,options);
+   const continuous=window.NexusStudyContinuity79.compile(activeData,study,options);
    // Selection is independent of signal direction. Passive and BI terminals
    // still belong to the explanation, but receive no invented direction.
    const endpointCatalog=padHelper.compile(activeData,study.flows);
@@ -373,7 +383,7 @@ function arrow(route,amount,color){
  // dense mobile BGAs where pad hit targets cover the body. Further pad taps
  // mark the terminal without silently hiding the other inputs or outputs.
  window.addEventListener('jcid:selection',()=>{if(study){const s=board.getState();focusComponent(s.component);focusedEndpoint=selectedPads.some(p=>p.id===s.pin)?s.pin:null;lastKey='';start();}});
- window.addEventListener('jcid:tool',e=>{if(e.detail!=='function-studies')clear();});
+ window.addEventListener('jcid:tool',e=>{if(e.detail!=='function-studies' && !window.NexoToolWindows.independent('function-studies'))clear();});
  document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf);raf=0;lastTime=0;}else start();});
  window.addEventListener('pagehide',clear);reduced.addEventListener('change',()=>{lastKey='';start();});
  window.addEventListener('jcid:boardloadstate',()=>{if(document.body.classList.contains('board-loading'))clear();});

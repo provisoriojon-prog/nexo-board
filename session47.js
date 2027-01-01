@@ -1,7 +1,9 @@
 (() => {
   'use strict';
   if (window.JCIDSession) return;
-  const $ = id => document.getElementById(id);
+  const $ = window.NexoToolWindows.byId;
+  // A detached model has its own viewport and no ownership of the workspace.
+  const auxiliary=!!window.Nexo3DWindow116?.child;
   const scope = location.pathname.replace(/(?:index\.html)?$/, '').replace(/\/$/, '') || '/';
   const key = 'nexus-workspace-v1:' + scope;
   const resetKey = 'nexus-workspace-reset-v1:' + scope;
@@ -23,6 +25,7 @@
     for (const field of objectKeys) if (typeof value.objects?.[field] === 'boolean') objects[field] = value.objects[field];
     const result = {
       dataRevision:typeof value.dataRevision==='string'&&value.dataRevision.length<=100?value.dataRevision:'base',
+      portraitPair:value.portraitPair===true,
       component:numericId(value.component)?value.component:null,
       pin:numericId(value.pin)?value.pin:null,
       net:numericId(value.net)?value.net:null,
@@ -52,6 +55,7 @@
   }
   function normalize(value) {
     if (!plain(value) || value.version !== 1 || !Array.isArray(value.desktop?.tabs)) return null;
+    value=window.NexoFiles.session(value);
     const tabs = [], seen = new Set();
     for (const tab of value.desktop.tabs.slice(0,8)) {
       if (!identifier(tab?.modelId) || !identifier(tab.itemId) || seen.has(tab.itemId)) continue;
@@ -95,7 +99,7 @@
     notice.textContent=text;notice.dataset.error=String(error);
     clearTimeout(notice._timer);if(!error)notice._timer=setTimeout(()=>notice.remove(),7000);
   }
-  function currentTool() {return Object.entries(panes).find(([,id])=>$(id)&&!$(id).hidden)?.[0]||null;}
+  function currentTool() {return Object.entries(panes).find(([,id])=>$(id)?.parentElement===$('inspector')&&!$(id).hidden&&!$(id).classList.contains('floating'))?.[0]||null;}
   function capture() {
     const desktop=window.JCIDDesktop?.snapshot();if(!desktop)return null;
     const current=window.JCIDBoards?.current(),wanted=new Set([...desktop.tabs.map(t=>t.itemId),current].filter(Boolean));
@@ -114,7 +118,7 @@
   }
   function flush() {
     clearTimeout(timer);timer=0;firstChange=0;
-    if(!ready||restoring||document.body.classList.contains('board-loading'))return false;
+    if(auxiliary||!ready||restoring||document.body.classList.contains('board-loading'))return false;
     try {
       const data=capture();if(!data)return false;
       const text=JSON.stringify(data);if(text===lastWritten)return true;
@@ -127,7 +131,7 @@
     }catch(error){failure=error?.message||'Armazenamento indisponível';message('Não foi possível salvar a sessão neste aparelho. Libere espaço antes de fechar ou atualizar.',true);return false;}
   }
   function schedule() {
-    if(!ready||restoring)return;
+    if(auxiliary||!ready||restoring)return;
     if(!firstChange)firstChange=Date.now();clearTimeout(timer);
     timer=setTimeout(flush,Math.max(0,Math.min(350,1600-(Date.now()-firstChange))));
   }
@@ -200,7 +204,7 @@
   // This deliberately owns only the workspace snapshot. The library, readings,
   // notes, profiles, pairing and offline installation have separate lifetimes.
   function clearTemporaryState() {
-    if(!ready||restoring)throw Error('Aguarde a abertura da sessão antes de limpar.');
+    if(auxiliary||!ready||restoring)throw Error('Aguarde a abertura da sessão antes de limpar.');
     const previous=[key,key+':recovery'].map(name=>[name,localStorage.getItem(name)]);
     restoring=true;clearTimeout(timer);timer=0;firstChange=0;
     try {
@@ -219,7 +223,7 @@
     location.replace(url.href);
   }
   window.addEventListener('storage',event=>{
-    if(event.storageArea!==localStorage||event.key!==resetKey||!event.newValue)return;
+    if(auxiliary||event.storageArea!==localStorage||event.key!==resetKey||!event.newValue)return;
     // An older open window must not put the cleared session back on disk.
     restoring=true;clearTimeout(timer);timer=0;saved=recovery=null;restartClean();
   });
@@ -231,6 +235,6 @@
   window.addEventListener('beforeunload',flush);
   window.addEventListener('nexus:library',()=>setTimeout(recoverMissing,0));
   window.JCIDSession=Object.freeze({flush,key,clearTemporaryState,restartClean,recoverMissing,isReady:()=>ready,isRestoring:()=>restoring,problem:()=>failure});
-  saved=read();recovery=read(key+':recovery');
+  if(!auxiliary){saved=read();recovery=read(key+':recovery');}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();

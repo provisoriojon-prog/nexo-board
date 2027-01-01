@@ -17,11 +17,11 @@
   }else if(!new RegExp('^'+decimal+'/'+decimal+'$').test(value))throw Error('Informe duas medições separadas por /. Exemplo: 456/3.14.');
   return value;
  }
- function read(boardId){
+ function read(boardId,alias){
   let text;
   try{text=localStorage.getItem(PREFIX+boardId);}catch{throw Error('O armazenamento de leituras não está disponível neste navegador.');}
-  if(!text)return {version:VERSION,values:{}};
-  let saved;try{saved=JSON.parse(text);}catch{throw Error('Não foi possível ler as medições salvas desta placa. Os dados foram preservados.');}
+  if(!text&&!alias)return {version:VERSION,values:{}};
+  let saved;try{saved=text?JSON.parse(text):{version:VERSION,values:{}};}catch{throw Error('Não foi possível ler as medições salvas desta placa. Os dados foram preservados.');}
   if(!object(saved)||saved.version!==VERSION||!object(saved.values))throw Error('As medições salvas desta placa têm um formato incompatível. Os dados foram preservados.');
   const values=Object.create(null);
   for(const [key,entry] of Object.entries(saved.values)){
@@ -31,11 +31,19 @@
    }
    if(Object.keys(clean).length)values[key]=clean;
   }
-  return {version:VERSION,values};
+  // Bring across only the user's own edits on the former second tab. Never
+  // fill gaps in the new measurements from the old board file. The marker is
+  // saved on an explicit edit so a later reset cannot resurrect an old value.
+  if(alias&&saved.includedAlias!==alias){
+   const other=read(alias);
+   for(const [key,entry] of Object.entries(other.values))values[key]={...values[key],...entry};
+  }
+  return {version:VERSION,values,...(alias?{includedAlias:alias}:{})};
  }
  function forBoard(boardId,data,original={}){
   if(!data||!Array.isArray(data.pins)||!Array.isArray(data.components))throw Error('Abra uma placa para editar suas leituras.');
   boardId=String(boardId||'iphone-11-motherboard');const storageId=boardId+(data.nexusRevision?'@'+data.nexusRevision:'');
+  const alias=!data.nexusRevision&&data.id!==boardId&&window.NexoFiles?.resolve(data.id)===boardId?data.id:null;
   let boards=cache.get(data);if(!boards){boards=new Map();cache.set(data,boards);}if(boards.has(boardId))return boards.get(boardId);
   const components=new Map(data.components.map(c=>[c.id,c])),pins=new Map(data.pins.map(p=>[p.id,p])),keys=new Map(),idsByKey=new Map(),baseKeys=new Map(),occurrences=new Map(),results=new Map();
   for(const pin of data.pins){const part=components.get(pin.part);if(!part||pin.via)continue;
@@ -46,7 +54,7 @@
   }
   let saved={version:VERSION,values:{}},problem='',counts={diode:0,smb:0};
   function reload(){
-   problem='';try{saved=read(storageId);}catch(error){problem=error.message;}
+   problem='';try{saved=read(storageId,alias);}catch(error){problem=error.message;}
    counts={diode:0,smb:0};results.clear();
    for(const [id,key] of keys){const custom=saved.values[key]||{},source=original?.pins?.[id],diodeOriginal=scalar(data.nexusPersonal?.values?.[id]?.diode??(object(source)?source.value:source));
     const diode=Object.freeze({original:diodeOriginal,value:own(custom,'diode')?custom.diode:diodeOriginal,overridden:own(custom,'diode')});
@@ -68,7 +76,7 @@
   function changeMany(pinIds,kind,input,reset=false){
    const ids=[...new Set(pinIds)];
    if(!ids.length||ids.some(id=>!keys.has(id))||!kinds.includes(kind))throw Error('Selecione pads de componente para editar.');
-   const value=reset?null:validate(kind,input),latest=read(storageId);
+   const value=reset?null:validate(kind,input),latest=read(storageId,alias);
    for(const id of ids){const key=keys.get(id),entry={...(latest.values[key]||{})};
     if(reset)delete entry[kind];else entry[kind]=value;
     if(Object.keys(entry).length)latest.values[key]=entry;else delete latest.values[key];

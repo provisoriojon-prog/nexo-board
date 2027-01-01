@@ -1,10 +1,62 @@
 import {ZipWriter,BlobReader,BlobWriter,configure} from './vendor/zipjs/index-native.min.js';
 import {getFile} from './nexus-db.js';
+import {detalhesDoPDF} from './pdf-pacote121.js';
 import {mimeFor,validateManifest} from './nexus-manifest.js';
 configure({useWebWorkers:false,useCompressionStream:true,chunkSize:65536});
 const hash=async blob=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer()))].map(b=>b.toString(16).padStart(2,'0')).join('');
 const json=value=>new Blob([JSON.stringify(value)],{type:'application/json'});
 const stop=signal=>{if(signal?.aborted)throw new DOMException('Operação cancelada.','AbortError');};
+// PT-BR, print update, preview and optional zoom resources travel with the
+// existing index. Older versions ignore fields they do not support.
+async function encode(blob){
+ const bytes=new Uint8Array(await blob.arrayBuffer());let str='';
+ for(let i=0;i<bytes.length;i+=16384)str+=String.fromCharCode(...bytes.subarray(i,i+16384));
+ return btoa(str);
+}
+async function portableIndex(original,baseIndex,pdfPath,signal){
+ const plan=original.reader121;
+ if(!plan?.pt||baseIndex.portuguese121||plan.sha!==baseIndex.pdf_sha256||
+    pdfPath!=='assets/'+plan.sha+'.pdf'||!/^leitor121\/pt-[a-f0-9]{20}\.bin$/.test(plan.pt))return null;
+ try{
+  const blob=await read(plan.pt,signal);
+  if(blob.size>300000||!plan.pt.includes((await hash(blob)).slice(0,20)))return null;
+  const translated={...baseIndex,portuguese121:await encode(blob)};
+  const file=plan.portableCover;
+  // The bundled schematic already has a preview in every installation.
+  if(/^leitor121\/portatil-[a-f0-9]{16}\.webp$/.test(file)){
+   try{
+    const cover=await read(file,signal);
+    if(cover.size<=230000&&file.includes((await hash(cover)).slice(0,16)))translated.previa121=await encode(cover);
+   }catch(e){if(e.name==='AbortError')throw e}
+  }
+  if(file&&plan.lesson&&original.study121){
+   // Only the selected reference travels in the package, never the notebook.
+   try{
+    const {fichaDoEstudo}=await import('./pdf-ficha121.js?v=121');
+    translated.ficha121=await encode(await fichaDoEstudo(plan,signal));
+    stop(signal);
+   }catch(e){if(e.name==='AbortError')throw e}
+  }
+  const update=plan.print;
+  if(file&&update&&/^leitor121\/impressao-[a-f0-9]{20}\.bin$/.test(update[0])){
+   try{
+    const packed=await read(update[0],signal);
+    if(packed.size<=2400000&&await hash(packed)===update[1])translated.copia121=await encode(packed);
+   }catch(e){if(e.name==='AbortError')throw e}
+  }
+  if(file){
+   try{
+    const extra=await detalhesDoPDF(plan,async(path,max)=>{
+     const blob=await read(path,signal);
+     if(blob.size>max||!path.includes((await hash(blob)).slice(0,16)))throw Error('Recurso de zoom inválido.');
+     return encode(blob);
+    },original.study121);
+    if(extra&&extra.length<3000000)translated.detalhe121=extra;
+   }catch(e){if(e.name==='AbortError')throw e}
+  }
+  return json(translated);
+ }catch(error){if(error.name==='AbortError')throw error;return null}
+}
 async function read(url,signal){
  stop(signal);const absolute=new URL(url,location.href),base=new URL('.',location.href);
  if(absolute.origin!==base.origin||!absolute.pathname.startsWith(base.pathname))throw Error('Um arquivo da placa está fora da biblioteca.');
@@ -54,8 +106,13 @@ export async function exportBoard({signal,onProgress=()=>{},snapshot,identity}={
  const documents=[],sourceDocs=source.documents||[];
  let pinManifest=null;try{pinManifest=await (await read('schematics-pins/manifest.json',signal)).text();pinManifest=JSON.parse(pinManifest);}catch(error){if(error.name==='AbortError')throw error;}
  for(const original of sourceDocs){
-  const d=structuredClone(original);delete d.nexus_package;d.pdf=await resource(original.pdf);d.index=await resource(original.index);
-  const index=JSON.parse(await files.get(d.index).blob.text());d.pdf_sha256=index.pdf_sha256;
+  const d=structuredClone(original);delete d.nexus_package;delete d.reader121;delete d.study121;
+  d.pdf=await resource(original.pdf);
+  const indexBlob=await read(original.index,signal),index=JSON.parse(await indexBlob.text());
+  d.pdf_sha256=index.pdf_sha256;
+  const portable=await portableIndex(original,index,d.pdf,signal)||indexBlob;
+  d.index=await add(portable,'assets/'+await hash(portable)+'.json');
+  resources.set(new URL(original.index,location.href).href,d.index);
   let pins=original.pin_index;const entry=pinManifest?.documents?.[index.pdf_sha256];if(!pins&&entry?.file)pins='schematics-pins/'+entry.file;
   if(pins)d.pin_index=await resource(pins);documents.push(d);
  }

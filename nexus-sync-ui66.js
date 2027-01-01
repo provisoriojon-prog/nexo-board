@@ -1,4 +1,5 @@
 import {libraryPeer66} from './nexus-sync-peer66.js';
+import {esquemasParaTransferir} from './pdf-pacote121.js';
 
 const $=id=>document.getElementById(id);
 const number=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:1});
@@ -41,7 +42,7 @@ async function done(run){if(run!==generation)return;releaseSnapshot();$('library
 async function wait(ms,signal){await new Promise((resolve,reject)=>{if(signal.aborted)return reject(new DOMException('Cancelado','AbortError'));const abort=()=>{clearTimeout(id);reject(new DOMException('Cancelado','AbortError'));},id=setTimeout(()=>{signal.removeEventListener('abort',abort);resolve();},ms);signal.addEventListener('abort',abort,{once:true});});}
 async function request(url,options={}){const response=await fetch(url,{cache:'no-store',...options});let value;try{value=await response.json();}catch{throw Error('Atualize e reabra o aplicativo do PC para usar a sincronização por diferenças.');}if(!response.ok||value.state==='failed'||value.state==='error')throw Error(value.message||value.error||'Não foi possível preparar a biblioteca.');return value;}
 async function poll(url,signal,onProgress=progress){while(true){const info=await request(url,{signal});if(info.state==='ready')return info.ready||info;onProgress({phase:'index',loaded:info.filesDone||0,total:info.filesTotal||0});await wait(600,signal);}}
-async function payload(signal,run){await window.NexusReady;live(run);await window.NexusDurableDocuments?.flush();live(run);await window.NexusDurableDocuments?.migrateForExport?.({signal,onProgress:p=>{if(run===generation)progress(p);}});live(run);await window.NexusLibrary.refresh();live(run);const layout=window.NexusLibraryManager.snapshot();return{catalog:window.JCID_DEVICES,schematics:window.JCID_SCHEMATICS,layout,librarySnapshot:{version:1,id:'sync-'+crypto.randomUUID(),layout}};}
+async function payload(signal,run){await window.NexusReady;live(run);await window.NexusDurableDocuments?.flush();live(run);await window.NexusDurableDocuments?.migrateForExport?.({signal,onProgress:p=>{if(run===generation)progress(p);}});live(run);await window.NexusLibrary.refresh();live(run);const layout=window.NexusLibraryManager.snapshot();return{catalog:window.JCID_DEVICES,schematics:esquemasParaTransferir(window.JCID_SCHEMATICS),layout,librarySnapshot:{version:1,id:'sync-'+crypto.randomUUID(),layout}};}
 async function prepareDelta(inventory,{signal,onProgress}={},run){
  live(run);
  if(!parentJob)throw Error('Prepare a biblioteca novamente.');

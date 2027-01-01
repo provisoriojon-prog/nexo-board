@@ -50,19 +50,21 @@ export function netProbe(stage,group,focus){
   action.setAttribute('aria-pressed','false');panel.classList.remove('n3-inspecting');
  }
  function reset(){clear();spec=null;panel.hidden=true;}
- function prepare(data,faces,model,origin,ratio,unit,state){
+ function prepare(data,faces,model,origin,ratio,unit,state,line11=null){
   const net=state.net;
   if(net==null||!faces.length){if(spec)reset();return;}
-  if(spec?.net===net&&spec?.faces===faces&&spec?.state===JSON.stringify([state.objects?.components,state.objects?.pads,state.netColorIsolation,state.netColorChecked]))return;
+  const key=JSON.stringify([state.objects?.components,state.objects?.pads,state.netColorIsolation,state.netColorChecked,line11&&state.objects?.vias]);
+  if(spec?.net===net&&spec?.faces===faces&&spec?.state===key)return;
   const reopen=active&&spec?.net===net;
   reset();
   const record=data.nets.find(n=>n.id===net);
   if(!record)return;
   const chunks=faces.map(f=>({f,...f.surface.networkGeometry(net)}));
+  if(line11&&state.objects?.vias===false)for(const c of chunks)c.pins=c.pins.filter(p=>!p.via);
   const tracks=chunks.reduce((k,c)=>k+c.tracks.length,0),pins=chunks.reduce((k,c)=>k+c.pins.length,0);
   // Avoid overwhelming a mobile GPU with a whole ground plane.
   if(!tracks||!pins||tracks+pins>14000)return;
-  spec={net,faces,model,data,origin,ratio,unit,chunks,state:JSON.stringify([state.objects?.components,state.objects?.pads,state.netColorIsolation,state.netColorChecked])};
+  spec={net,faces,model,data,origin,ratio,unit,chunks,state:key,line11};
   action.textContent='Raio X · '+String(record.name||record.sourceName||net);
   action.setAttribute('aria-label','Raio X da rede '+String(record.name||net));panel.hidden=false;
   if(reopen)show(false);
@@ -74,6 +76,9 @@ export function netProbe(stage,group,focus){
   const lines=[],outline=[],pads=[],cores=[],halos=[],levels=new Set(),fit=new THREE.Box3();
   let vias=0,pinCount=0,trackCount=0;
   const positions=new Map(),runs=new Map();
+  // Use the exact same proven source pairs as the iPhone 11 map. Rounding
+  // a transformed point after alignment can push one copy over a pixel edge.
+  const keep=spec.line11?.newTrackFilter(),viaIds=new Set();
   // Two sides can repeat the very same internal copper and drill records.
   // Compare a whole feature after alignment, including its source layer.
   // Preserve separate coincident features on the same face or on other layers.
@@ -93,9 +98,10 @@ export function netProbe(stage,group,focus){
     lines.push(solid);outline.push(segment(a,b,w+mm*.055,'#130d08'));fit.expandByPoint(a);fit.expandByPoint(b);
    };
    for(const t of tracks){
+    if(keep&&!keep(t))continue;
     const {index,label}=recordLayer(data,t.layer),path=samples(t),z=plane(t.layer);
     const width=clamp(t.width*ratio,.032*mm,.30*mm),color=index===0||index===9?'#82fbcb':'#ffad48';
-    if(index>0&&index<order.length-1){
+    if(!keep&&index>0&&index<order.length-1){
      const points=path.map(p=>keyAt(xyz(...p,z))),forward=points.join('/'),reverse=points.reverse().join('/');
      const key=[t.layer,Math.round(t.width/unit*1000),forward<reverse?forward:reverse].join(':');
      if(mirror(runs,key,f))continue;
@@ -108,8 +114,14 @@ export function netProbe(stage,group,focus){
     if(pin.via){
      const start=recordLayer(data,pin.startLayer),end=recordLayer(data,pin.endLayer);
      if(start.index<0||end.index<0)continue;
-     const k=[keyAt(p),Math.min(start.index,end.index),Math.max(start.index,end.index)].join(':');
-     if(mirror(positions,k,f))continue;
+     if(spec.line11){
+      const pair=spec.line11.counterpart(data,pin);
+      if(pair&&viaIds.has(pair.id))continue;
+      viaIds.add(pin.id);
+     }else{
+      const k=[keyAt(p),Math.min(start.index,end.index),Math.max(start.index,end.index)].join(':');
+      if(mirror(positions,k,f))continue;
+     }
      vias++;
      const a=xyz(pin.x,pin.y,plane(pin.startLayer)),b=xyz(pin.x,pin.y,plane(pin.endLayer));
      link(a,b,mm*.073,'#ec8847');pads.push(spot(a,mm*.103,'#ffb15a'),spot(b,mm*.103,'#ffb15a'));

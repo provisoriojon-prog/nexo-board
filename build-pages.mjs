@@ -18,11 +18,20 @@ fs.rmSync(output,{recursive:true,force:true});fs.mkdirSync(output,{recursive:tru
 for(const name of files)if(!packed.has(name))fs.copyFileSync(path.join(root,name),path.join(output,name));
 const extract=String.raw`
 from pathlib import Path
-import sys,zipfile,json,hashlib
+import sys,zipfile,json,hashlib,re
 repository,destination=map(Path,sys.argv[1:])
 allowed={'fontes-previas','jci-decodificado','schematics','schematics-pins','schematics-nets','vendor'}
 root_data={'component-catalog.json','capacitor-catalog.json','board-dados.js','board-3d-catalog94.json','board-3d-evidence94.json','leituras-dados.js','pinos-nc.js','rffe-catalog.js','dados.js'}
 resources=json.loads((repository/'resources.json').read_text('utf-8'))
+# Bundle just the hashed preview, PT-BR and drawing files from the public
+# manifest. Local studies, supplemental source PDFs and indexes stay on the PC.
+release=json.loads((destination/'nexo-release.json').read_text('utf-8'))
+if release.get('target')!='pages':raise ValueError('Wrong public target')
+reader={k:v for k,v in release['shared'].items() if k.startswith('leitor121/')}
+def public_reader(name,entry):
+ if name not in reader or entry['sha256']!=reader[name]:return False
+ if not re.fullmatch(r'leitor121/(?:folha-[a-f0-9]{16}\.webp|(?:folhas|vetor)-[a-f0-9]{16}\.bin|(?:pt|impressao)-[a-f0-9]{20}\.bin)',name):return False
+ return reader[name].startswith(name.rsplit('-',1)[1].split('.')[0])
 seen=set()
 for descriptor in resources['archives']:
  archive=repository/descriptor['path']
@@ -34,7 +43,7 @@ for descriptor in resources['archives']:
   if set(z.namelist())!=set(expected) or len(z.namelist())!=len(expected):raise ValueError('Resource entries mismatch')
   for item in z.infolist():
    name=item.filename;parts=name.split('/')
-   if '\\' in name or not parts or not(parts[0] in allowed or name in root_data) or any(p in ('','.','..') for p in parts):raise ValueError('Invalid archive path: '+name)
+   if '\\' in name or not parts or not(parts[0] in allowed or name in root_data or public_reader(name,expected[name])) or any(p in ('','.','..') for p in parts):raise ValueError('Invalid archive path: '+name)
    if name in seen or item.is_dir() or ((item.external_attr >> 16) & 0o170000)==0o120000:raise ValueError('Invalid or duplicate asset: '+name)
    seen.add(name)
    data=z.read(item);entry=expected[name]
@@ -42,6 +51,7 @@ for descriptor in resources['archives']:
    target=destination.joinpath(*parts)
    if not target.resolve().is_relative_to(destination.resolve()):raise ValueError('Invalid extraction path')
    target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(data)
+if not set(reader).issubset(seen):raise ValueError('Incomplete PDF reader assets')
 print('Assets extracted and verified:',len(seen))
 `;
 execFileSync(process.env.PYTHON||(process.platform==='win32'?'python':'python3'),['-c',extract,root,output],{stdio:'inherit'});

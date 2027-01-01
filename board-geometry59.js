@@ -137,5 +137,47 @@
     if(boxes.length)data.bounds=boxes.reduce((a,b)=>[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[2],b[2]),Math.max(a[3],b[3])],[Infinity,Infinity,-Infinity,-Infinity]);
     return data;
   }
-  const api=Object.freeze({transform,matrixFor});global.NexusBoardGeometry=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
+  // Only the original two horizontal outlines from the legacy exporter.
+  // The Intel 8 / 8 Plus, user arrangements and later models keep their own layout.
+  function portraitPair(data) {
+    const id=data.nexusSourceItemId||data.id;
+    if(!/^iphone-(?:6s?(?:-plus)?-motherboard|7(?:-plus)?-motherboard(?:-variant-2)?|8(?:-plus)?-motherboard-variant-2)$/.test(id)||
+       data.nexusGeometry||data.nexusComposition||data.boards?.length!==2)return data;
+    const [a,b]=data.boards;
+    if(a.id!=='side-0-0'||b.id!=='side-1-0'||!boxValid(a.bbox)||!boxValid(b.bbox)||
+       !a.points?.length||a.points.length!==b.points?.length)return data;
+    const [left,bottom,right,top]=a.bbox, [bx,by,bx2,by2]=b.bbox;
+    const length=right-left, breadth=top-bottom;
+    if(length<=breadth||breadth<=0||bx<=right)return data;
+    // 6/7 already have an external view of B. The Qualcomm 8 exports instead
+    // contain two translated copies of the same outline. Check every vertex
+    // before deciding which way to turn B, never mirror an unfamiliar map.
+    const matches=sign=>a.points.every(([x,y],i)=>{
+      const [u,v]=b.points[i];
+      return Math.abs((sign===1?u-bx:bx2-u)-(x-left))<.02&&Math.abs((v-by)-(y-bottom))<.02;
+    });
+    const sign=matches(-1)?-1:matches(1)?1:0;
+    if(!sign||Math.abs(bx2-bx-length)>.02||Math.abs(by2-by-breadth)>.02)return data;
+    const cx=(left+bx2)/2,cy=(top+bottom)/2,halfGap=length*.004;
+    const front=[0,1,-1,0,cx-halfGap+bottom,cy-(left+right)/2];
+    const back=[0,sign,1,0,cx+halfGap-by,cy-sign*(bx+bx2)/2];
+    const arranged=transform(transform(data,a.id,front),b.id,back);
+    arranged.nexusGeometry.layout='portrait-pair';
+    return arranged;
+  }
+  // An existing 3D alignment maps the old XY positions into the model.
+  // Undo the display change on each face before applying that alignment.
+  function rebaseAlignment(data,alignment) {
+    if(!Array.isArray(alignment?.pairs))return null;
+    const result=clone(alignment);
+    for(const pair of result.pairs)for(const side of ['front','back']){
+      const m=data.nexusGeometry?.boardTransforms?.[pair?.[side+'Id']];
+      const old=pair?.[side+'Transform'];
+      if(!matrixValid(m)||!matrixValid(old))return null;
+      const [a,b,c,d,x,y]=m;
+      pair[side+'Transform']=compose(old,[a,c,b,d,-a*x-b*y,-c*x-d*y]);
+    }
+    return result;
+  }
+  const api=Object.freeze({transform,matrixFor,portraitPair,rebaseAlignment});global.NexusBoardGeometry=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

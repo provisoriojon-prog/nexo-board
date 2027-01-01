@@ -1,6 +1,6 @@
 (() => {
  'use strict';
- const $=id=>document.getElementById(id),pane=$('boardEditorPane'),board=window.JCIDBoardView;if(!pane)return;
+ const $=window.NexoToolWindows.byId,pane=$('boardEditorPane'),board=window.JCIDBoardView;if(!pane)return;
  const canvas=$('boardCanvas'),wrap=$('canvasWrap'),overlay=document.createElementNS('http://www.w3.org/2000/svg','svg'),outlinesGroup=document.createElementNS('http://www.w3.org/2000/svg','g');
  const guidesGroup=document.createElementNS('http://www.w3.org/2000/svg','g');guidesGroup.classList.add('editor-snap-guides');
  const regionRect=document.createElementNS(overlay.namespaceURI,'rect');regionRect.classList.add('editor-region-selection');for(const [name,value]of Object.entries({fill:'rgba(24,182,206,.12)',stroke:'#189ab2','stroke-width':'1.2','stroke-dasharray':'4 3','vector-effect':'non-scaling-stroke',display:'none'}))regionRect.setAttribute(name,value);
@@ -50,7 +50,7 @@
  for(const [id,action] of [['rotateLeftButton','rotateLeft'],['rotateButton','rotateRight'],['mirrorButton','mirrorH'],['mirrorVerticalButton','mirrorV']])$(id).addEventListener('click',e=>{if(!$('boardEditorTransform').checked)return;e.preventDefault();e.stopImmediatePropagation();try{const ids=[...physicalIds],matrix=window.NexusBoardGeometry.matrixFor(data(),ids,action);window.NexusBoardDraft.execute(ids.length===1?{type:'transformBoard',id:ids[0],matrix}:{type:'transformBoards',ids,matrix});message('Orientação aplicada nesta visualização.');lastKey='';}catch(error){message(error.message,true);}},true);
  window.addEventListener('jcid:selection',()=>{if(section==='parts'&&!pane.hidden){partId=board.getState().component;parts();}});
  for(const event of ['jcid:boardchange','jcid:boardloadstate','jcid:board-edited','jcid:document'])window.addEventListener(event,refresh);
- window.addEventListener('jcid:tool',event=>{if(event.detail==='boardEditor')refresh();else disable();});
+ window.addEventListener('jcid:tool',event=>{if(event.detail==='boardEditor')refresh();else if(!window.NexoToolWindows.independent('boardEditor'))disable();});
  window.NexusBoardEditorSection=page;
  window.NexusPhysicalEditor=Object.freeze({disable,select:id=>setSelection([id],id),selectMany:ids=>setSelection(ids),getSelected:()=>physicalId,getSelectedIds:()=>[...physicalIds],get currentSection(){return section;}});refresh();
 })();

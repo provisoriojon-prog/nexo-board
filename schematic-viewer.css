@@ -33,7 +33,14 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 #pageViewer.panning{cursor:grabbing;user-select:none}
 #pageViewer.pinching{user-select:none;-webkit-user-select:none}
 #pageStack{position:relative;min-width:100%;isolation:isolate}
-.schema-page{position:absolute;background:white;box-shadow:0 2px 7px #23384740;contain:layout paint}
+#pageStack.pinch-preview{overflow:clip}
+#pageStack.pinch-preview>.schema-page:not(.pinch-live){visibility:hidden}
+#pageStack.pinch-preview>.pinch-live{transform-origin:0 0;will-change:transform;pointer-events:none}
+.schema-page{position:absolute;background:white;outline:1px solid #8fa2af;contain:layout paint}
+/* A blur around a large, scaled sheet can cost more than the page itself.
+   Draw the unfiltered preview only during a pinch and restore high-quality
+   sampling once the finger positions settle. */
+#pageStack.pinch-preview .pinch-live>canvas{image-rendering:pixelated}
 .page-placeholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#8a969f;font-size:12px}
 .schema-page>img,.schema-page>canvas{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;pointer-events:none}
 .page-error{z-index:3;background:#ffffffeb;color:#6b4a4a;text-align:center;padding:20px}

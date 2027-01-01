@@ -1,7 +1,7 @@
 /* Source-backed topics. Selecting a topic is manual; it never advances a tour. */
 (() => {
  'use strict';
- const $=id=>document.getElementById(id),host=$('studyAnalysis83'),pane=$('functionStudiesPane'),base=window.NexusFunctionStudies77,flow=window.NexusStudyFlow77,board=window.JCIDBoardView;
+ const $=window.NexoToolWindows.byId,host=$('studyAnalysis83'),pane=$('functionStudiesPane'),base=window.NexusFunctionStudies77,flow=window.NexusStudyFlow77,board=window.JCIDBoardView;
  if(!host||!base||!flow||!board||!window.NexusChargingResearch86||$('studyResearch86'))return;
  const section=document.createElement('details');section.id='studyResearch86';section.className='study-research86';
  section.innerHTML=`<summary>Comunicação da carga</summary>
